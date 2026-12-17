@@ -25,6 +25,14 @@
     "scheme": "nuqoot",
     "plugins": [
       [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FAF4E6",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "photosPermission": "نستخدم صورك لإرفاق إيصالات بالحركات.",
