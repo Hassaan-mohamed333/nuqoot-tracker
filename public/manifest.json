@@ -12,9 +12,14 @@
   "theme_color": "#FACC15",
   "icons": [
     {
-      "src": "/nuqoot-tracker/favicon.ico",
-      "sizes": "48x48",
-      "type": "image/x-icon"
+      "src": "/nuqoot-tracker/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/nuqoot-tracker/icon-512-web.png",
+      "sizes": "512x512",
+      "type": "image/png"
     }
   ]
 }
