@@ -56,3 +56,8 @@ supabase/.temp/
 
 # Graphify output (generated; keep out of plan commits)
 graphify-out/
+
+# Unattended-run reports (local; must not be swept into task commits)
+.claude/plan/progress.md
+.claude/plan/questions.md
+.claude/plan/failures.md
