@@ -13,6 +13,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Platform,
+  Share,
   Switch,
   Text,
   View,
@@ -47,7 +48,15 @@ import {
   updateUserProfile,
   uploadAvatar,
 } from '@/lib/repository';
-import { usesServerData } from '@/lib/supabase';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  buildExportCsv,
+  buildExportJson,
+  syncPolicyAcceptance,
+  type ExportInput,
+} from '@/lib/policy';
+import { fetchLedgerData } from '@/lib/repository';
+import { requireSupabase, TABLES, usesServerData } from '@/lib/supabase';
 import { userMessage } from '@/lib/supabaseError';
 import { logger } from '@/lib/logger';
 import { LIMITS } from '@/lib/validation';
@@ -56,6 +65,79 @@ import type { UserProfileInput } from '@/types';
 
 /** الحدّ الذي يقبله دلو avatars؛ مطابق لـ file_size_limit في المخطط. */
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+
+const policyStore = {
+  get: (key: string) => AsyncStorage.getItem(key),
+  set: (key: string, value: string) => AsyncStorage.setItem(key, value),
+};
+
+/** يقرأ كل صفوف جدول يخصّ المستخدم، صفحةً صفحة (سقف PostgREST ألف صف). */
+async function fetchAllOwned(table: string, userId: string) {
+  const client = requireSupabase();
+  const rows: Record<string, unknown>[] = [];
+  const PAGE = 1000;
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await client
+      .from(table)
+      .select('*')
+      .eq('user_id', userId)
+      .order('id')
+      .range(from, from + PAGE - 1);
+    if (error) throw error;
+    rows.push(...((data ?? []) as Record<string, unknown>[]));
+    if (!data || data.length < PAGE) break;
+  }
+  return rows;
+}
+
+async function collectExport(userId: string | null): Promise<ExportInput> {
+  if (usesServerData() && userId) {
+    const [contacts, events, transactions] = await Promise.all([
+      fetchAllOwned(TABLES.contacts, userId),
+      fetchAllOwned(TABLES.events, userId),
+      fetchAllOwned(TABLES.transactions, userId),
+    ]);
+    return { userId, contacts, events, transactions };
+  }
+  const local = await fetchLedgerData();
+  return {
+    userId: null,
+    contacts: local.contacts as unknown as Record<string, unknown>[],
+    events: local.events as unknown as Record<string, unknown>[],
+    transactions: local.transactions as unknown as Record<string, unknown>[],
+  };
+}
+
+/** ويب: تنزيل ملف. جهاز: ورقة المشاركة (expo-sharing غير مثبّت). */
+async function deliverExport(
+  name: string,
+  mime: string,
+  content: string,
+): Promise<void> {
+  if (Platform.OS === 'web') {
+    const g = globalThis as unknown as {
+      document: {
+        createElement: (t: string) => {
+          href: string;
+          download: string;
+          click: () => void;
+        };
+      };
+      URL: { createObjectURL: (b: unknown) => string; revokeObjectURL: (u: string) => void };
+      Blob: new (parts: string[], opts: { type: string }) => unknown;
+    };
+    // BOM كي يقرأ Excel العربية في CSV صحيحةً.
+    const blob = new g.Blob(['\uFEFF', content], { type: `${mime};charset=utf-8` });
+    const url = g.URL.createObjectURL(blob);
+    const a = g.document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.click();
+    g.URL.revokeObjectURL(url);
+    return;
+  }
+  await Share.share({ title: name, message: content });
+}
 
 /** العملات المتاحة. قصيرة عمداً، كقائمة الدول في منتقي الهاتف. */
 const CURRENCIES = [
@@ -96,6 +178,7 @@ export function ProfileScreen() {
   const [phoneSheet, setPhoneSheet] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [policySheet, setPolicySheet] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [currency, setCurrency] = useState<string>(DEFAULT_CURRENCY);
   /** الرقم الموثَّق، من الجلسة أو من ربطٍ تمّ للتوّ. */
   const [linkedPhone, setLinkedPhone] = useState<string | null>(null);
@@ -140,6 +223,37 @@ export function ProfileScreen() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // موافقةٌ تمّت قبل الدخول تُرفع الآن ليبقى دليلها على الخادم.
+  useEffect(() => {
+    if (profileId && usesServerData()) void syncPolicyAcceptance(policyStore);
+  }, [profileId]);
+
+  async function handleExport(format: 'json' | 'csv') {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      const input = await collectExport(profileId);
+      const stamp = new Date().toISOString().slice(0, 10);
+      if (format === 'json') {
+        await deliverExport(
+          `karrasa-export-${stamp}.json`,
+          'application/json',
+          buildExportJson(input),
+        );
+      } else {
+        await deliverExport(
+          `karrasa-export-${stamp}.csv`,
+          'text/csv',
+          buildExportCsv(input),
+        );
+      }
+    } catch (error) {
+      reportError('تعذّر تصدير بياناتك', error);
+    } finally {
+      setExporting(false);
+    }
+  }
 
   const shownAvatar = pendingAvatar?.uri ?? savedAvatar;
   const nameValid = fullName.trim().length === 0 || fullName.trim().length >= 2;
@@ -564,6 +678,33 @@ export function ProfileScreen() {
           مراجعة سياسة الاستخدام
         </Text>
       </PressableScale>
+
+      <View className="mt-3 rounded-[8px] border border-rule-strong bg-card p-4">
+        <Text className="text-right text-sm font-sans-semibold text-ink">
+          تصدير بياناتي
+        </Text>
+        <Text className="mt-1 text-right text-caption text-ink-soft">
+          الحركات وجهات الاتصال والمناسبات التي أضفتَها أنت.
+        </Text>
+        <View className="mt-3 gap-2 flex-row-reverse">
+          <Button
+            title="JSON"
+            variant="outline"
+            size="sm"
+            onPress={() => void handleExport('json')}
+            loading={exporting}
+            className="flex-1"
+          />
+          <Button
+            title="CSV"
+            variant="outline"
+            size="sm"
+            onPress={() => void handleExport('csv')}
+            loading={exporting}
+            className="flex-1"
+          />
+        </View>
+      </View>
 
       <PolicyReviewSheet
         visible={policySheet}

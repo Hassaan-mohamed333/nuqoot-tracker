@@ -451,6 +451,10 @@ alter table public.profiles add column if not exists birth_date date;
 alter table public.profiles add column if not exists avatar_url text;
 alter table public.profiles add column if not exists phone text;
 alter table public.profiles add column if not exists currency text;
+-- دليل الموافقة على السياسة: مصفوفة [{version, accepted_at}]. إضافي، ولا
+-- سياسة RLS جديدة: profiles_owner تكفي (المستخدم يكتب صفّه وحده).
+alter table public.profiles
+  add column if not exists policy_versions jsonb not null default '[]'::jsonb;
 alter table public.profiles
   add column if not exists created_at timestamptz not null default now();
 alter table public.profiles

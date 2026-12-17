@@ -74,15 +74,158 @@ export async function hasAcceptedPolicy(store: PolicyStore): Promise<boolean> {
   }
 }
 
-/** يسجّل الموافقة بالشكل المطلوب: `{accepted:true, at:<ISO>}`. */
+/** نسخة نصّ السياسة الحالية؛ تُرفع مع POLICY_STORAGE_KEY. */
+export const POLICY_VERSION = 'v1';
+
+export interface PolicyAcceptanceRecord {
+  version: string;
+  accepted_at: string;
+}
+
+/**
+ * يضيف نسخةً لسجلّ الموافقات دون مسح ما سبق. من وافق على النسخة من
+ * قبل يبقى تاريخه الأول: إعادة المزامنة لا تُحرّك دليل الموافقة.
+ */
+export function mergePolicyVersions(
+  existing: unknown,
+  version: string,
+  at: string,
+): PolicyAcceptanceRecord[] {
+  const list: PolicyAcceptanceRecord[] = Array.isArray(existing)
+    ? existing.filter(
+        (r): r is PolicyAcceptanceRecord =>
+          typeof r === 'object' &&
+          r !== null &&
+          typeof (r as PolicyAcceptanceRecord).version === 'string' &&
+          typeof (r as PolicyAcceptanceRecord).accepted_at === 'string',
+      )
+    : [];
+  if (list.some((r) => r.version === version)) return list;
+  return [...list, { version, accepted_at: at }];
+}
+
+/** يكتب الموافقة في صفّ profiles. يرمي عند الفشل، والمنادي يقرّر. */
+export type PolicyRecorder = (version: string, at: string) => Promise<void>;
+
+/**
+ * المسجِّل الافتراضي: يحتاج جلسة. بلا خادم أو بلا جلسة لا يفعل شيئاً
+ * (الموافقة المحلية تبقى، وتُرفع لاحقاً عبر syncPolicyAcceptance).
+ * الاستيراد مؤجَّل كي تبقى هذه الوحدة نقيّة في اختبارات node.
+ */
+export const recordPolicyAcceptance: PolicyRecorder = async (version, at) => {
+  const { supabase, usesServerData } = await import('@/lib/supabase');
+  if (!supabase || !usesServerData()) return;
+  const { data: sessionData } = await supabase.auth.getSession();
+  const uid = sessionData.session?.user.id;
+  if (!uid) return;
+
+  const { data: row, error: readError } = await supabase
+    .from('profiles')
+    .select('policy_versions')
+    .eq('id', uid)
+    .maybeSingle();
+  if (readError) throw readError;
+
+  const merged = mergePolicyVersions(row?.policy_versions, version, at);
+  const { error } = await supabase
+    .from('profiles')
+    .upsert({ id: uid, policy_versions: merged }, { onConflict: 'id' });
+  if (error) throw error;
+};
+
+/** يسجّل الموافقة بالشكل المطلوب: `{accepted:true, at:<ISO>}`، ثم على السيرفر. */
 export async function acceptPolicy(
   store: PolicyStore,
   now: Date = new Date(),
+  record: PolicyRecorder = recordPolicyAcceptance,
 ): Promise<void> {
-  await store.set(
-    POLICY_STORAGE_KEY,
-    JSON.stringify({ accepted: true, at: now.toISOString() }),
+  const at = now.toISOString();
+  await store.set(POLICY_STORAGE_KEY, JSON.stringify({ accepted: true, at }));
+  try {
+    await record(POLICY_VERSION, at);
+  } catch {
+    // فشل السيرفر لا يُسقط الموافقة المحلية، ويُعاد عبر syncPolicyAcceptance.
+    // لا نسجّل الخطأ هنا: لا PII، لكن لا لزوم لصوتٍ في مسار الموافقة.
+  }
+}
+
+/** يرفع موافقةً محلية سبقت وجود الجلسة. يُنادى بعد الدخول. */
+export async function syncPolicyAcceptance(
+  store: PolicyStore,
+  record: PolicyRecorder = recordPolicyAcceptance,
+): Promise<void> {
+  try {
+    const raw = await store.get(POLICY_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw) as { accepted?: unknown; at?: unknown };
+    if (parsed.accepted !== true || typeof parsed.at !== 'string') return;
+    await record(POLICY_VERSION, parsed.at);
+  } catch {
+    // مزامنةٌ على أفضل جهد.
+  }
+}
+
+// ---------------------------------------------------------------------
+// تصدير بيانات المستخدم
+// ---------------------------------------------------------------------
+
+type Row = Record<string, unknown> & { user_id?: string | null };
+
+export interface ExportInput {
+  userId: string | null;
+  contacts: Row[];
+  events: Row[];
+  transactions: Row[];
+}
+
+/**
+ * صفوف المستخدم وحده. قراءة RLS تُرجع أيضاً مناسبات الآخرين التي هو
+ * عضو فيها، فالتصفية هنا حزام ثانٍ: صفّ `user_id` فيه لغيره يُستبعد.
+ * الصفوف المحلية بلا `user_id` تُبقى (هي من جهازه).
+ */
+function ownRows(rows: Row[], userId: string | null): Row[] {
+  return rows.filter(
+    (r) => r.user_id == null || userId == null || r.user_id === userId,
   );
+}
+
+export function buildExportJson(input: ExportInput, now: Date = new Date()): string {
+  return JSON.stringify(
+    {
+      exported_at: now.toISOString(),
+      contacts: ownRows(input.contacts, input.userId),
+      events: ownRows(input.events, input.userId),
+      transactions: ownRows(input.transactions, input.userId),
+    },
+    null,
+    2,
+  );
+}
+
+/** خلية CSV: اقتباس، ومنع تنفيذ المعادلات عند فتحه في جدول بيانات. */
+export function csvCell(value: unknown): string {
+  if (value == null) return '';
+  let s = typeof value === 'object' ? JSON.stringify(value) : String(value);
+  if (/^[=@\t\r]/.test(s) || (/^[+-]/.test(s) && !/^[+-]?[\d\s().-]+$/.test(s))) {
+    s = `'${s}`;
+  }
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+function csvSection(name: string, rows: Row[]): string {
+  const cols = Array.from(new Set(rows.flatMap((r) => Object.keys(r))));
+  const lines = [`# ${name}`, cols.map(csvCell).join(',')];
+  for (const r of rows) lines.push(cols.map((c) => csvCell(r[c])).join(','));
+  return lines.join('\n');
+}
+
+/** ملف CSV واحد بثلاثة أقسام (# transactions / # contacts / # events). */
+export function buildExportCsv(input: ExportInput): string {
+  return [
+    csvSection('transactions', ownRows(input.transactions, input.userId)),
+    csvSection('contacts', ownRows(input.contacts, input.userId)),
+    csvSection('events', ownRows(input.events, input.userId)),
+  ].join('\n\n');
 }
 
 export interface ScrollMetrics {
