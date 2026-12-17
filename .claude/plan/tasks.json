@@ -1,0 +1,1829 @@
+{
+  "plan": "خطة تنفيذ «الكراسة الصفرا» — 59 مهمة في 8 مراحل",
+  "source": "PLAN.md (nuqoot-claude-plan.md)",
+  "generated_at": "2026-12-17",
+  "notes": [
+    "كل مهمة ليها معرّف ثابت T01..T59. الترتيب هنا هو ترتيب الخطة.",
+    "agent = الوكيل اللي بينفّذ المهمة. verifier بيشتغل بعد كل مهمة مهما كان الوكيل.",
+    "decision.status = open معناها إن المهمة مستنية قرار من المستخدم؛ المشغّل بيوقف قبلها ومبيدخلهاش."
+  ],
+  "tasks": [
+    {
+      "id": "T01",
+      "order": 1,
+      "title": "تثبيت expo-splash-screen",
+      "phase": {
+        "num": "٠",
+        "name": "الأساسات"
+      },
+      "agent": "logic-implementer",
+      "goal": "المكتبة ناقصة والبناء بيقع من غيرها",
+      "done_test": "npm ls expo-splash-screen يرجّع نسخة مثبتة. · npx expo install --check يعدّي. · npm run typecheck و npm test يعدّوا.",
+      "files": [
+        "package.json"
+      ],
+      "parallel_with": [
+        "T03",
+        "T04"
+      ],
+      "depends_on": [],
+      "decision": null,
+      "acceptance": [
+        "npm ls expo-splash-screen يرجّع نسخة مثبتة.",
+        "npx expo install --check يعدّي.",
+        "npm run typecheck و npm test يعدّوا."
+      ],
+      "body": "المهمة T01: مكتبة السبلاش مش مثبتة والبناء بيقع من غيرها.\n\n١. npx expo install expo-splash-screen\n٢. تأكد إن الحزم دي موجودة، ولو ناقصة ثبّتها بنفس الأمر: expo-font, expo-secure-store, expo-local-authentication, @expo-google-fonts/alexandria, @expo-google-fonts/ibm-plex-sans-arabic, @expo-google-fonts/ibm-plex-mono.\n٣. متغيّرش أي كود ومتعملش أي إعداد للسبلاش في المهمة دي، التثبيت بس.\n\nمعايير القبول:\n- npm ls expo-splash-screen يرجّع نسخة مثبتة.\n- npx expo install --check يعدّي.\n- npm run typecheck و npm test يعدّوا."
+    },
+    {
+      "id": "T02",
+      "order": 2,
+      "title": "اسم الحزمة النهائي",
+      "phase": {
+        "num": "٠",
+        "name": "الأساسات"
+      },
+      "agent": "logic-implementer",
+      "goal": "معرّف دائم قبل أول رفع، مايتغيّرش بعدها",
+      "done_test": "npx expo config --json يرجّع .android.package بالقيمة الجديدة. · grep -rn \"com.anonymous\" يرجّع صفر. · npm run typecheck يعدّي.",
+      "files": [
+        "app.json"
+      ],
+      "parallel_with": [
+        "T03",
+        "T04"
+      ],
+      "depends_on": [
+        "T01"
+      ],
+      "decision": {
+        "status": "resolved",
+        "value": "com.hassaanmohamed.karrasa",
+        "note": "قرار المستخدم في 17 ديسمبر 2026. القيمة الافتراضية المكتوبة في نصّ المهمة (com.hassaanmohamed.nuqoottracker) ملغية — استخدم karrasa."
+      },
+      "acceptance": [
+        "npx expo config --json يرجّع .android.package بالقيمة الجديدة.",
+        "grep -rn \"com.anonymous\" يرجّع صفر.",
+        "npm run typecheck يعدّي."
+      ],
+      "body": "المهمة T02: اسم الحزمة لسه com.anonymous.nuqoottracker، وده اسم بيتطبع على رابط المتجر للأبد.\n\nقبل التنفيذ: اطبع القيمة الحالية وقولي القيمة المقترحة، واستنى تأكيدي. لو مفيش ردّ، استخدم com.hassaanmohamed.nuqoottracker.\n\n١. غيّر android.package في app.json للقيمة المتفق عليها.\n٢. grep -rn \"com.anonymous\" على المستودع كله وصلّح أي مرجع (README، أي إعداد).\n٣. متغيّرش ios.bundleIdentifier في المهمة دي، أبل مرحلة تانية.\n\nمعايير القبول:\n- npx expo config --json يرجّع .android.package بالقيمة الجديدة.\n- grep -rn \"com.anonymous\" يرجّع صفر.\n- npm run typecheck يعدّي."
+    },
+    {
+      "id": "T03",
+      "order": 3,
+      "title": "اسم التطبيق «الكراسة الصفرا»",
+      "phase": {
+        "num": "٠",
+        "name": "الأساسات"
+      },
+      "agent": "logic-implementer",
+      "goal": "اسم واحد في كل سطح",
+      "done_test": "grep -rn \"الصفراء\" يرجّع صفر. · grep -rn \"الصفرا\" يرجّع app.json و public/manifest.json و public/index.html. · npm run export:web يعدّي والاسم ظاهر في dist.",
+      "files": [
+        "app.json",
+        "public/manifest.json",
+        "public/index.html",
+        "src/lib/brand.ts"
+      ],
+      "parallel_with": [
+        "T02",
+        "T04"
+      ],
+      "depends_on": [],
+      "decision": null,
+      "acceptance": [
+        "grep -rn \"الصفراء\" يرجّع صفر.",
+        "grep -rn \"الصفرا\" يرجّع app.json و public/manifest.json و public/index.html.",
+        "npm run export:web يعدّي والاسم ظاهر في dist."
+      ],
+      "body": "المهمة T03: اسم التطبيق مكتوب بصيغتين. المعتمد: «الكراسة الصفرا» بدون همزة.\n\n١. في app.json: name = \"الكراسة الصفرا\". سيب slug زي ما هو.\n٢. في public/manifest.json: name و short_name بالاسم المعتمد.\n٣. في public/index.html: <title> و apple-mobile-web-app-title و meta description.\n٤. في src/lib/brand.ts (أو أي constant فيه الاسم): وحّد الاسم.\n٥. شيل أي ظهور لـ«الكراسة الصفراء» بالهمزة من المستودع كله، بما فيه README و docs.\n\nمعايير القبول:\n- grep -rn \"الصفراء\" يرجّع صفر.\n- grep -rn \"الصفرا\" يرجّع app.json و public/manifest.json و public/index.html.\n- npm run export:web يعدّي والاسم ظاهر في dist."
+    },
+    {
+      "id": "T04",
+      "order": 4,
+      "title": "تقليل الأذونات",
+      "phase": {
+        "num": "٠",
+        "name": "الأساسات"
+      },
+      "agent": "logic-implementer",
+      "goal": "شيل إذني جهات الاتصال غير المستخدمين",
+      "done_test": "grep -c \"READ_CONTACTS\\|WRITE_CONTACTS\" android/app/src/main/AndroidManifest.xml يرجّع صفر. · استيراد جهة اتصال بيشتغل على أندرويد. · npm run typecheck يعدّي.",
+      "files": [
+        "app.json"
+      ],
+      "parallel_with": [
+        "T02",
+        "T03"
+      ],
+      "depends_on": [],
+      "decision": null,
+      "acceptance": [
+        "grep -c \"READ_CONTACTS\\|WRITE_CONTACTS\" android/app/src/main/AndroidManifest.xml يرجّع صفر.",
+        "استيراد جهة اتصال بيشتغل على أندرويد.",
+        "npm run typecheck يعدّي."
+      ],
+      "body": "المهمة T04: app.json بيعلن إذن جهات الاتصال، والكود بيستخدم منتقي النظام (src/lib/contactPicker.ts) ومش محتاج الإذن.\n\n١. شيل إعلان expo-contacts من plugins لو موجود، أو ضيف android.blockedPermissions: [\"android.permission.READ_CONTACTS\", \"android.permission.WRITE_CONTACTS\"].\n٢. راجع كاميرا/صور/ميكروفون/موقع: كل إذن معلن لازم يكون مستخدم فعلاً في الكود. أي إذن مش مستخدم يتشال.\n٣. اتأكد إن استيراد جهة اتصال لسه شغال بالمنتقي.\n٤. اعمل npx expo prebuild --platform android، افحص AndroidManifest.xml، وبعدها امسح مجلد android لو المشروع بيستخدم CNG.\n\nمعايير القبول:\n- grep -c \"READ_CONTACTS\\|WRITE_CONTACTS\" android/app/src/main/AndroidManifest.xml يرجّع صفر.\n- استيراد جهة اتصال بيشتغل على أندرويد.\n- npm run typecheck يعدّي."
+    },
+    {
+      "id": "T05",
+      "order": 5,
+      "title": "فرع وخط أساس",
+      "phase": {
+        "num": "٠",
+        "name": "الأساسات"
+      },
+      "agent": "logic-implementer",
+      "goal": "نعرف حالة البداية قبل أي تعديل",
+      "done_test": "الفرع موجود و docs/baseline.md فيه نتيجة الأوامر التلاتة. · أي فشل مكتوب بنصّه.",
+      "files": [
+        "docs/baseline.md"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T01"
+      ],
+      "decision": null,
+      "acceptance": [
+        "الفرع موجود و docs/baseline.md فيه نتيجة الأوامر التلاتة.",
+        "أي فشل مكتوب بنصّه."
+      ],
+      "body": "المهمة T05: نبدأ من حالة معروفة.\n\n١. git checkout -b plan/store-ready\n٢. شغّل: npm run typecheck · npm test · npm run export:web\n٣. اكتب docs/baseline.md فيه: نسخة Node، نسخة Expo، نتيجة الأوامر التلاتة (نجح/فشل + عدد الاختبارات)، وأي تحذير ظهر.\n٤. متصلّحش أي حاجة فاشلة في المهمة دي. سجّلها بس.\n\nمعايير القبول:\n- الفرع موجود و docs/baseline.md فيه نتيجة الأوامر التلاتة.\n- أي فشل مكتوب بنصّه."
+    },
+    {
+      "id": "T06",
+      "order": 6,
+      "title": "الخطوط",
+      "phase": {
+        "num": "١",
+        "name": "الرموز والخطوط"
+      },
+      "agent": "ui-implementer",
+      "goal": "ثلاث عائلات ومقياس طباعي واحد",
+      "done_test": "npm run typecheck و npm test يعدّوا. · grep -rn \"font-bold\\|font-semibold\" src App.tsx يرجّع صفر. · التطبيق بيفتح على الويب والعناوين شكلها مختلف فعلاً. · متغيّرش ألوان ولا زوايا ولا مسافات. النصّ الكامل في nuqoot-claude-prompts.md الخطو…",
+      "files": [
+        "App.tsx",
+        "src/lib/typography.ts",
+        "tailwind.config.js",
+        "src"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T05"
+      ],
+      "decision": null,
+      "acceptance": [
+        "npm run typecheck و npm test يعدّوا.",
+        "grep -rn \"font-bold\\|font-semibold\" src App.tsx يرجّع صفر.",
+        "التطبيق بيفتح على الويب والعناوين شكلها مختلف فعلاً.",
+        "متغيّرش ألوان ولا زوايا ولا مسافات. النصّ الكامل في nuqoot-claude-prompts.md الخطوة ١."
+      ],
+      "body": "المهمة T06: التطبيق بخط النظام، وده أكبر سبب لشكله العام. نستبدله بثلاث عائلات.\n\n١. npx expo install expo-font @expo-google-fonts/alexandria @expo-google-fonts/ibm-plex-sans-arabic @expo-google-fonts/ibm-plex-mono\n٢. src/lib/typography.ts: أسماء العائلات كـ constants + مقياس واحد: display 32/44 · title 20/32 · subtitle 16/26 · body 15/26 · label 13/22 · caption 12/20 · amount-lg 28/36 · amount 15/22.\n٣. App.tsx: حمّل الخطوط بـ useFonts، ومترسمش شجرة التطبيق غير لما تُحمَّل (شاشة فاضية بلون paper، مش spinner).\n٤. tailwind.config.js fontFamily: display=Alexandria_700Bold · sans=IBMPlexSansArabic_400Regular · sans-medium=IBMPlexSansArabic_500Medium · sans-semibold=IBMPlexSansArabic_600SemiBold · mono=IBMPlexMono_600SemiBold · mono-regular=IBMPlexMono_400Regular.\n٥. شيل كل font-bold و font-semibold من src و App.tsx واستبدلهم بالعائلة الصح. الوزن في React Native بيجي من العائلة، ووجود font-bold مع عائلة مخصّصة بيكسر الشكل على أندرويد.\n\nمعايير القبول:\n- npm run typecheck و npm test يعدّوا.\n- grep -rn \"font-bold\\|font-semibold\" src App.tsx يرجّع صفر.\n- التطبيق بيفتح على الويب والعناوين شكلها مختلف فعلاً.\n- متغيّرش ألوان ولا زوايا ولا مسافات. النصّ الكامل في nuqoot-claude-prompts.md الخطوة ١."
+    },
+    {
+      "id": "T07",
+      "order": 7,
+      "title": "رموز الألوان",
+      "phase": {
+        "num": "١",
+        "name": "الرموز والخطوط"
+      },
+      "agent": "ui-implementer",
+      "goal": "لوحة الكراسة بدل ألوان Tailwind",
+      "done_test": "npm test يعدّي بما فيه اختبار التباين الجديد. · grep -rn \"#[0-9A-Fa-f]\\{6\\}\" src App.tsx يرجّع بس palette.ts و brand.ts. · التطبيق بيفتح ومفيش عنصر اختفى بسبب لون مطابق للخلفية. · متغيّرش خطوط ولا زوايا ولا مسافات.",
+      "files": [
+        "global.css",
+        "tailwind.config.js",
+        "src/lib/palette.ts",
+        "tests/theme.test.ts",
+        "src"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T06"
+      ],
+      "decision": null,
+      "acceptance": [
+        "npm test يعدّي بما فيه اختبار التباين الجديد.",
+        "grep -rn \"#[0-9A-Fa-f]\\{6\\}\" src App.tsx يرجّع بس palette.ts و brand.ts.",
+        "التطبيق بيفتح ومفيش عنصر اختفى بسبب لون مطابق للخلفية.",
+        "متغيّرش خطوط ولا زوايا ولا مسافات."
+      ],
+      "body": "المهمة T07: نستبدل ألوان Tailwind الافتراضية بلوحة «الكراسة الصفرا»: غلاف أصفر بلون الشعار، ورق كريمي، حبر داكن، هامش أحمر.\n\nالقيم (نفس صيغة rgb في global.css):\ncover 253 219 1 · cover-deep 232 196 0 · on-cover 28 26 23 · paper 251 246 233 · card 255 253 247 · recess 244 236 217 · rule 227 217 194 · rule-strong 205 191 159 · ink 28 26 23 · ink-soft 91 85 75 · ink-faint 110 103 92 · margin 192 57 43 · credit 31 111 74 · debit 178 58 46 · warn 168 84 27\n\n١. global.css: استبدل الرموز القديمة، وشيل primary/secondary/accent/success/danger/warning/hero/base/surface/glass/overlay بالكامل، وحدّث تعليقات الملف بالعربي.\n٢. tailwind.config.js: مجموعات cover (DEFAULT/deep/fg) · paper · card · recess · rule (DEFAULT/strong) · ink (DEFAULT/soft/faint) · margin · credit · debit · warn.\n٣. src/lib/palette.ts: نفس القيم نصّاً، مطابقة لـ global.css.\n٤. tests/theme.test.ts: أزواج التباين الجديدة (ink على paper/card/recess، ink-soft، ink-faint، credit، debit، on-cover على cover) وتفشل لو أي زوج تحت 4.5:1.\n٥. امشِ على src و App.tsx واستبدل حسب الدور: bg-base إلى bg-paper · bg-surface إلى bg-card · bg-surface-raised إلى bg-recess · border-line إلى border-rule-strong · text-ink-muted إلى text-ink-soft · text-ink-subtle إلى text-ink-faint · bg-primary+text-primary-fg إلى bg-cover+text-cover-fg · text-primary-strong إلى text-ink (الأصفر ممنوع نصّاً على الورق) · bg-hero+text-hero-fg إلى bg-cover+text-cover-fg · success إلى credit · danger إلى debit.\n\nمعايير القبول:\n- npm test يعدّي بما فيه اختبار التباين الجديد.\n- grep -rn \"#[0-9A-Fa-f]\\{6\\}\" src App.tsx يرجّع بس palette.ts و brand.ts.\n- التطبيق بيفتح ومفيش عنصر اختفى بسبب لون مطابق للخلفية.\n- متغيّرش خطوط ولا زوايا ولا مسافات."
+    },
+    {
+      "id": "T08",
+      "order": 8,
+      "title": "الزوايا والظلال والمسافات",
+      "phase": {
+        "num": "١",
+        "name": "الرموز والخطوط"
+      },
+      "agent": "ui-implementer",
+      "goal": "إيقاع واحد، وبلا ظلال",
+      "done_test": "grep -rn \"mr-\\|ml-\" src App.tsx يرجّع صفر. · grep -rn \"shadow-card\\|shadow-raised\\|rounded-3xl\\|rounded-card\\|rounded-tile\" src يرجّع صفر. · npm run typecheck و npm test يعدّوا. · مفيش صفّ اتلخبط اتجاهه في RTL.",
+      "files": [
+        "tailwind.config.js",
+        "src",
+        "DESIGN.md"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T07"
+      ],
+      "decision": null,
+      "acceptance": [
+        "grep -rn \"mr-\\|ml-\" src App.tsx يرجّع صفر.",
+        "grep -rn \"shadow-card\\|shadow-raised\\|rounded-3xl\\|rounded-card\\|rounded-tile\" src يرجّع صفر.",
+        "npm run typecheck و npm test يعدّوا.",
+        "مفيش صفّ اتلخبط اتجاهه في RTL."
+      ],
+      "body": "المهمة T08: نوحّد الأسطح ونشيل الظلال ونصلّح إيقاع RTL.\n\n١. tailwind.config.js: borderRadius = none 0 · field 6 · card 8 · sheet 12 · full 999. شيل card/tile/xl/2xl/3xl المخصّصة. boxShadow: سيب float و sheet بس. أضف مقياس مسافات صريح: 4 · 8 · 12 · 16 · 20 · 24 · 32 · 40.\n٢. استبدل mr-* و ml-* بـ gap-* على الأب. لو الأب مش flex حوّله لـ flex-row-reverse مع gap. العنصر الشرطي (أيقونة اختيارية) يتحلّ بحاوية بعرض ثابت مش بهامش.\n٣. الإيقاع الرأسي: بين الأقسام 32 · بين عنوان القسم وأول صفّ 8 · بين البلوكات 16 · داخل الصفّ gap-2 أو gap-3. أي mt-1/mt-1.5/mt-3 يتقرّب لأقرب قيمة من المقياس.\n٤. rounded-3xl و rounded-card و rounded-tile و rounded-[20px] و rounded-[26px] تتحوّل: الصفوف بلا زاوية · الحقول 6 · البطاقات 8 · الـSheet 12 · الأزرار الصغيرة 8 · الحبّة الكاملة للأزرار الدائرية 44×44 بس.\n٥. شيل shadow-card و shadow-raised من كل مكان. الفصل بفرق اللون + حدّ 1px بلون rule-strong.\n٦. حدّث قسم «الرموز» و«المكوّنات» في DESIGN.md بالأرقام الجديدة.\n\nمعايير القبول:\n- grep -rn \"mr-\\|ml-\" src App.tsx يرجّع صفر.\n- grep -rn \"shadow-card\\|shadow-raised\\|rounded-3xl\\|rounded-card\\|rounded-tile\" src يرجّع صفر.\n- npm run typecheck و npm test يعدّوا.\n- مفيش صفّ اتلخبط اتجاهه في RTL."
+    },
+    {
+      "id": "T09",
+      "order": 9,
+      "title": "إعادة بناء المكوّنات المشتركة",
+      "phase": {
+        "num": "٢",
+        "name": "المكوّنات"
+      },
+      "agent": "ui-implementer",
+      "goal": "شكل واحد لكل مكوّن",
+      "done_test": "كل الشاشات بتفتح ومفيش زرّ فقد شكله. · npm run typecheck و npm test يعدّوا. · مفيش <View className=\"rounded-...\"> جوه src/screens بيعمل شغل Card. · متغيّرش منطق أي زرّ، الشكل بس.",
+      "files": [
+        "src/components/ui/"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T08"
+      ],
+      "decision": null,
+      "acceptance": [
+        "كل الشاشات بتفتح ومفيش زرّ فقد شكله.",
+        "npm run typecheck و npm test يعدّوا.",
+        "مفيش <View className=\"rounded-...\"> جوه src/screens بيعمل شغل Card.",
+        "متغيّرش منطق أي زرّ، الشكل بس."
+      ],
+      "body": "المهمة T09: كل مكوّن له شكل واحد، وممنوع أي شاشة تعيد بناءه.\n\nButton: زاوية 8 · ارتفاعات 44/48/56 · حشو أفقي 16/20/24. primary = خلفية cover + حدّ 1px ink + لوح حبر مزحوم 2px تحت و2px يمين (View مطلق بلون ink، مش shadow) + نصّ cover-fg بخط sans-semibold. outline = شفاف + حدّ 1px rule-strong + نصّ ink. ghost = بلا خلفية ولا حدّ + نصّ ink-soft. شيل secondary/success/danger/contrast/glass/muted. Icon container بعرض ثابت + gap-2، وشيل <View className=\"ml-2\"> نهائياً. disabledReason يفضل.\nCard: زاوية 8 · خلفية card · حدّ 1px rule-strong · بلا ظلّ · حشو 16 · variant=\"recess\" للبلوكات الغائرة.\nField: زاوية 6 · حدّ 1px rule-strong · خلفية card · ارتفاع 48 · التركيز حدّ 2px ink بدل هالة · الخطأ حدّ 2px debit + رسالة caption تحته مربوطة بـ accessibilityHint.\nSheet و Dialog: زاوية 12 من فوق · خلفية card · ظلّ sheet بس.\nIconButton: 44×44 · زاوية 8 · حدّ 1px rule-strong.\nScreen: خلفية paper · حشو أفقي 16 · مساحة سفلية 96 لشريط التبويب.\n\nمعايير القبول:\n- كل الشاشات بتفتح ومفيش زرّ فقد شكله.\n- npm run typecheck و npm test يعدّوا.\n- مفيش <View className=\"rounded-...\"> جوه src/screens بيعمل شغل Card.\n- متغيّرش منطق أي زرّ، الشكل بس."
+    },
+    {
+      "id": "T10",
+      "order": 10,
+      "title": "Icon · Amount · Paper · Stamp · SectionTitle",
+      "phase": {
+        "num": "٢",
+        "name": "المكوّنات"
+      },
+      "agent": "ui-implementer",
+      "goal": "خمسة مكوّنات تمنع التراكب وتوحّد الأرقام",
+      "done_test": "كل مكوّن له مثال استخدام في شاشة واحدة على الأقل. · npm run typecheck يعدّي. · الأيقونة مش بتتضغط والنصّ العربي الطويل جنبها في زرّ. · متستعملهمش في كل الشاشات، ده شغل المهام الجاية.",
+      "files": [
+        "src/components/ui/",
+        "src/components/ui/index.ts"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T09"
+      ],
+      "decision": null,
+      "acceptance": [
+        "كل مكوّن له مثال استخدام في شاشة واحدة على الأقل.",
+        "npm run typecheck يعدّي.",
+        "الأيقونة مش بتتضغط والنصّ العربي الطويل جنبها في زرّ.",
+        "متستعملهمش في كل الشاشات، ده شغل المهام الجاية."
+      ],
+      "body": "المهمة T10: خمسة مكوّنات صغيرة تمنع التراكب وتوحّد الأرقام وتعمل شكل الدفتر.\n\n١. src/components/ui/Icon.tsx: <Icon as={Plus} size={20} tone=\"ink\" /> · tone = ink/ink-soft/ink-faint/cover-fg/credit/debit/margin · بيرسم حاوية width/height = size بـ shrink-0 items-center justify-center جواها أيقونة lucide بـ strokeWidth 1.75 · المقاسات المسموحة 16 و20 و24 بس، أي مقاس تاني تحذير في وضع التطوير.\n٢. src/components/ui/Amount.tsx: <Amount value={-500} currency=\"ج.م\" tone=\"debit\" size=\"md\" /> · Text بخط font-mono مع writingDirection:'ltr' و fontVariant:['tabular-nums'] · الإشارة (− أو +) والعملة بحجم أصغر · tone = ink/credit/debit/cover-fg. أي مبلغ في التطبيق يعدّي من هنا، وممنوع formatAmount جوه Text مباشرة بعد كده.\n٣. src/components/ui/Paper.tsx: خلفية card · حدّ 1px rule-strong · زاوية 8 · حشو 0 · خاصية ruled بترسم خطّ الهامش الأحمر (2px بلون margin على يمين الحاوية بارتفاع كامل) وسطر متقطّع بين الصفوف · خاصية inkPlate للوح الحبر المزحوم.\n٤. src/components/ui/Stamp.tsx: وسم مُدوّر ‎-9°‎ · حدّ 1.5px · زاوية 4 · font-display 11 · شفافية 85% · tone = debit (مدفوع) / credit (مستلم) / ink-soft (مؤرشف).\n٥. src/components/ui/SectionTitle.tsx: عنوان font-display 20 بلون ink وبعده سطر 1px rule-strong بيمتدّ لآخر السطر.\n٦. سجّل الخمسة في src/components/ui/index.ts.\n\nمعايير القبول:\n- كل مكوّن له مثال استخدام في شاشة واحدة على الأقل.\n- npm run typecheck يعدّي.\n- الأيقونة مش بتتضغط والنصّ العربي الطويل جنبها في زرّ.\n- متستعملهمش في كل الشاشات، ده شغل المهام الجاية."
+    },
+    {
+      "id": "T11",
+      "order": 11,
+      "title": "الرئيسية",
+      "phase": {
+        "num": "٣",
+        "name": "الشاشات"
+      },
+      "agent": "ui-implementer",
+      "goal": "شكل «صفحة كراسة»",
+      "done_test": "مفيش ظلّ واحد في الشاشة، ومفيش mr-/ml- في الملف. · كل مبلغ بيمرّ من <Amount>. · الترويسة فيها علامة واحدة بعرض 32، واللوجوتايب الكامل مش موجود فيها. · سكرين شوت 390×844 قبل وبعد. · متغيّرش منطق الأرشفة ولا الفلترة.",
+      "files": [
+        "src/screens/HomeScreen.tsx",
+        "src/components/LedgerSummaryBar.tsx",
+        "TransactionCard.tsx",
+        "EventCard.tsx"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T10"
+      ],
+      "decision": null,
+      "acceptance": [
+        "مفيش ظلّ واحد في الشاشة، ومفيش mr-/ml- في الملف.",
+        "كل مبلغ بيمرّ من <Amount>.",
+        "الترويسة فيها علامة واحدة بعرض 32، واللوجوتايب الكامل مش موجود فيها.",
+        "سكرين شوت 390×844 قبل وبعد.",
+        "متغيّرش منطق الأرشفة ولا الفلترة."
+      ],
+      "body": "المهمة T11: src/screens/HomeScreen.tsx (+ LedgerSummaryBar.tsx و TransactionCard.tsx و EventCard.tsx لو محتاجين).\n\nالترويسة: علامة مربّعة 32×32 (الحرف «ك» بخط display جوه مربّع cover لحد T17) + «الكراسة الصفرا» بخط display 20. على الشمال زرّ الأرشيف وزرّ الملف الشخصي 44×44 بزاوية 8 وحدّ 1px. شيل التحية «مساء الخير، حسان» من الترويسة (سطر caption تحتها لو محتاجها). تحتها سطر 2px بلون ink بعرض الشاشة.\nبطاقة الرصيد: Paper بلون cover + لوح حبر 2px تحتها · «صافي رصيدك» caption بلون ink-soft · الرقم <Amount size=\"lg\"> بخط mono بلون ink · الشريطين (دفعت/استلمت) خانتين بفاصل 1px بلا خلفيات ولا زوايا · الحالة (لك/عليك) Stamp صغير مش حبّة ملوّنة.\nالإجراءات السريعة: شيل الدوائر الملوّنة. صفّ واحد جوه Paper بحدّ 1px، أربع خانات، كل خانة <Icon size={20}> فوق تسمية caption، والمسافة gap-3. «حركة» بس هي اللي أيقونتها cover-fg على مربّع cover 44×44، والباقي بلا خلفية.\nالأقسام (مناسبات قادمة / آخر الحركات): SectionTitle لكل قسم · الصفوف جوه Paper ruled · كل صفّ: أيقونة أو Avatar 32 + الاسم font-sans-semibold 15 وسطر caption تحته + المبلغ <Amount> على الشمال · الحالة الفارغة نصّ واحد بلون ink-faint وزرّ ghost واحد، بلا بطاقة كبيرة ولا رسمة.\n\nمعايير القبول:\n- مفيش ظلّ واحد في الشاشة، ومفيش mr-/ml- في الملف.\n- كل مبلغ بيمرّ من <Amount>.\n- الترويسة فيها علامة واحدة بعرض 32، واللوجوتايب الكامل مش موجود فيها.\n- سكرين شوت 390×844 قبل وبعد.\n- متغيّرش منطق الأرشفة ولا الفلترة."
+    },
+    {
+      "id": "T12",
+      "order": 12,
+      "title": "جهات الاتصال ومؤشر الحروف",
+      "phase": {
+        "num": "٣",
+        "name": "الشاشات"
+      },
+      "agent": "ui-implementer",
+      "goal": "الحروف مقروءة وقابلة للضغط (Q01)",
+      "done_test": "الحروف مقروءة وقابلة للضغط على عرض 390 و320. · سكرين شوت للمؤشر قبل وبعد. · مفيش mr-/ml- في الملفين. · npm run typecheck يعدّي.",
+      "files": [
+        "src/screens/ContactsListScreen.tsx",
+        "src/components/AlphabetIndex.tsx",
+        "ContactRow.tsx"
+      ],
+      "parallel_with": [
+        "T13"
+      ],
+      "depends_on": [
+        "T10"
+      ],
+      "decision": null,
+      "acceptance": [
+        "الحروف مقروءة وقابلة للضغط على عرض 390 و320.",
+        "سكرين شوت للمؤشر قبل وبعد.",
+        "مفيش mr-/ml- في الملفين.",
+        "npm run typecheck يعدّي."
+      ],
+      "body": "المهمة T12: src/screens/ContactsListScreen.tsx و src/components/AlphabetIndex.tsx و ContactRow.tsx.\n\nمؤشر الحروف (Q01): الحاوية دلوقتي عرضها 24 والحرف بيتقصّ لشرائح 3-4 بكسل. الحل: حاوية بعرض 32 و flex-none و items-center، كل حرف Pressable بارتفاع 18 على الأقل و hitSlop 8، والخط font-sans-semibold 12 بارتفاع سطر 18. الحرف المختار خلفية cover وزاوية 4. الحروف غير الموجودة تختفي (السلوك الحالي صح). لو الحروف أطول من الشاشة، الشريط ScrollView عمودي بلا مؤشّر.\nالقائمة: كل جهة صفّ جوه Paper ruled · Avatar 32 + الاسم font-sans-semibold + سطر caption (صلة القرابة أو الرقم) · المبلغ <Amount> على الشمال بلون credit أو debit · عنوان الحرف اللاصق خلفية paper وسطر 1px تحته و font-display 13 بلون ink-soft.\nالشريط العلوي: «الجهات» بخط display · الشرائح (الكل/لك/عليك/متعادل) نصّ بخط 2px cover تحته لما تكون مختارة، مش حبّة صفراء · شيل بطاقة الرصيد المضغوطة من فوق القائمة أو حوّلها سطر caption واحد.\n\nمعايير القبول:\n- الحروف مقروءة وقابلة للضغط على عرض 390 و320.\n- سكرين شوت للمؤشر قبل وبعد.\n- مفيش mr-/ml- في الملفين.\n- npm run typecheck يعدّي."
+    },
+    {
+      "id": "T13",
+      "order": 13,
+      "title": "المناسبات",
+      "phase": {
+        "num": "٣",
+        "name": "الشاشات"
+      },
+      "agent": "ui-implementer",
+      "goal": "كارت واحد لكل مناسبة",
+      "done_test": "كل كارت شكله واحد مهما كان طول الاسم (numberOfLines={1} مع min-w-0). · مفيش ظلّ ولا mr-/ml-. · npm run typecheck يعدّي. · متلمسش منطق تصنيف التاريخ، ليه مهمة لوحده (T23).",
+      "files": [
+        "src/screens/EventsScreen.tsx",
+        "src/components/EventCard.tsx",
+        "src/screens/EventLedgerScreen.tsx"
+      ],
+      "parallel_with": [
+        "T12"
+      ],
+      "depends_on": [
+        "T10"
+      ],
+      "decision": null,
+      "acceptance": [
+        "كل كارت شكله واحد مهما كان طول الاسم (numberOfLines={1} مع min-w-0).",
+        "مفيش ظلّ ولا mr-/ml-.",
+        "npm run typecheck يعدّي.",
+        "متلمسش منطق تصنيف التاريخ، ليه مهمة لوحده (T23)."
+      ],
+      "body": "المهمة T13: src/screens/EventsScreen.tsx و src/components/EventCard.tsx و src/screens/EventLedgerScreen.tsx (الشكل بس).\n\nالترويسة: «المناسبات» بخط display، وعلى الشمال زرّ إضافة مربّع cover 44×44 وزرّ الانضمام 44×44 بحدّ 1px.\nالتابات (قادمة/سابقة): نصّين جنب بعض، المختار خطّ 2px cover تحته بلون ink وغير المختار ink-faint. شيل أي حبّة أو خلفية.\nEventCard: Paper بحدّ 1px rule-strong بلا ظلّ · اسم المناسبة font-sans-semibold 16 مع سطر caption (التاريخ والمكان) بلون ink-faint · المبلغ <Amount> على الشمال · الحالة Stamp صغير (قادمة/سابقة/مؤرشف) بدل الحبّة · بلا أيقونات زينة.\nEventLedgerScreen: نفس نظام الصفوف المسطّرة، والمجاميع فوق في سطر واحد بخط mono بلا بطاقة.\n\nمعايير القبول:\n- كل كارت شكله واحد مهما كان طول الاسم (numberOfLines={1} مع min-w-0).\n- مفيش ظلّ ولا mr-/ml-.\n- npm run typecheck يعدّي.\n- متلمسش منطق تصنيف التاريخ، ليه مهمة لوحده (T23)."
+    },
+    {
+      "id": "T14",
+      "order": 14,
+      "title": "النماذج",
+      "phase": {
+        "num": "٣",
+        "name": "الشاشات"
+      },
+      "agent": "ui-implementer",
+      "goal": "كل الإدخال بشكل واحد",
+      "done_test": "grep -rn \"<TextInput\" src/screens يرجّع صفر. · كل زرّ حفظ معطّل بيقول السبب (disabledReason). · npm run typecheck يعدّي. · سكرين شوت لـ«حركة جديدة» و«إدخال ذكي». · متغيّرش أي تحقّق من المدخلات، التحقّق ليه مهام T30 وT26.",
+      "files": [
+        "src/screens/AddTransactionScreen.tsx",
+        "AddContactScreen.tsx",
+        "AddEventScreen.tsx",
+        "SmartInputScreen.tsx",
+        "ScanReceiptScreen.tsx",
+        "AddSharedExpenseScreen.tsx",
+        "src/components/TransactionEditSheet.tsx"
+      ],
+      "parallel_with": [
+        "T15"
+      ],
+      "depends_on": [
+        "T12",
+        "T13"
+      ],
+      "decision": null,
+      "acceptance": [
+        "grep -rn \"<TextInput\" src/screens يرجّع صفر.",
+        "كل زرّ حفظ معطّل بيقول السبب (disabledReason).",
+        "npm run typecheck يعدّي.",
+        "سكرين شوت لـ«حركة جديدة» و«إدخال ذكي».",
+        "متغيّرش أي تحقّق من المدخلات، التحقّق ليه مهام T30 وT26."
+      ],
+      "body": "المهمة T14: AddTransactionScreen · AddContactScreen · AddEventScreen · SmartInputScreen · ScanReceiptScreen · AddSharedExpenseScreen · TransactionEditSheet.\n\n- كل حقل Field، ممنوع TextInput خام في أي شاشة.\n- تسمية الحقل فوقه font-sans-medium 13 بلون ink-soft.\n- حقول المبلغ: <Amount> للعرض، وحقل الإدخال font-mono 28 باتجاه ltr.\n- الاختيار من قائمة قصيرة: شرائح بزاوية 8 وحدّ 1px، المختارة خلفية cover، وممنوع الحبّة الكاملة.\n- زرّ الحفظ: واحد primary في الشاشة ثابت تحت المحتوى وفوقه سطر 1px. الباقي outline.\n- كل شاشة فيها سطر واحد فوق بيقول إيه اللي هيتسجّل بلون ink-faint.\n- أيقونة واحدة كحد أقصى في الشاشة، وبس لو ليها فعل.\n\nمعايير القبول:\n- grep -rn \"<TextInput\" src/screens يرجّع صفر.\n- كل زرّ حفظ معطّل بيقول السبب (disabledReason).\n- npm run typecheck يعدّي.\n- سكرين شوت لـ«حركة جديدة» و«إدخال ذكي».\n- متغيّرش أي تحقّق من المدخلات، التحقّق ليه مهام T30 وT26."
+    },
+    {
+      "id": "T15",
+      "order": 15,
+      "title": "الملف الشخصي والدخول والأرشيف",
+      "phase": {
+        "num": "٣",
+        "name": "الشاشات"
+      },
+      "agent": "ui-implementer",
+      "goal": "نفس نظام الصفوف",
+      "done_test": "مفيش تراكب على عرض 320. · npm run typecheck و npm test يعدّوا. · سكرين شوت للملف الشخصي والأرشيف.",
+      "files": [
+        "src/screens/ProfileScreen.tsx",
+        "AuthScreen.tsx",
+        "ArchiveScreen.tsx",
+        "JoinEventScreen.tsx",
+        "src/components/Assistant/AssistantModal.tsx"
+      ],
+      "parallel_with": [
+        "T14"
+      ],
+      "depends_on": [
+        "T12",
+        "T13"
+      ],
+      "decision": null,
+      "acceptance": [
+        "مفيش تراكب على عرض 320.",
+        "npm run typecheck و npm test يعدّوا.",
+        "سكرين شوت للملف الشخصي والأرشيف."
+      ],
+      "body": "المهمة T15: ProfileScreen · AuthScreen · ArchiveScreen · JoinEventScreen · src/components/Assistant/AssistantModal.tsx.\n\n- الملف الشخصي: الصورة 88 (مش 112) بحدّ 2px cover، والاسم font-display 20 تحتها.\n- كل صفّ إعدادات: Paper ruled · <Icon size={20}> على اليمين في حاوية بعرض ثابت · التسمية font-sans-medium · القيمة على الشمال بلون ink-faint · gap-2 بين الأيقونة والنصّ.\n- Switch و SegmentedControl: زاوية 6، والمختار خلفية cover.\n- الدخول: خلفية paper، اللوجوتايب الكامل بعرض 220 في النصّ، الحقول Field، وزرّ primary واحد. بلا زخرفة ولا تدرّج.\n- الأرشيف: نفس نظام الصفوف، وكل صفّ فيه Stamp «مؤرشف» بلون ink-soft.\n- المساعد: Sheet بزاوية 12، رسائل المستخدم خلفية recess والمساعد خلفية card، بلا ظلال ولا حبّات.\n\nمعايير القبول:\n- مفيش تراكب على عرض 320.\n- npm run typecheck و npm test يعدّوا.\n- سكرين شوت للملف الشخصي والأرشيف."
+    },
+    {
+      "id": "T16",
+      "order": 16,
+      "title": "مسح الأيقونات",
+      "phase": {
+        "num": "٤",
+        "name": "الأيقونات والسبلاش"
+      },
+      "agent": "ui-implementer",
+      "goal": "أيقونة واحدة بمقاسات 16/20/24",
+      "done_test": "grep -rn \"from 'lucide-react-native'\" src يرجّع Icon.tsx والملف اللي بيستورد الأيقونات المسمّاة بس. · grep -rn \"size={1[248]}\\|size={28}\" src يرجّع صفر. · npm run typecheck يعدّي. · سكرين شوت لشريط التبويب.",
+      "files": [
+        "src",
+        "src/navigation/RootNavigator.tsx"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T14",
+        "T15"
+      ],
+      "decision": null,
+      "acceptance": [
+        "grep -rn \"from 'lucide-react-native'\" src يرجّع Icon.tsx والملف اللي بيستورد الأيقونات المسمّاة بس.",
+        "grep -rn \"size={1[248]}\\|size={28}\" src يرجّع صفر.",
+        "npm run typecheck يعدّي.",
+        "سكرين شوت لشريط التبويب."
+      ],
+      "body": "المهمة T16: نوحّد كل أيقونات lucide.\n\n- كل أيقونة تتحوّل لـ <Icon as={...} size={...} tone={...} />.\n- المقاسات 16 (جوه سطر نصّ) · 20 (صفّ أو زرّ) · 24 (شريط التبويب والزرّ المركزي). أي 12/14/18/28 يتحوّل لأقرب واحد.\n- السماكة 1.75 من <Icon> نفسه، والألوان من tone مش color={palette.x}.\n- شيل أيقونات الزينة: جنب عنوان شاشة، أو جوه كارت، أو مكرّرة مع نصّ بيقول نفس المعنى. القاعدة: الأيقونة فعل، أو مش موجودة.\n- في src/navigation/RootNavigator.tsx: مقاسات أيقونات التبويب 24 بسماكة 1.75، والتبويب النشط لونه ink مع خطّ 2px cover تحته، وشيل خلفية التبويب النشط.\n\nمعايير القبول:\n- grep -rn \"from 'lucide-react-native'\" src يرجّع Icon.tsx والملف اللي بيستورد الأيقونات المسمّاة بس.\n- grep -rn \"size={1[248]}\\|size={28}\" src يرجّع صفر.\n- npm run typecheck يعدّي.\n- سكرين شوت لشريط التبويب."
+    },
+    {
+      "id": "T17",
+      "order": 17,
+      "title": "أيقونة التطبيق والسبلاش",
+      "phase": {
+        "num": "٤",
+        "name": "الأيقونات والسبلاش"
+      },
+      "agent": "ui-implementer",
+      "goal": "هوية على مستوى الجهاز، بارامتر اختياره",
+      "done_test": "افتح كل صورة أنتجتها وشوفها بعينك. الراجل كامل مش مقصوص من نصّ راسه، ومفيش أي جزء من اللوجوتايب ظاهر في الأيقونة. · الأيقونة باينة على خلفية داكنة وفاتحة. · npm run export:web يعدّي و scripts/expo.js ميشتكيش. · جدول في التقرير: كل أصل وم…",
+      "files": [
+        "assets/",
+        "app.json",
+        "public/"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T16"
+      ],
+      "decision": {
+        "status": "resolved",
+        "value": "SPLASH=cream · ICON=cream · لون الغلاف #FAF4E6",
+        "note": "قرار المستخدم في 17 ديسمبر 2026 (كريمي، مش أصفر). الأصول الجاهزة اتبعتت في شات التطبيق في ملف com.hassaanmohamed.karrasa-icon-splash.zip مع README بجدول المسارات؛ لو مش موجودة، أنتجها من assets/logo.png حسب نصّ المهمة."
+      },
+      "acceptance": [
+        "افتح كل صورة أنتجتها وشوفها بعينك. الراجل كامل مش مقصوص من نصّ راسه، ومفيش أي جزء من اللوجوتايب ظاهر في الأيقونة.",
+        "الأيقونة باينة على خلفية داكنة وفاتحة.",
+        "npm run export:web يعدّي و scripts/expo.js ميشتكيش.",
+        "جدول في التقرير: كل أصل ومساره في المستودع وإيه اللي بيقراه.",
+        "لو القصّة طلعت وحشة، وقّف وقوللي إنك محتاج صورة مربّعة من صاحب التطبيق بدل ما تسلّم أيقونة مقطوعة."
+      ],
+      "body": "المهمة T17: هوية على مستوى الجهاز. أيقونة Expo الافتراضية لازم تختفي.\n\nالبارامترات (اسألني قبل التنفيذ ولو مفيش ردّ استخدم الافتراضي):\nSPLASH = cream (افتراضي) | yellow | yellow-plate\nICON = yellow (افتراضي) | cream | yellow-disc\n\nالأصول: الأصل الوحيد هو assets/logo.png (1231×779 بخلفية شفافة): الراجل الكارتوني ماسك كراسة على الشمال، واللوجوتايب العربي على اليمين. فيه أصول جاهزة متصدّرة في مجلد nuqoot-splash-v2 (splash-logo.png · splash-logo-cream-plate.png · icon-1024-yellow.png · icon-1024-cream.png · README.md فيه جداول المسارات). لو المجلد مش موجود عندك، اعمل الأصول بنفسك من logo.png:\n- اقصص الراجل بالكارتونة بس (بدون اللوجوتايب) بالمربّع المحيط بالمحتوى المعتم (alpha bounding box) مش بالتخمين، وسيب حشو 12%.\n- icon 1024×1024: خلفية #FDDB01 (أو #FAF4E6 لنسخة cream)، الراجل على ارتفاع ~72% من المربّع.\n- android-icon-foreground 432×432: نفس الرسم جوه المنطقة الآمنة (الـ66% الوسطانية) والباقي شفاف.\n- android-icon-background 432×432: اللون السادة (#FDDB01 أو #FAF4E6).\n- android-icon-monochrome 432×432: الراجل أسود على شفاف.\n- splash-icon 1024×1024 (للـcream: splash-logo.png اللوجو الكامل شفاف · للـyellow-plate: splash-logo-cream-plate.png).\n- favicon 48×48 + public/icon-192.png و public/icon-512.png.\n- لو ICON=yellow-disc: الراجل على دايرة كريمي وسط خلفية صفراء.\n\napp.json:\n- SPLASH=cream: plugins ← [\"expo-splash-screen\", { \"image\": \"./assets/splash-logo.png\", \"imageWidth\": 220, \"resizeMode\": \"contain\", \"backgroundColor\": \"#FAF4E6\" }]\n- SPLASH=yellow: نفس البلوك بـ \"image\": \"./assets/splash-logo.png\" و \"backgroundColor\": \"#FDDB01\". اللوجو على الأصفر بيفقد تعبئته لأن لونه #FDDB01 نفسه، فبيبان خطوط بس. قوللي كده في التقرير.\n- SPLASH=yellow-plate: \"image\": \"./assets/splash-logo-cream-plate.png\" و \"backgroundColor\": \"#FDDB01\".\n- android.adaptiveIcon: { foregroundImage, backgroundColor حسب الاختيار, monochromeImage }.\n- public/index.html: theme-color = لون الغلاف المختار.\n\nمعايير القبول:\n- افتح كل صورة أنتجتها وشوفها بعينك. الراجل كامل مش مقصوص من نصّ راسه، ومفيش أي جزء من اللوجوتايب ظاهر في الأيقونة.\n- الأيقونة باينة على خلفية داكنة وفاتحة.\n- npm run export:web يعدّي و scripts/expo.js ميشتكيش.\n- جدول في التقرير: كل أصل ومساره في المستودع وإيه اللي بيقراه.\n- لو القصّة طلعت وحشة، وقّف وقوللي إنك محتاج صورة مربّعة من صاحب التطبيق بدل ما تسلّم أيقونة مقطوعة."
+    },
+    {
+      "id": "T18",
+      "order": 18,
+      "title": "F01 إجراءات الحساب حسب الحالة",
+      "phase": {
+        "num": "٥",
+        "name": "المنطق والمسارات"
+      },
+      "agent": "logic-implementer",
+      "goal": "مفيش «أرشفة» على مؤرشف",
+      "done_test": "حساب نشط: القائمة فيها أرشفة (وتسوية لو عليها رصيد) بس. · حساب مؤرشف: القائمة فيها استعادة بس، والشارة بتقول مؤرشف، وأزرار التسجيل معطّلة بسبب مكتوب. · npm run typecheck و npm test يعدّوا.",
+      "files": [
+        "src/screens/ContactProfileScreen.tsx"
+      ],
+      "parallel_with": [
+        "T22",
+        "T26"
+      ],
+      "depends_on": [
+        "T15"
+      ],
+      "decision": null,
+      "acceptance": [
+        "حساب نشط: القائمة فيها أرشفة (وتسوية لو عليها رصيد) بس.",
+        "حساب مؤرشف: القائمة فيها استعادة بس، والشارة بتقول مؤرشف، وأزرار التسجيل معطّلة بسبب مكتوب.",
+        "npm run typecheck و npm test يعدّوا."
+      ],
+      "body": "المهمة T18: ملف الشخص المؤرشف بيعرض «استعادة» و«نقل الحساب إلى الأرشيف» في نفس القائمة.\n\n١. في src/screens/ContactProfileScreen.tsx: القائمة تُبنى من الحالة. مؤرشف ← «استعادة» (+ «حذف نهائي» لو موجود). نشط ← «تسوية وأرشفة» (لو canSettle) + «نقل إلى الأرشيف». ممنوع ظهور إجراء أرشفة على مؤرشف.\n٢. الشيت يقرأ حالة الأرشفة من نفس المصدر اللي الشارة بتقرأ منه، مش من prop محلي.\n٣. تصحيح مهم: الخطوة ١٨ في الملف القديم كانت بتقول «إضافة حركة تفضل شغالة على المؤرشف». القرار المعتمد عكسها: المؤرشف خارج الدفتر، فأزرار التسجيل عليه معطّلة برسالة سبب واضحة. نفّذ المعتمد.\n\nمعايير القبول:\n- حساب نشط: القائمة فيها أرشفة (وتسوية لو عليها رصيد) بس.\n- حساب مؤرشف: القائمة فيها استعادة بس، والشارة بتقول مؤرشف، وأزرار التسجيل معطّلة بسبب مكتوب.\n- npm run typecheck و npm test يعدّوا."
+    },
+    {
+      "id": "T19",
+      "order": 19,
+      "title": "F11 تسوية حقيقية قبل الأرشفة",
+      "phase": {
+        "num": "٥",
+        "name": "المنطق والمسارات"
+      },
+      "agent": "logic-implementer",
+      "goal": "«تسوية» بتسجّل حركة عكسية",
+      "done_test": "حساب عليه 1000: التسوية بتنشئ حركة عكسية والرصيد بيبقى صفر، وبعدها الأرشفة. · حساب صفري: الأرشفة مباشرة. · npm run typecheck و npm test يعدّوا.",
+      "files": [
+        "src/screens/ContactProfileScreen.tsx",
+        "src/store/LedgerProvider.tsx"
+      ],
+      "parallel_with": [
+        "T22"
+      ],
+      "depends_on": [
+        "T18"
+      ],
+      "decision": null,
+      "acceptance": [
+        "حساب عليه 1000: التسوية بتنشئ حركة عكسية والرصيد بيبقى صفر، وبعدها الأرشفة.",
+        "حساب صفري: الأرشفة مباشرة.",
+        "npm run typecheck و npm test يعدّوا."
+      ],
+      "body": "المهمة T19: «تسوية وأرشفة» اسم بيوعد بإجراء محاسبي ومش بينفّذه، والمسار الوحيد لرصيد غير صفري هو أرشفة صامتة.\n\n١. «تسوية» = إنشاء حركة عكسية بقيمة الرصيد المتبقي (لو دائن ليك: حركة «دفعت»، لو عليك: حركة «استلمت») بوصف «تسوية وإغلاق الحساب»، مع شاشة تأكيد بتقول المبلغ صراحةً.\n٢. التسوية بتتسجّل والحساب نشط، وبعدها الأرشفة خطوة اختيارية. ممنوع أي حركة على حساب مؤرشف.\n٣. أعد تسمية الخيار الحالي لـ«أرشفة الحساب» بس، وشيل أي اسم بيوعد بتسوية مش موجودة.\n٤. أي حساب برصيد غير صفري: زرّ الأرشفة يشرح إن الرصيد هيفضل معلّق، و«تسوية وأرشفة» هي الخيار المقترح.\n\nمعايير القبول:\n- حساب عليه 1000: التسوية بتنشئ حركة عكسية والرصيد بيبقى صفر، وبعدها الأرشفة.\n- حساب صفري: الأرشفة مباشرة.\n- npm run typecheck و npm test يعدّوا."
+    },
+    {
+      "id": "T20",
+      "order": 20,
+      "title": "F02 المؤرشف مش خيار في النماذج",
+      "phase": {
+        "num": "٥",
+        "name": "المنطق والمسارات"
+      },
+      "agent": "logic-implementer",
+      "goal": "الحركة الجديدة بتقرأ النشطين بس",
+      "done_test": "جهة مؤرشفة مش ظاهرة في أي قائمة اختيار. · التطبيق مش بيقبل حركة على مؤرشف من أي مسار. · npm run typecheck و npm test يعدّوا.",
+      "files": [
+        "src/screens/AddTransactionScreen.tsx",
+        "src/screens/AddEventScreen.tsx"
+      ],
+      "parallel_with": [
+        "T24",
+        "T26"
+      ],
+      "depends_on": [
+        "T18"
+      ],
+      "decision": null,
+      "acceptance": [
+        "جهة مؤرشفة مش ظاهرة في أي قائمة اختيار.",
+        "التطبيق مش بيقبل حركة على مؤرشف من أي مسار.",
+        "npm run typecheck و npm test يعدّوا."
+      ],
+      "body": "المهمة T20: الجهات المؤرشفة بتظهر كخيارات في نموذج حركة جديدة وفي اختيار صاحب المناسبة.\n\n١. src/screens/AddTransactionScreen.tsx: اقرأ contactsWithSummary (النشطين) بدل contacts.\n٢. src/screens/AddEventScreen.tsx: نفس الشيء في اختيار صاحب المناسبة.\n٣. لو المستخدم حاول يوصل لجهة مؤرشفة، رسالة واضحة: «الحساب مؤرشف، استعيده الأول عشان تسجّل عليه».\n٤. راجع أي نموذج تاني بيختار جهة اتصال (المصروف الجماعي، المشاركون) وطبّق نفس القاعدة.\n\nمعايير القبول:\n- جهة مؤرشفة مش ظاهرة في أي قائمة اختيار.\n- التطبيق مش بيقبل حركة على مؤرشف من أي مسار.\n- npm run typecheck و npm test يعدّوا."
+    },
+    {
+      "id": "T21",
+      "order": 21,
+      "title": "F03 + F04 + قرار الأرشيف",
+      "phase": {
+        "num": "٥",
+        "name": "المنطق والمسارات"
+      },
+      "agent": "logic-implementer",
+      "goal": "الأرشيف خارج الحساب بالكامل",
+      "done_test": "حساب مؤرشف عليه حركتين 700 و300: صافي الرصيد 0، «دفعت» 0، والحركتين مش في «آخر الحركات»، والعدّاد متسق. · استعادة الحساب ترجّع أرقامه فوراً. · npm run typecheck و npm test يعدّوا.",
+      "files": [
+        "src/store/LedgerProvider.tsx",
+        "ContactProfileScreen.tsx",
+        "ContactsListScreen.tsx"
+      ],
+      "parallel_with": [
+        "T23"
+      ],
+      "depends_on": [
+        "T20"
+      ],
+      "decision": null,
+      "acceptance": [
+        "حساب مؤرشف عليه حركتين 700 و300: صافي الرصيد 0، «دفعت» 0، والحركتين مش في «آخر الحركات»، والعدّاد متسق.",
+        "استعادة الحساب ترجّع أرقامه فوراً.",
+        "npm run typecheck و npm test يعدّوا."
+      ],
+      "body": "المهمة T21: قرار المستخدم: الحساب المؤرشف خارج الحساب بالكامل. حركاته لا تُجمع ولا تُخصم ولا تظهر في «آخر الحركات»، وأرقام الشاشات كلها لازم تتفق مع القاعدة دي.\n\n١. src/store/LedgerProvider.tsx: transactions و totals يقرأوا نفس المجموعة (الجهات النشطة). عدّاد «آخر الحركات» بيتحسب من نفس المصدر.\n٢. ContactProfileScreen: أزرار «إضافة حركة» و«تسجيل أول حركة» معطّلة على المؤرشف. الشارة تعرض حالة حقيقية: «مؤرشف» بدل «الحساب مسوّى» لما يكون عليه رصيد.\n٣. ContactsListScreen: أي رقم في صفّ مؤرشف يتعلّم إنه من الأرشيف.\n٤. راجع كل مكان بيجمع أرقام (الرئيسية، ملف الجهة، بطاقة المناسبة، دفتر المناسبة، المشاركون) وتأكد إن مفيش رقمين مختلفين لنفس الحاجة على شاشتين.\n\nمعايير القبول:\n- حساب مؤرشف عليه حركتين 700 و300: صافي الرصيد 0، «دفعت» 0، والحركتين مش في «آخر الحركات»، والعدّاد متسق.\n- استعادة الحساب ترجّع أرقامه فوراً.\n- npm run typecheck و npm test يعدّوا."
+    },
+    {
+      "id": "T22",
+      "order": 22,
+      "title": "F05 رقم واحد للمناسبة",
+      "phase": {
+        "num": "٥",
+        "name": "المنطق والمسارات"
+      },
+      "agent": "logic-implementer",
+      "goal": "البطاقة والدفتر يتفقوا",
+      "done_test": "رقم البطاقة = مجموع القسمين في الدفتر، في كل الحالات. · npm test يعدّي بما فيه الاختبار الجديد. · npm run typecheck يعدّي.",
+      "files": [
+        "src/screens/EventsScreen.tsx",
+        "src/screens/EventLedgerScreen.tsx",
+        "src/lib/ledger.ts"
+      ],
+      "parallel_with": [
+        "T18",
+        "T26"
+      ],
+      "depends_on": [
+        "T13"
+      ],
+      "decision": null,
+      "acceptance": [
+        "رقم البطاقة = مجموع القسمين في الدفتر، في كل الحالات.",
+        "npm test يعدّي بما فيه الاختبار الجديد.",
+        "npm run typecheck يعدّي."
+      ],
+      "body": "المهمة T22: مناسبة واحدة بتعرض رقمين: البطاقة 700 والدفتر 0، لأن البطاقة بتقرأ الحركات الشخصية والدفتر بيقرأ المصاريف الجماعية.\n\nالحل المعتمد (غير مدمّر): افصل القسمين بوضوح بدل ما تمنع الربط.\n١. في src/screens/EventLedgerScreen.tsx: قسمين بعنوانين: «مصاريف جماعية» و«نقوط مسجّلة عليك في المناسبة». كل قسم بمجموعه.\n٢. في src/screens/EventsScreen.tsx: كارت المناسبة يعرض الرقم الإجمالي مع سطر caption يقول إيه اللي جوّاه («مصاريف جماعية + نقوطك»).\n٣. أضف في src/lib/ledger.ts دالة واحدة بترجّع تفصيل مجموع المناسبة (shared + personal)، واستعملها في الشاشتين، وممنوع أي حساب مجموع في مكان تالت.\n٤. اختبار وحدة: مناسبة فيها مصروف جماعي 400 وحركة شخصية 700 ← البطاقة 1100، والدفتر يقول 400 و700.\n\nمعايير القبول:\n- رقم البطاقة = مجموع القسمين في الدفتر، في كل الحالات.\n- npm test يعدّي بما فيه الاختبار الجديد.\n- npm run typecheck يعدّي."
+    },
+    {
+      "id": "T23",
+      "order": 23,
+      "title": "F06 مناسبة النهاردة «قادمة»",
+      "phase": {
+        "num": "٥",
+        "name": "المنطق والمسارات"
+      },
+      "agent": "logic-implementer",
+      "goal": "المقارنة باليوم مش باللحظة",
+      "done_test": "npm test يعدّي بما فيه الاختبار الجديد. · مناسبة بتاريخ النهاردة تظهر في «قادمة» وفي الرئيسية. · سكرين شوت للتابين.",
+      "files": [
+        "src/utils/ledger.ts",
+        "EventsScreen.tsx",
+        "HomeScreen.tsx",
+        "EventCard.tsx",
+        "AddEventScreen.tsx",
+        "tests/eventDate.test.ts"
+      ],
+      "parallel_with": [
+        "T21"
+      ],
+      "depends_on": [
+        "T11",
+        "T13"
+      ],
+      "decision": null,
+      "acceptance": [
+        "npm test يعدّي بما فيه الاختبار الجديد.",
+        "مناسبة بتاريخ النهاردة تظهر في «قادمة» وفي الرئيسية.",
+        "سكرين شوت للتابين."
+      ],
+      "body": "المهمة T23: أي مناسبة بتاريخها الافتراضي (النهاردة) بتظهر «سابقة» فور إنشائها، لأن التاريخ بيتخزّن كلحظة زمنية والمقارنة بالمللي ثانية.\n\n١. في src/utils/ledger.ts أضف دالتين نقيّتين: startOfLocalDay(iso) بترجّع بداية اليوم المحلي، و isUpcoming(iso, now = Date.now()) بترجّع startOfLocalDay(iso) >= startOfLocalDay(now).\n٢. استعمل isUpcoming في src/screens/EventsScreen.tsx و src/screens/HomeScreen.tsx و src/components/EventCard.tsx بدل المقارنة بالمللي ثانية.\n٣. في AddEventScreen: خزّن event_date على الساعة 12:00 بالتوقيت المحلي لليوم المختار عبر toLocalNoon(date)، في الإنشاء والتعديل.\n٤. tests/eventDate.test.ts: النهاردة 00:01 قادمة · النهاردة 23:59 قادمة · أمس 23:59 سابقة · بكرة 00:01 قادمة · تاريخ غير صالح سابقة بلا انفجار.\n٥. المناسبات القديمة المحفوظة بلحظة زمنية لازم تتصنّف صح (المقارنة باليوم مش باللحظة).\n\nمعايير القبول:\n- npm test يعدّي بما فيه الاختبار الجديد.\n- مناسبة بتاريخ النهاردة تظهر في «قادمة» وفي الرئيسية.\n- سكرين شوت للتابين."
+    },
+    {
+      "id": "T24",
+      "order": 24,
+      "title": "F07 حذف وأرشفة المناسبات",
+      "phase": {
+        "num": "٥",
+        "name": "المنطق والمسارات"
+      },
+      "agent": "logic-implementer",
+      "goal": "للمناسبة دورة حياة زي غيرها",
+      "done_test": "مناسبة أنشأتها بالخطأ بتتشال من قوائمي، والأرقام بتتحدّث. · مناسبة مؤرشفة مش بتظهر في «مناسبات قادمة». · npm run typecheck و npm test يعدّوا.",
+      "files": [
+        "src/lib/repository.ts",
+        "src/store/LedgerProvider.tsx",
+        "AddEventScreen.tsx",
+        "EventLedgerScreen.tsx",
+        "ArchiveScreen.tsx"
+      ],
+      "parallel_with": [
+        "T20"
+      ],
+      "depends_on": [
+        "T13"
+      ],
+      "decision": {
+        "status": "open",
+        "question": "حذف المناسبة اللي عليها مصاريف: يمنع ويقترح الأرشفة، ولا يمسح كل حاجة؟"
+      },
+      "acceptance": [
+        "مناسبة أنشأتها بالخطأ بتتشال من قوائمي، والأرقام بتتحدّث.",
+        "مناسبة مؤرشفة مش بتظهر في «مناسبات قادمة».",
+        "npm run typecheck و npm test يعدّوا."
+      ],
+      "body": "المهمة T24: المناسبات ملهاش دورة حياة: مفيش حذف ولا أرشفة، فأي خطأ في الإنشاء دائم ومعه مصاريف ومشاركون.\n\n١. في src/lib/repository.ts: deleteEvent و archiveEvent و restoreEvent (الأرشفة لينة بـ archived_at).\n٢. في src/store/LedgerProvider.tsx: expose الإجراءات التلاتة، والمناسبات المؤرشفة تخرج من قوائم «قادمة/سابقة» وتظهر في الأرشيف.\n٣. في AddEventScreen (وضع التعديل): زرّ «حذف المناسبة» بتأكيد بيذكر عدد المصاريف وعدد المشاركين، وزرّ «أرشفة».\n٤. في EventLedgerScreen: إجراء «حذف» و«أرشفة» في قائمة «⋯».\n٥. ArchiveScreen: قسم للمناسبات المؤرشفة مع استعادة.\n٦. الحذف النهائي يمسح المصاريف والمشاركين المرتبطين، أو يمنع الحذف لو فيه مصاريف ويقترح الأرشفة. اختار الأنسب واكتب السبب في التقرير.\n\nمعايير القبول:\n- مناسبة أنشأتها بالخطأ بتتشال من قوائمي، والأرقام بتتحدّث.\n- مناسبة مؤرشفة مش بتظهر في «مناسبات قادمة».\n- npm run typecheck و npm test يعدّوا."
+    },
+    {
+      "id": "T25",
+      "order": 25,
+      "title": "F08 تكرار الجهات + دمج",
+      "phase": {
+        "num": "٥",
+        "name": "المنطق والمسارات"
+      },
+      "agent": "logic-implementer",
+      "goal": "تنبيه عند التكرار ومسار دمج",
+      "done_test": "إضافة جهة مكرّرة بتوقف على تأكيد. · الدمج بينقل الحركات والرصيد بيبقى صح، والمصدر بيترشح للأرشيف. · npm test يعدّي.",
+      "files": [
+        "src/screens/AddContactScreen.tsx",
+        "src/lib/repository.ts",
+        "ContactProfileScreen.tsx"
+      ],
+      "parallel_with": [
+        "T28"
+      ],
+      "depends_on": [
+        "T20"
+      ],
+      "decision": null,
+      "acceptance": [
+        "إضافة جهة مكرّرة بتوقف على تأكيد.",
+        "الدمج بينقل الحركات والرصيد بيبقى صح، والمصدر بيترشح للأرشيف.",
+        "npm test يعدّي."
+      ],
+      "body": "المهمة T25: نفس الشخص بيتضاف مرتين بلا تنبيه وبلا دمج، والرصيد بيتوزّع على نسختين.\n\n١. src/screens/AddContactScreen.tsx: عند الحفظ، فحص تطابق على (اسم + رقم) أو (رقم لوحده) بين الجهات النشطة، ورسالة: «الاسم ده موجود بالفعل» مع زرارين: «افتح الملف» و«أضيف نسخة».\n٢. src/lib/repository.ts: createContact بيفحص التكرار على مستوى المستودع كمان (مش الواجهة بس) ويرمي ValidationError بنوع duplicate قابل للتجاوز بعلامة allowDuplicate.\n٣. «دمج جهتين» في ContactProfileScreen: نقل الحركات والمناسبات للجهة الهدف، ثم أرشفة المكرّرة (مش حذف نهائي)، مع تأكيد بيذكر عدد الحركات اللي هتتنقل.\n٤. اختبار وحدة: نفس الرقم بصيغتين (01012345678 و +201012345678) بيتلقط كتكرار.\n\nمعايير القبول:\n- إضافة جهة مكرّرة بتوقف على تأكيد.\n- الدمج بينقل الحركات والرصيد بيبقى صح، والمصدر بيترشح للأرشيف.\n- npm test يعدّي."
+    },
+    {
+      "id": "T26",
+      "order": 26,
+      "title": "F09 حقل التاريخ في نموذج الحركة",
+      "phase": {
+        "num": "٥",
+        "name": "المنطق والمسارات"
+      },
+      "agent": "logic-implementer",
+      "goal": "تسجيل نقوط أمس في خطوة واحدة",
+      "done_test": "تسجيل نقوط أمس بيتم في خطوة واحدة، والحركة بتظهر في مكانها الزمني. · npm run typecheck و npm test يعدّوا. · سكرين شوت للنموذج وفيه الحقل.",
+      "files": [
+        "src/screens/AddTransactionScreen.tsx"
+      ],
+      "parallel_with": [
+        "T18",
+        "T22"
+      ],
+      "depends_on": [
+        "T14"
+      ],
+      "decision": null,
+      "acceptance": [
+        "تسجيل نقوط أمس بيتم في خطوة واحدة، والحركة بتظهر في مكانها الزمني.",
+        "npm run typecheck و npm test يعدّوا.",
+        "سكرين شوت للنموذج وفيه الحقل."
+      ],
+      "body": "المهمة T26: نموذج الحركة بلا حقل تاريخ، فتسجيل نقوط أمس محتاج حفظ ثم تعديل.\n\n١. في src/screens/AddTransactionScreen.tsx أضف DateField بنفس المكوّن المستخدم في المناسبات، افتراضه اليوم.\n٢. التاريخ المحفوظ = اليوم المختار على الساعة 12:00 محلياً (نفس toLocalNoon من T23).\n٣. الحركة تظهر في ترتيبها الزمني الصح في «آخر الحركات».\n٤. احترم قاعدة «الأيام»: حركة بتاريخ اليوم تتحسب في نفس اليوم مهما كان الوقت.\n\nمعايير القبول:\n- تسجيل نقوط أمس بيتم في خطوة واحدة، والحركة بتظهر في مكانها الزمني.\n- npm run typecheck و npm test يعدّوا.\n- سكرين شوت للنموذج وفيه الحقل."
+    },
+    {
+      "id": "T27",
+      "order": 27,
+      "title": "F10 تعديل الجهة والمناسبة",
+      "phase": {
+        "num": "٥",
+        "name": "المنطق والمسارات"
+      },
+      "agent": "logic-implementer",
+      "goal": "تصحيح الاختيار بعد الحفظ",
+      "done_test": "تغيير الجهة من الورقة بينقل المبلغ من رصيد لرصيد، والأرقام في الشاشتين بتتفق. · npm run typecheck و npm test يعدّوا.",
+      "files": [
+        "src/components/TransactionEditSheet.tsx"
+      ],
+      "parallel_with": [
+        "T29"
+      ],
+      "depends_on": [
+        "T26"
+      ],
+      "decision": null,
+      "acceptance": [
+        "تغيير الجهة من الورقة بينقل المبلغ من رصيد لرصيد، والأرقام في الشاشتين بتتفق.",
+        "npm run typecheck و npm test يعدّوا."
+      ],
+      "body": "المهمة T27: ورقة تعديل الحركة مش بتغيّر جهة الاتصال ولا المناسبة، والخطأ الأكثر شيوعاً (اختيار الشخص الغلط) مالوش تصحيح.\n\n١. في src/components/TransactionEditSheet.tsx أضف اختيار جهة الاتصال (من النشطين بس) واختيار المناسبة، بنفس مكوّنات نموذج الإنشاء.\n٢. وسّع TransactionPatch والـrepository ليقبل contact_id و event_id مع إعادة حساب رصيد الجهتين.\n٣. لو الحركة مرتبطة بمناسبة مشتركة وفيها قيود صلاحيات، اعرض سبب واضح بدل ما تخفي الحقل بصمت.\n\nمعايير القبول:\n- تغيير الجهة من الورقة بينقل المبلغ من رصيد لرصيد، والأرقام في الشاشتين بتتفق.\n- npm run typecheck و npm test يعدّوا."
+    },
+    {
+      "id": "T28",
+      "order": 28,
+      "title": "F12 المصروف الجماعي",
+      "phase": {
+        "num": "٥",
+        "name": "المنطق والمسارات"
+      },
+      "agent": "logic-implementer",
+      "goal": "الكل محدَّد افتراضياً والفوتر مايغطّيش",
+      "done_test": "مناسبة بمشاركين 2: فتح المصروف الجماعي بيبقى الكل محدَّد، والحفظ بيمشي بضغطة. · آخر صفّ في القائمة قابل للضغط على 390 و320 عرض. · npm run typecheck يعدّي.",
+      "files": [
+        "src/screens/AddSharedExpenseScreen.tsx",
+        "src/components/ui/Screen.tsx"
+      ],
+      "parallel_with": [
+        "T25"
+      ],
+      "depends_on": [
+        "T14"
+      ],
+      "decision": null,
+      "acceptance": [
+        "مناسبة بمشاركين 2: فتح المصروف الجماعي بيبقى الكل محدَّد، والحفظ بيمشي بضغطة.",
+        "آخر صفّ في القائمة قابل للضغط على 390 و320 عرض.",
+        "npm run typecheck يعدّي."
+      ],
+      "body": "المهمة T28: «طريقة القسمة: بالتساوي» والكل مش محدَّد في «على من تُقسم؟»، وزرّ الحفظ الثابت بيغطّي آخر صفّ في القائمة.\n\n١. في src/screens/AddSharedExpenseScreen.tsx: اختيار «بالتساوي» بيحدّد كل المشاركين افتراضياً، والمستخدم يقدر يشيل واحد.\n٢. الحفظ مرفوض بس لو مفيش ولا مشارك محدَّد، والرسالة تحت القائمة مش في فوتر.\n٣. الفوتر الثابت: في src/components/ui/Screen.tsx أضف مساحة سفلية مساوية لارتفاع الفوتر (safe area + ارتفاع الزرّ)، بحيث آخر صفّ يبقى قابل للضغط والتمرير.\n٤. راجع كل شاشة فيها فوتر ثابت (النماذج، الـSheet) وطبّق نفس الحشوة.\n\nمعايير القبول:\n- مناسبة بمشاركين 2: فتح المصروف الجماعي بيبقى الكل محدَّد، والحفظ بيمشي بضغطة.\n- آخر صفّ في القائمة قابل للضغط على 390 و320 عرض.\n- npm run typecheck يعدّي."
+    },
+    {
+      "id": "T29",
+      "order": 29,
+      "title": "F13 عدّاد المشاركين",
+      "phase": {
+        "num": "٥",
+        "name": "المنطق والمسارات"
+      },
+      "agent": "logic-implementer",
+      "goal": "رقم واحد في الشاشتين",
+      "done_test": "الشاشتين بيعرضوا نفس الرقم في كل الحالات. · npm run typecheck و npm test يعدّوا.",
+      "files": [
+        "src/screens/EventParticipantsScreen.tsx",
+        "src/hooks/useEventLedger.ts"
+      ],
+      "parallel_with": [
+        "T27"
+      ],
+      "depends_on": [
+        "T13"
+      ],
+      "decision": {
+        "status": "open",
+        "question": "حفظ «أنا» تلقائياً في المناسبة، ولا توضيح «لم يُحفظ بعد»؟"
+      },
+      "acceptance": [
+        "الشاشتين بيعرضوا نفس الرقم في كل الحالات.",
+        "npm run typecheck و npm test يعدّوا."
+      ],
+      "body": "المهمة T29: شاشة المشاركين بتقول «المجموع: 1 مشارك» والدفتر بيقول «0 مشارك» و«حدّد المشاركين أولاً»، فالمستخدم فاكر إنه خلص.\n\n١. في src/screens/EventParticipantsScreen.tsx: وضّح الفرق: «محدَّد: 1» و«محفوظ: 0» مع سطر «التغييرات لم تُحفظ» وزرار الحفظ باين.\n٢. أو الأفضل: احفظ «أنا» تلقائياً عند إنشاء المناسبة، وخلي الدفتر يعرض 1 مشارك فوراً. اختار الأنسب لواحد من الاتنين واكتب السبب في التقرير.\n٣. src/hooks/useEventLedger.ts: عدّاد المشاركين من مصدر واحد يقرأه الشاشتين.\n\nمعايير القبول:\n- الشاشتين بيعرضوا نفس الرقم في كل الحالات.\n- npm run typecheck و npm test يعدّوا."
+    },
+    {
+      "id": "T30",
+      "order": 30,
+      "title": "F14 رقم الهاتف",
+      "phase": {
+        "num": "٥",
+        "name": "المنطق والمسارات"
+      },
+      "agent": "logic-implementer",
+      "goal": "تحقّق حقيقي وخطأ تحت الحقل",
+      "done_test": "كتابة «abc» أو «123» وضغط حفظ: رسالة تحت الحقل، مفيش alert ولا نافذة. · npm test يعدّي. · سكرين شوت للحقل وفيه الخطأ.",
+      "files": [
+        "src/lib/validateEntities.ts",
+        "AddContactScreen.tsx",
+        "src/components/ContactEditSheet.tsx"
+      ],
+      "parallel_with": [
+        "T31"
+      ],
+      "depends_on": [
+        "T14"
+      ],
+      "decision": null,
+      "acceptance": [
+        "كتابة «abc» أو «123» وضغط حفظ: رسالة تحت الحقل، مفيش alert ولا نافذة.",
+        "npm test يعدّي.",
+        "سكرين شوت للحقل وفيه الخطأ."
+      ],
+      "body": "المهمة T30: رقم زي «123» بيتقبل، والخطأ بيطلع في نافذة alert بتوقف الصفحة.\n\n١. src/lib/validateEntities.ts: checkPhone يرفض أي رقم أقل من 7 أرقام بعد التعقيم، برسالة عربية واضحة.\n٢. src/screens/AddContactScreen.tsx: تحقّق قبل الحفظ، والخطأ يظهر تحت الحقل (Field) من غير أي alert. لو المستودع رمى ValidationError، اقرأ error.issues ووزّعها على الحقول.\n٣. الخطأ يظهر بعد الخروج من الحقل (onBlur) مش وهو بيكتب.\n٤. نفس المعالجة في src/components/ContactEditSheet.tsx.\n٥. reportError يفضل للأخطاء اللي مش تحقّق (شبكة، صلاحيات) بس.\n\nمعايير القبول:\n- كتابة «abc» أو «123» وضغط حفظ: رسالة تحت الحقل، مفيش alert ولا نافذة.\n- npm test يعدّي.\n- سكرين شوت للحقل وفيه الخطأ."
+    },
+    {
+      "id": "T31",
+      "order": 31,
+      "title": "F15 جدار السياسة",
+      "phase": {
+        "num": "٥",
+        "name": "المنطق والمسارات"
+      },
+      "agent": "logic-implementer",
+      "goal": "أول تشغيل بيبدأ بقيمة",
+      "done_test": "التثبيت النظيف بيوصل للدفتر في أقل من 10 ثواني، والموافقة لسه مطلوبة ومسجّلة. · npm run typecheck يعدّي. · سكرين شوت للشاشة الجديدة.",
+      "files": [
+        "الشاشة اللي بتعرض السياسة"
+      ],
+      "parallel_with": [
+        "T30"
+      ],
+      "depends_on": [
+        "T15"
+      ],
+      "decision": null,
+      "acceptance": [
+        "التثبيت النظيف بيوصل للدفتر في أقل من 10 ثواني، والموافقة لسه مطلوبة ومسجّلة.",
+        "npm run typecheck يعدّي.",
+        "سكرين شوت للشاشة الجديدة."
+      ],
+      "body": "المهمة T31: أول تشغيل بيبدأ بصفحة سياسة بطول شاشة ونصف ومربّع موافقة وزرّ معطّل، قبل أي قيمة.\n\n١. اختصر الشاشة لسطرين + لينك «التفاصيل» بيفتح النصّ الكامل.\n٢. الزرّ المعطّل يقول اللي ناقص («علّم الموافقة الأول») بدل نصّ رمادي تحت الشاشة.\n٣. متغيّرش نصّ السياسة نفسه ولا منطق الموافقة ولا التخزين المحلي (تسجيل نسخة السياسة على السيرفر في T40).\n\nمعايير القبول:\n- التثبيت النظيف بيوصل للدفتر في أقل من 10 ثواني، والموافقة لسه مطلوبة ومسجّلة.\n- npm run typecheck يعدّي.\n- سكرين شوت للشاشة الجديدة."
+    },
+    {
+      "id": "T32",
+      "order": 32,
+      "title": "F16 إجراء الإضافة المكرّر",
+      "phase": {
+        "num": "٥",
+        "name": "المنطق والمسارات"
+      },
+      "agent": "logic-implementer",
+      "goal": "إجراء أساسي واحد",
+      "done_test": "إجراء إضافة واحد ظاهر في الرئيسية. · مفيش طريقين لنفس الشاشة على نفس الشاشة. · npm run typecheck يعدّي.",
+      "files": [
+        "src/screens/HomeScreen.tsx",
+        "src/navigation/RootNavigator.tsx"
+      ],
+      "parallel_with": [
+        "T33"
+      ],
+      "depends_on": [
+        "T11"
+      ],
+      "decision": {
+        "status": "open",
+        "question": "الزرّ المركزي ولا «حركة» في الإجراءات السريعة؟"
+      },
+      "acceptance": [
+        "إجراء إضافة واحد ظاهر في الرئيسية.",
+        "مفيش طريقين لنفس الشاشة على نفس الشاشة.",
+        "npm run typecheck يعدّي."
+      ],
+      "body": "المهمة T32: زرّ «+» في منتصف شريط التبويب و«حركة» في الإجراءات السريعة بيفتحوا نفس الشاشة.\n\nالقرار الافتراضي: يفضل زرّ التبويب المركزي (متاح من كل شاشة) وتتشال خانة «حركة» من الإجراءات السريعة، ويفضل الصفّ بثلاث خانات (جهة · مناسبة · إيصال). لو عايز العكس قوللي.\n١. نفّذ الافتراضي في src/screens/HomeScreen.tsx و src/navigation/RootNavigator.tsx.\n٢. اتأكد إن الإجراء الأساسي لسه متاح بضغطة واحدة من كل شاشة، ومساحة لمسه 44×44.\n\nمعايير القبول:\n- إجراء إضافة واحد ظاهر في الرئيسية.\n- مفيش طريقين لنفس الشاشة على نفس الشاشة.\n- npm run typecheck يعدّي."
+    },
+    {
+      "id": "T33",
+      "order": 33,
+      "title": "F17 + F18 الأرشيف في القوائم والبحث",
+      "phase": {
+        "num": "٥",
+        "name": "المنطق والمسارات"
+      },
+      "agent": "logic-implementer",
+      "goal": "الأرشيف باين ومسمّى",
+      "done_test": "البحث «خالد» مع فلتر الكل بيدلّ على الأرشيف. · الصفّ المؤرشف مشتبه بيه بصرياً. · npm run typecheck يعدّي.",
+      "files": [
+        "src/components/ContactRow.tsx",
+        "src/screens/ContactsListScreen.tsx"
+      ],
+      "parallel_with": [
+        "T32"
+      ],
+      "depends_on": [
+        "T21"
+      ],
+      "decision": null,
+      "acceptance": [
+        "البحث «خالد» مع فلتر الكل بيدلّ على الأرشيف.",
+        "الصفّ المؤرشف مشتبه بيه بصرياً.",
+        "npm run typecheck يعدّي."
+      ],
+      "body": "المهمة T33: صفّ المؤرشف شكله زي النشط تماماً، والبحث بيرجّع «لا نتائج» والمؤرشف موجود في الأرشيف.\n\n١. src/components/ContactRow.tsx: صفّ مؤرشف فيه Stamp «مؤرشف» وتاريخ الأرشفة، والاسم والأرقام بلون ink-soft.\n٢. src/screens/ContactsListScreen.tsx: لما البحث في فلتر «الكل» ميرجّعش نتائج نشطة وفيه نتائج في الأرشيف، اعرض سطر: «لا نتائج نشطة، فيه N في الأرشيف» مع زرار بينقلك لفلتر المؤرشفة.\n٣. نتائج الأرشيف ما تدخلش في أي مجموع، وده لازم يبان.\n\nمعايير القبول:\n- البحث «خالد» مع فلتر الكل بيدلّ على الأرشيف.\n- الصفّ المؤرشف مشتبه بيه بصرياً.\n- npm run typecheck يعدّي."
+    },
+    {
+      "id": "T34",
+      "order": 34,
+      "title": "Q02 تراكب الأيقونات",
+      "phase": {
+        "num": "٥",
+        "name": "المنطق والمسارات"
+      },
+      "agent": "logic-implementer",
+      "goal": "مفيش أيقونة فوق كلام",
+      "done_test": "سكرين شوت للأربع أماكن على عرض 320: مفيش تراكب ولا قصّ. · النصّ الطويل بيلتفّ أو بيتقصّ بـ ellipsis، مش بيعدّي على الأيقونة. · npm run typecheck يعدّي.",
+      "files": [
+        "src (كل مواضع mr/ml)"
+      ],
+      "parallel_with": [
+        "T35"
+      ],
+      "depends_on": [
+        "T16"
+      ],
+      "decision": null,
+      "acceptance": [
+        "سكرين شوت للأربع أماكن على عرض 320: مفيش تراكب ولا قصّ.",
+        "النصّ الطويل بيلتفّ أو بيتقصّ بـ ellipsis، مش بيعدّي على الأيقونة.",
+        "npm run typecheck يعدّي."
+      ],
+      "body": "المهمة T34: في صفوف RTL الأيقونة بتقعد فوق أول حرف من النصّ، لأن حاوية الأيقونة كانت <View className=\"ml-2\"> بلا عرض ثابت والأيقونة SVG بتنضغط.\n\n١. امشِ على المواضع دي وصلّحها كلها بنفس النمط: <Icon> في حاوية بعرض ثابت + gap على الأب + min-w-0 على النصّ اللي بيطول:\n   src/screens/ProfileScreen.tsx (سطر الهاتف، صفّ البصمة، صفّ الخروج) · src/components/ReceiptAttach.tsx (أزرار الإيصال) · src/screens/SmartInputScreen.tsx (زرّ التحليل) · أي <Icon> جوه flex-row-reverse ومعه mr-/ml-.\n٢. امسح آخر خيط: grep -rn \"mr-\\|ml-\" src يرجّع صفر.\n\nمعايير القبول:\n- سكرين شوت للأربع أماكن على عرض 320: مفيش تراكب ولا قصّ.\n- النصّ الطويل بيلتفّ أو بيتقصّ بـ ellipsis، مش بيعدّي على الأيقونة.\n- npm run typecheck يعدّي."
+    },
+    {
+      "id": "T35",
+      "order": 35,
+      "title": "Q03 + Q04 + Q05",
+      "phase": {
+        "num": "٥",
+        "name": "المنطق والمسارات"
+      },
+      "agent": "logic-implementer",
+      "goal": "CSP ومانيفست وcolor-scheme",
+      "done_test": "npm run web: «مناسبة جديدة» بتفتح. · npm run export:web: dist/index.html فيه وسم الـCSP، والكونسول نضيف عند التحميل. · المانيفست بيتحمّل من أي مسار استضافة. · npm run typecheck و npm test يعدّوا. · قولي نصّ خطأ color-scheme اللي لقيته وإ…",
+      "files": [
+        "public/index.html",
+        "public/manifest.json",
+        "scripts/expo.js",
+        "src/navigation/RootNavigator.tsx"
+      ],
+      "parallel_with": [
+        "T34"
+      ],
+      "depends_on": [
+        "T16"
+      ],
+      "decision": null,
+      "acceptance": [
+        "npm run web: «مناسبة جديدة» بتفتح.",
+        "npm run export:web: dist/index.html فيه وسم الـCSP، والكونسول نضيف عند التحميل.",
+        "المانيفست بيتحمّل من أي مسار استضافة.",
+        "npm run typecheck و npm test يعدّوا.",
+        "قولي نصّ خطأ color-scheme اللي لقيته وإيه اللي صلّحته."
+      ],
+      "body": "المهمة T35: ثلاث مشاكل في نفس الملفات.\n\n١. مانيفست PWA: public/index.html فيه مسار ثابت /nuqoot-tracker/ للمانيفست و og:image. خلّيهم نسبيين (manifest.json و favicon.ico). وفي public/manifest.json: start_url و scope = \"./\"، وأضف أيقونات 192 و512 (purpose any و maskable). اتأكد إن verifyWebBuild في scripts/expo.js لسه بيعدّي.\n٢. color-scheme: شغّل npm run export:web وافتح dist وانسخ نصّ الخطأ بالحرف من الكونسول قبل أي إصلاح. الحل الأرجح: theme فاتح صريح لـ NavigationContainer في src/navigation/RootNavigator.tsx مع dark: false، و userInterfaceStyle: \"light\" في app.json. متشيلش الـStatusBar.\n٣. CSP: انقل وسم الـCSP من public/index.html لخطوة بعد التصدير في scripts/expo.js (احقن نفس الوسم في dist/index.html بعد نجاح expo export). النتيجة: وضع التطوير بلا CSP وشاشة «مناسبة جديدة» بتفتح، والبناء المنشور بنفس السياسة.\n\nمعايير القبول:\n- npm run web: «مناسبة جديدة» بتفتح.\n- npm run export:web: dist/index.html فيه وسم الـCSP، والكونسول نضيف عند التحميل.\n- المانيفست بيتحمّل من أي مسار استضافة.\n- npm run typecheck و npm test يعدّوا.\n- قولي نصّ خطأ color-scheme اللي لقيته وإيه اللي صلّحته."
+    },
+    {
+      "id": "T36",
+      "order": 36,
+      "title": "الرئيسية تفتح على العملية",
+      "phase": {
+        "num": "٥",
+        "name": "المنطق والمسارات"
+      },
+      "agent": "logic-implementer",
+      "goal": "كل صفّ يودّي لصاحبه",
+      "done_test": "ضغطة واحدة على أي صفّ بتوصل للشاشة الصح. · مفيش ضغطة بتعمل حاجتين. · npm run typecheck و npm test يعدّوا.",
+      "files": [
+        "src/screens/HomeScreen.tsx"
+      ],
+      "parallel_with": [
+        "T34",
+        "T35"
+      ],
+      "depends_on": [
+        "T11",
+        "T32"
+      ],
+      "decision": null,
+      "acceptance": [
+        "ضغطة واحدة على أي صفّ بتوصل للشاشة الصح.",
+        "مفيش ضغطة بتعمل حاجتين.",
+        "npm run typecheck و npm test يعدّوا."
+      ],
+      "body": "المهمة T36: كل بند في الرئيسية يودّي لصاحبه.\n\n١. كارت المناسبة في «مناسبات قادمة» ← دفتر المناسبة.\n٢. صفّ الحركة في «آخر الحركات» ← شاشة تعديل الحركة (ولو مش قابلة للتعديل، ملف الجهة).\n٣. صفّ الجهة ← ملف الجهة.\n٤. أزرار «تعديل» و«أرشفة» على الصفّ تفضل شغالة، وتمنع انتشار الضغطة (stopPropagation) عشان مايحصلش إجراءين.\n٥. حالة ضغط واضحة (تمييز خفيف) ومساحة لمس 44×44 على الأقل.\n\nمعايير القبول:\n- ضغطة واحدة على أي صفّ بتوصل للشاشة الصح.\n- مفيش ضغطة بتعمل حاجتين.\n- npm run typecheck و npm test يعدّوا."
+    },
+    {
+      "id": "T37",
+      "order": 37,
+      "title": "S01 تشفير الجلسة على الجهاز",
+      "phase": {
+        "num": "٦",
+        "name": "الأمان"
+      },
+      "agent": "security-reviewer",
+      "goal": "رمز التجديد مش في AsyncStorage عادي",
+      "done_test": "grep -rn \"AsyncStorage\" src/lib/supabase.ts يرجّع بس مسار الويب. · الجلسة بتفضل شغالة بعد إعادة التشغيل، والخروج بيمسحها. · npm run typecheck و npm test يعدّوا.",
+      "files": [
+        "src/lib/supabase.ts",
+        "app.json",
+        "src/lib/secureStore.ts"
+      ],
+      "parallel_with": [
+        "T39",
+        "T45"
+      ],
+      "depends_on": [
+        "T05"
+      ],
+      "decision": null,
+      "acceptance": [
+        "grep -rn \"AsyncStorage\" src/lib/supabase.ts يرجّع بس مسار الويب.",
+        "الجلسة بتفضل شغالة بعد إعادة التشغيل، والخروج بيمسحها.",
+        "npm run typecheck و npm test يعدّوا."
+      ],
+      "body": "المهمة T37: جلسة Supabase (رمز الوصول + رمز التجديد) في AsyncStorage عادي، والنسخ الاحتياطي الأندرويدي مفعّل. جهاز مسروق = الدفتر كله.\n\n١. src/lib/supabase.ts: استبدل محوّل التخزين بمحوّل بيلفّ expo-secure-store (setItemAsync/getItemAsync/removeItemAsync) للرموز، مع رجوع آمن على الويب لـ AsyncStorage. SecureStore بيرفض القيم الأكبر من 2 كيلو على أندرويد، فخزّن الرموز في SecureStore وباقي الجلسة في AsyncStorage لو احتاجت.\n٢. app.json: \"android\": { \"allowBackup\": false }.\n٣. منع لقطات الشاشة على شاشة الرصيد ودفتر المناسبة عبر expo-screen-capture (أندرويد FLAG_SECURE)، ويتشال عند الخروج من الشاشة.\n٤. اختبر: خروج، دخول، إعادة تشغيل التطبيق، والجلسة بتتبني من جديد بلا فقد.\n\nمعايير القبول:\n- grep -rn \"AsyncStorage\" src/lib/supabase.ts يرجّع بس مسار الويب.\n- الجلسة بتفضل شغالة بعد إعادة التشغيل، والخروج بيمسحها.\n- npm run typecheck و npm test يعدّوا."
+    },
+    {
+      "id": "T38",
+      "order": 38,
+      "title": "S09 بيانات الجهاز عند الراحة",
+      "phase": {
+        "num": "٦",
+        "name": "الأمان"
+      },
+      "agent": "security-reviewer",
+      "goal": "الدفتر مش نصّ صريح",
+      "done_test": "فحص ملفات التطبيق على جهاز/محاكي: مفيش أسماء ولا مبالغ مقروءة نصّاً. · التطبيق بيفتح والداتا موجودة بعد إعادة التشغيل. · npm run typecheck و npm test يعدّوا.",
+      "files": [
+        "src/lib/repository.ts",
+        "src/lib/storage.ts"
+      ],
+      "parallel_with": [
+        "T39"
+      ],
+      "depends_on": [
+        "T37"
+      ],
+      "decision": null,
+      "acceptance": [
+        "فحص ملفات التطبيق على جهاز/محاكي: مفيش أسماء ولا مبالغ مقروءة نصّاً.",
+        "التطبيق بيفتح والداتا موجودة بعد إعادة التشغيل.",
+        "npm run typecheck و npm test يعدّوا."
+      ],
+      "body": "المهمة T38: الدفتر كامل (أسماء وأرقام ومبالغ) نصّ صريح في AsyncStorage.\n\n١. اختر أنسب حل واكتب سببه: تشفير قاعدة الجهاز (SQLCipher عبر expo-sqlite) أو تشفير الحقول الحسّاسة بمفتاح في SecureStore.\n٢. لو الحل التقيل مش عملي دلوقتي، الحل الأدنى المقبول: إسقاط الكاش المحلي بعد مدة (مثلاً 7 أيام) أو عند الخروج، مع إعادة الجلب من السيرفر.\n٣. متكسرش الوضع المحلي (التطبيق بيشتغل بلا Supabase في التطوير).\n\nمعايير القبول:\n- فحص ملفات التطبيق على جهاز/محاكي: مفيش أسماء ولا مبالغ مقروءة نصّاً.\n- التطبيق بيفتح والداتا موجودة بعد إعادة التشغيل.\n- npm run typecheck و npm test يعدّوا."
+    },
+    {
+      "id": "T39",
+      "order": 39,
+      "title": "S02 استرجاع الحساب وربط الضيف",
+      "phase": {
+        "num": "٦",
+        "name": "الأمان"
+      },
+      "agent": "security-reviewer",
+      "goal": "مفيش دفتر يضيع",
+      "done_test": "ضيف بيربط بريده ويدخل من جهاز تاني بنفس الدفتر. · استرجاع كلمة المرور بيمشي لآخره على الويب وعلى الموبايل. · npm run typecheck و npm test يعدّوا.",
+      "files": [
+        "src/screens/AuthScreen.tsx",
+        "src/store/AuthProvider.tsx",
+        "src/screens/ProfileScreen.tsx",
+        "src/lib/rateLimit.ts"
+      ],
+      "parallel_with": [
+        "T40"
+      ],
+      "depends_on": [
+        "T37"
+      ],
+      "decision": null,
+      "acceptance": [
+        "ضيف بيربط بريده ويدخل من جهاز تاني بنفس الدفتر.",
+        "استرجاع كلمة المرور بيمشي لآخره على الويب وعلى الموبايل.",
+        "npm run typecheck و npm test يعدّوا."
+      ],
+      "body": "المهمة T39: مفيش استرجاع كلمة مرور، وحساب الضيف مالوش أي طريق لحساب حقيقي. حساب يتقفل = دفتر يضيع.\n\n١. شاشة «نسيت كلمة المرور» + resetPasswordForEmail مع redirectTo على nuqoot://auth/reset ومسار ويب، ومعالجة الرمز بـ PKCE زي OAuth الموجود.\n٢. شاشة كلمة مرور جديدة تنادي updateUser({ password }) بنفس checkPassword.\n٣. في الملف الشخصي: «اربط بريدك» للضيف عبر updateUser({ email }) ثم verifyOtp({ type: 'email_change' }). الحساب بيفضل نفسه بنفس user_id فمافيش نقل بيانات.\n٤. استعمل سياسة passwordReset الموجودة في src/lib/rateLimit.ts (معرَّفة ومالهاش مستخدم).\n\nمعايير القبول:\n- ضيف بيربط بريده ويدخل من جهاز تاني بنفس الدفتر.\n- استرجاع كلمة المرور بيمشي لآخره على الويب وعلى الموبايل.\n- npm run typecheck و npm test يعدّوا."
+    },
+    {
+      "id": "T40",
+      "order": 40,
+      "title": "S03 تصدير البيانات ونسخة السياسة",
+      "phase": {
+        "num": "٦",
+        "name": "الأمان"
+      },
+      "agent": "security-reviewer",
+      "goal": "المستخدم ياخد بياناته وفيه دليل موافقة",
+      "done_test": "التصدير بيرجّع ملف بكل الحركات والجهات والمناسبات. · صفّ profiles فيه نسخة السياسة وتاريخها بعد الموافقة. · npm run typecheck و npm test يعدّوا.",
+      "files": [
+        "supabase/schema.sql",
+        "src/screens/ProfileScreen.tsx",
+        "src/lib/policy.ts"
+      ],
+      "parallel_with": [
+        "T41"
+      ],
+      "depends_on": [
+        "T39"
+      ],
+      "decision": null,
+      "acceptance": [
+        "التصدير بيرجّع ملف بكل الحركات والجهات والمناسبات.",
+        "صفّ profiles فيه نسخة السياسة وتاريخها بعد الموافقة.",
+        "npm run typecheck و npm test يعدّوا."
+      ],
+      "body": "المهمة T40: مفيش تصدير بيانات، والموافقة على السياسة محلية بس فمفيش دليل على السيرفر. (حذف الحساب في T50، متعملهوش هنا.)\n\n١. «تصدير بياناتي» في شاشة الخصوصية: JSON وCSV للحركات وجهات الاتصال والمناسبات، مع مشاركة الملف أو تنزيله.\n٢. عمود policy_versions في profiles بيتسجّل عند الموافقة بالنسخة والتاريخ، وبينادى عند الموافقة في src/lib/policy.ts.\n٣. الملف الناتج فيه كل بيانات المستخدم ومفيش بيانات عضو تاني من مناسبة مشتركة.\n\nمعايير القبول:\n- التصدير بيرجّع ملف بكل الحركات والجهات والمناسبات.\n- صفّ profiles فيه نسخة السياسة وتاريخها بعد الموافقة.\n- npm run typecheck و npm test يعدّوا."
+    },
+    {
+      "id": "T41",
+      "order": 41,
+      "title": "S04 إنشاء الحسابات والإيصالات",
+      "phase": {
+        "num": "٦",
+        "name": "الأمان"
+      },
+      "agent": "security-reviewer",
+      "goal": "سكربتات الضيف مش ببلاش",
+      "done_test": "سكربت مش قادر يعمل حسابات بلا حدّ. · المستخدم اللي عدّى الحدّ بياخد رسالة واضحة. · npm run typecheck و npm test يعدّوا.",
+      "files": [
+        "supabase/functions/",
+        "src/lib/captcha.ts",
+        "src/store/AuthProvider.tsx"
+      ],
+      "parallel_with": [
+        "T46"
+      ],
+      "depends_on": [
+        "T40"
+      ],
+      "decision": {
+        "status": "open",
+        "question": "الدخول كضيف: يتقفل ولا يفضل مع CAPTCHA؟"
+      },
+      "acceptance": [
+        "سكربت مش قادر يعمل حسابات بلا حدّ.",
+        "المستخدم اللي عدّى الحدّ بياخد رسالة واضحة.",
+        "npm run typecheck و npm test يعدّوا."
+      ],
+      "body": "المهمة T41: الدخول كضيف مبني في التطبيق بلا أي تحقّق بشري، وكل حساب ضيف يقدر يرفع إيصالات لحد 6 ميجا.\n\n١. حدّد القرار: لو الدخول كضيف مش ضروري، اقفله من اللوحة وشيل الزرّ من التطبيق (أسرع وأرخص). لو هيفضل، ركّب CAPTCHA عبر WebView + setCaptchaProvider مرة عند الإقلاع وفعّل Attack Protection.\n٢. حدّ يومي لعدد رفع الإيصالات لكل مستخدم، متحقَّق في دالة الحافة (عدّاد في جدول) مش في التطبيق.\n٣. لو CAPTCHA اتفعّل في اللوحة قبل تركيب الودجة، التطبيق بيرمي خطأ، فتأكد إن الحالتين متسقتين.\n\nمعايير القبول:\n- سكربت مش قادر يعمل حسابات بلا حدّ.\n- المستخدم اللي عدّى الحدّ بياخد رسالة واضحة.\n- npm run typecheck و npm test يعدّوا."
+    },
+    {
+      "id": "T42",
+      "order": 42,
+      "title": "S05 ترويسات أمان الويب",
+      "phase": {
+        "num": "٦",
+        "name": "الأمان"
+      },
+      "agent": "security-reviewer",
+      "goal": "الترويسات اللي CSP مش بتقدر تعملها",
+      "done_test": "الملف موجود وصالح للمستضيف، والخطوات مكتوبة. · SECURITY.md مبيقولش حاجة مستحيلة على الاستضافة الحالية. · npm run export:web يعدّي.",
+      "files": [
+        "public/_headers أو مستضيف بديل",
+        "SECURITY.md"
+      ],
+      "parallel_with": [
+        "T43"
+      ],
+      "depends_on": [
+        "T35"
+      ],
+      "decision": {
+        "status": "open",
+        "question": "الاستضافة: تفضل GitHub Pages دلوقتي ولا ننتقل لمستضيف بيدعم الترويسات؟"
+      },
+      "acceptance": [
+        "الملف موجود وصالح للمستضيف، والخطوات مكتوبة.",
+        "SECURITY.md مبيقولش حاجة مستحيلة على الاستضافة الحالية.",
+        "npm run export:web يعدّي."
+      ],
+      "body": "المهمة T42: CSP موجودة كوسم meta بس، وframe-ancestors وHSTS وnosniff مش ممكنة من الوسم، والنشر على GitHub Pages مش بيدعم ترويسات HTTP.\n\n١. جهّز ملف الترويسات للمستضيف الجديد: public/_headers (Cloudflare Pages) أو netlify.toml، فيه: Strict-Transport-Security · X-Content-Type-Options: nosniff · Content-Security-Policy مع frame-ancestors 'none' · Referrer-Policy · Permissions-Policy.\n٢. متغيّرش الاستضافة دلوقتي من غير قراري. المطلوب في المهمة دي الملف + خطوات النقل في docs/hosting.md (إيه اللي بيتغيّر، وإيه اللي بيتكسر في deploy-web.yml).\n٣. حدّث SECURITY.md: الترويسات مش قابلة للتحقيق على GitHub Pages، والمسار المقترح.\n\nمعايير القبول:\n- الملف موجود وصالح للمستضيف، والخطوات مكتوبة.\n- SECURITY.md مبيقولش حاجة مستحيلة على الاستضافة الحالية.\n- npm run export:web يعدّي."
+    },
+    {
+      "id": "T43",
+      "order": 43,
+      "title": "S06 إدارة الجلسات والأجهزة",
+      "phase": {
+        "num": "٦",
+        "name": "الأمان"
+      },
+      "agent": "security-reviewer",
+      "goal": "المستخدم يقدر يطرد الدخيل",
+      "done_test": "الخروج من كل الأجهزة بيطرد الجلسات التانية فعلاً (اختبر بجهازين). · npm run typecheck و npm test يعدّوا.",
+      "files": [
+        "src/screens/ProfileScreen.tsx",
+        "src/store/AuthProvider.tsx"
+      ],
+      "parallel_with": [
+        "T42"
+      ],
+      "depends_on": [
+        "T39"
+      ],
+      "decision": null,
+      "acceptance": [
+        "الخروج من كل الأجهزة بيطرد الجلسات التانية فعلاً (اختبر بجهازين).",
+        "npm run typecheck و npm test يعدّوا."
+      ],
+      "body": "المهمة T43: مفيش إشارة لدخول جديد ولا طريقة لطرد الدخيل.\n\n١. زرّ «اخرج من كل الأجهزة» في الملف الشخصي: supabase.auth.signOut({ scope: 'others' }).\n٢. إشعار بريد عند جلسة جديدة (Auth Hook في Supabase) + خطوة إعدادها في docs/supabase-settings.md.\n٣. MFA اختياري (TOTP) عبر supabase.auth.mfa لمسارات البريد، ومكتوب إنه اختياري. لو هيطول، اعمل 1 و2 وسجّل MFA كبند مؤجل في التقرير.\n٤. خلي القفل الحيوي مقترَح بعد أول حركة بدل ما يفضل مطفي بصمت.\n\nمعايير القبول:\n- الخروج من كل الأجهزة بيطرد الجلسات التانية فعلاً (اختبر بجهازين).\n- npm run typecheck و npm test يعدّوا."
+    },
+    {
+      "id": "T44",
+      "order": 44,
+      "title": "S07 سجل تدقيق المناسبات",
+      "phase": {
+        "num": "٦",
+        "name": "الأمان"
+      },
+      "agent": "security-reviewer",
+      "goal": "فلوس مشتركة بأثر",
+      "done_test": "حذف مصروف بيظهر في السجل بمن عمله وإمتى. · عضو مش في المناسبة مش قادر يقرأ السجل (اختبر بـ RLS). · npm run typecheck و npm test يعدّوا.",
+      "files": [
+        "supabase/schema.sql",
+        "src/screens/EventLedgerScreen.tsx"
+      ],
+      "parallel_with": [
+        "T45"
+      ],
+      "depends_on": [
+        "T24"
+      ],
+      "decision": null,
+      "acceptance": [
+        "حذف مصروف بيظهر في السجل بمن عمله وإمتى.",
+        "عضو مش في المناسبة مش قادر يقرأ السجل (اختبر بـ RLS).",
+        "npm run typecheck و npm test يعدّوا."
+      ],
+      "body": "المهمة T44: حذف المصروف الجماعي نهائي بلا أثر، وتغيير الدور مش بيتسجّل. فلوس مشتركة بتختفي بلا مين عمل إيه.\n\n١. supabase/schema.sql: archived_at و deleted_by على shared_expenses، وحذف لين بدل النهائي.\n٢. جدول event_activity(id, event_id, user_id, action, entity, entity_id, at) بيكتب بـ trigger على المصروفات والأدوار والمشاركين، مع RLS (أعضاء المناسبة بس).\n٣. شاشة «سجل المناسبة» في دفتر المناسبة بتقرأ الجدول.\n٤. اكتب migration جديد بدل تعديل التاريخ القديم، وسجّل خطوات تشغيله في docs.\n\nمعايير القبول:\n- حذف مصروف بيظهر في السجل بمن عمله وإمتى.\n- عضو مش في المناسبة مش قادر يقرأ السجل (اختبر بـ RLS).\n- npm run typecheck و npm test يعدّوا."
+    },
+    {
+      "id": "T45",
+      "order": 45,
+      "title": "S08 CI والاعتماديات",
+      "phase": {
+        "num": "٦",
+        "name": "الأمان"
+      },
+      "agent": "security-reviewer",
+      "goal": "الاختبارات والفحص بيشتغلوا مع كل push",
+      "done_test": "push بيشغّل الاختبارات، وفشل الاختبار بيفشّل الـworkflow. · SECURITY.md فيه الأرقام الحقيقية. · تقرير فيه تنبيهات فضلت وليه.",
+      "files": [
+        ".github/workflows/deploy-web.yml",
+        ".github/dependabot.yml",
+        "SECURITY.md"
+      ],
+      "parallel_with": [
+        "T37",
+        "T44"
+      ],
+      "depends_on": [
+        "T05"
+      ],
+      "decision": null,
+      "acceptance": [
+        "push بيشغّل الاختبارات، وفشل الاختبار بيفشّل الـworkflow.",
+        "SECURITY.md فيه الأرقام الحقيقية.",
+        "تقرير فيه تنبيهات فضلت وليه."
+      ],
+      "body": "المهمة T45: npm test وفحص الأسرار مش بيشتغلوا مع كل push، ومفيش Dependabot، وnpm audit فيه 2 critical و10 high.\n\n١. .github/workflows/deploy-web.yml: أضف خطوة npm test قبل التصدير.\n٢. .github/dependabot.yml أسبوعي لـ npm و github-actions.\n٣. خطوة npm audit --audit-level=high (continue-on-error للتنبيهات اللي مش بتوقف البناء)، وصلّح الـcritical اللي ينفع يتصلّح بأمر ترقية.\n٤. حدّث جدول التنبيهات في SECURITY.md بالأرقام الحقيقية بدل 14 متوسط.\n\nمعايير القبول:\n- push بيشغّل الاختبارات، وفشل الاختبار بيفشّل الـworkflow.\n- SECURITY.md فيه الأرقام الحقيقية.\n- تقرير فيه تنبيهات فضلت وليه."
+    },
+    {
+      "id": "T46",
+      "order": 46,
+      "title": "S10 تحديد المعدّل",
+      "phase": {
+        "num": "٦",
+        "name": "الأمان"
+      },
+      "agent": "security-reviewer",
+      "goal": "الحدّ في قاعدة البيانات مش في الذاكرة",
+      "done_test": "تعدّي الحدّ بيرجّع 429 برسالة عربية مفهومة. · 20 محاولة انضمام فاشلة بتتقفل مؤقتاً. · npm run typecheck و npm test يعدّوا.",
+      "files": [
+        "supabase/schema.sql",
+        "supabase/functions/_shared/gemini.ts"
+      ],
+      "parallel_with": [
+        "T47"
+      ],
+      "depends_on": [
+        "T41"
+      ],
+      "decision": null,
+      "acceptance": [
+        "تعدّي الحدّ بيرجّع 429 برسالة عربية مفهومة.",
+        "20 محاولة انضمام فاشلة بتتقفل مؤقتاً.",
+        "npm run typecheck و npm test يعدّوا."
+      ],
+      "body": "المهمة T46: حدّ الـ12 طلب في الدقيقة في ذاكرة العزل، وjoin_event_by_code بلا حدّ محاولات.\n\n١. جدول rate_limits في قاعدة البيانات، ودالة بتعدّ وترجّع مسموح/ممنوع، وتستعملها دوال الحافة بدل الذاكرة.\n٢. عدّاد محاولات فاشلة لكل user_id في join_event_by_code مع تأخير متزايد.\n٣. متغيّرش رسالة الخطأ الموحّدة للكود الغلط (عشان مايتعرفش الكود موجود ولا لأ).\n\nمعايير القبول:\n- تعدّي الحدّ بيرجّع 429 برسالة عربية مفهومة.\n- 20 محاولة انضمام فاشلة بتتقفل مؤقتاً.\n- npm run typecheck و npm test يعدّوا."
+    },
+    {
+      "id": "T47",
+      "order": 47,
+      "title": "S11 مراقبة الأخطاء",
+      "phase": {
+        "num": "٦",
+        "name": "الأمان"
+      },
+      "agent": "security-reviewer",
+      "goal": "نعرف قبل المستخدم",
+      "done_test": "خطأ مقصود في الإنتاج بيوصل لـSentry بلا بيانات شخصية. · الإعداد مكتوب في docs/supabase-settings.md أو docs/ops.md. · npm run typecheck يعدّي.",
+      "files": [
+        "src/lib/logger.ts",
+        "App.tsx",
+        "package.json"
+      ],
+      "parallel_with": [
+        "T46"
+      ],
+      "depends_on": [
+        "T37"
+      ],
+      "decision": null,
+      "acceptance": [
+        "خطأ مقصود في الإنتاج بيوصل لـSentry بلا بيانات شخصية.",
+        "الإعداد مكتوب في docs/supabase-settings.md أو docs/ops.md.",
+        "npm run typecheck يعدّي."
+      ],
+      "body": "المهمة T47: مفيش مراقبة أخطاء ولا تنبيه على موجة فشل أو استهلاك غير طبيعي.\n\n١. Sentry (خطة مجانية) مع تعطيل PII: متبعتش بريد ولا هاتف ولا مبالغ، وفلتر قبل الإرسال.\n٢. تنبيه على 429 من دوال الحافة وارتفاع استهلاك مفتاح Gemini.\n٣. الأخطاء في التطوير ماتتبعتش.\n\nمعايير القبول:\n- خطأ مقصود في الإنتاج بيوصل لـSentry بلا بيانات شخصية.\n- الإعداد مكتوب في docs/supabase-settings.md أو docs/ops.md.\n- npm run typecheck يعدّي."
+    },
+    {
+      "id": "T48",
+      "order": 48,
+      "title": "S12 فحص لوحة Supabase",
+      "phase": {
+        "num": "٦",
+        "name": "الأمان"
+      },
+      "agent": "security-reviewer",
+      "goal": "الإعدادات اللي مش في الكود",
+      "done_test": "الملف موجود وكل بند فيه قيمة مطلوبة وإزاي تتحقق. · البنود اللي محتاجة قراري مكتوبة كسؤال.",
+      "files": [
+        "docs/supabase-settings.md"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T39"
+      ],
+      "decision": null,
+      "acceptance": [
+        "الملف موجود وكل بند فيه قيمة مطلوبة وإزاي تتحقق.",
+        "البنود اللي محتاجة قراري مكتوبة كسؤال."
+      ],
+      "body": "المهمة T48: إعدادات مش في الكود وبتغيّر الأمان الفعلي، ومفيش دليل على قيمتها.\n\nاعمل docs/supabase-settings.md فيه جدول: البند · القيمة المطلوبة · إزاي تتحقق · الحالة (اتظبط / لسه). البنود:\n1. أقل طول لكلمة المرور = 10 (مطابق للتطبيق).\n2. Leaked password protection مفعّلة.\n3. CAPTCHA: مفعّلة بس بعد تركيب الودجة (T41).\n4. Redirect URLs محصورة: نطاقك + nuqoot://auth/callback + http://localhost:8081. أي wildcard ممنوع.\n5. Anonymous sign-ins: القرار من T41.\n6. تأكيد البريد مفعّل.\n7. دلو receipts: الحدود في schema.sql مطبّقة فعلاً.\n8. النسخ الاحتياطي اليومي متاح ولا لأ.\n\nمعايير القبول:\n- الملف موجود وكل بند فيه قيمة مطلوبة وإزاي تتحقق.\n- البنود اللي محتاجة قراري مكتوبة كسؤال."
+    },
+    {
+      "id": "T49",
+      "order": 49,
+      "title": "S13 تعداد البريد",
+      "phase": {
+        "num": "٦",
+        "name": "الأمان"
+      },
+      "agent": "security-reviewer",
+      "goal": "رسالة واحدة لكل حالة",
+      "done_test": "تسجيل ببريد موجود وببريد جديد بيرجّع نفس النصّ. · npm run typecheck و npm test يعدّوا.",
+      "files": [
+        "src/lib/supabaseError.ts"
+      ],
+      "parallel_with": [
+        "T48"
+      ],
+      "depends_on": [
+        "T39"
+      ],
+      "decision": null,
+      "acceptance": [
+        "تسجيل ببريد موجود وببريد جديد بيرجّع نفس النصّ.",
+        "npm run typecheck و npm test يعدّوا."
+      ],
+      "body": "المهمة T49: رسالة «هذا البريد مسجَّل بالفعل» بتقول لأي حد مين عنده حساب.\n\n١. في src/lib/supabaseError.ts: خلي ردّ التسجيل موحّد «بعتنالك رسالة تأكيد على بريدك» لكل الحالات.\n٢. فعّل خيار إخفاء «المستخدم موجود» في Supabase لو متاح، وسجّله في docs/supabase-settings.md.\n٣. اتأكد إن مسار «نسيت كلمة المرور» بيردّ بنفس الرسالة الموحّدة.\n\nمعايير القبول:\n- تسجيل ببريد موجود وببريد جديد بيرجّع نفس النصّ.\n- npm run typecheck و npm test يعدّوا."
+    },
+    {
+      "id": "T50",
+      "order": 50,
+      "title": "M01 حذف الحساب",
+      "phase": {
+        "num": "٧",
+        "name": "جاهزية Google Play"
+      },
+      "agent": "logic-implementer",
+      "goal": "حساب يُنشأ لازم يُحذف من جوه التطبيق",
+      "done_test": "حذف حساب تجريبي: الصفوف راحت، والإيصالات اتمسحت من الدلو، والدخول بيه بيفشل. · حساب ضيف بيتحذف من نفس الشاشة. · npm run typecheck و npm test يعدّوا.",
+      "files": [
+        "supabase/functions/delete-account/",
+        "supabase/schema.sql",
+        "src/screens/ProfileScreen.tsx"
+      ],
+      "parallel_with": [
+        "T51",
+        "T52"
+      ],
+      "depends_on": [
+        "T40"
+      ],
+      "decision": null,
+      "acceptance": [
+        "حذف حساب تجريبي: الصفوف راحت، والإيصالات اتمسحت من الدلو، والدخول بيه بيفشل.",
+        "حساب ضيف بيتحذف من نفس الشاشة.",
+        "npm run typecheck و npm test يعدّوا."
+      ],
+      "body": "المهمة T50: التطبيق بيعمل حسابات (بريد، جوجل، ضيف) ومفيش أي طريقة لحذفها. ده أكبر سبب رفض متوقع، وعند جوجل مطلوب مسارين: داخلي ورابط ويب.\n\n١. دالة حافة جديدة supabase/functions/delete-account: requireUser ثم تأكيد بكلمة المرور أو رمز OTP ثم auth.admin.deleteUser بمفتاح الخدمة.\n٢. الـtrigger الموجود users_transfer_events بينقل المناسبات لأعضاء تانيين، فتأكد إنه بيشتغل، وامسح إيصالات المستخدم من الدلو (on delete cascade مش بتمسح التخزين).\n٣. شاشة تأكيد في الملف الشخصي ← الخصوصية ← «حذف حسابي»: المستخدم بيكتب كلمة «حذف» للتأكيد، والشاشة بتقول بالحرف إيه اللي هيتحذف وإيه اللي هيفضل عند أعضاء المناسبات التانية.\n٤. الحساب الضيف بيتحذف بنفس المسار (تأكيد مختلف، بلا كلمة مرور، مع تحذير إن الدفتر مش هيتسترجع).\n٥. بعد الحذف: خروج كامل ومسح كل التخزين المحلي.\n\nمعايير القبول:\n- حذف حساب تجريبي: الصفوف راحت، والإيصالات اتمسحت من الدلو، والدخول بيه بيفشل.\n- حساب ضيف بيتحذف من نفس الشاشة.\n- npm run typecheck و npm test يعدّوا."
+    },
+    {
+      "id": "T51",
+      "order": 51,
+      "title": "M02 صفحة حذف على الويب",
+      "phase": {
+        "num": "٧",
+        "name": "جاهزية Google Play"
+      },
+      "agent": "ui-implementer",
+      "goal": "لينك حذف عام لمتجر جوجل",
+      "done_test": "الصفحة بتفتح على مسار نسبي بعد npm run export:web. · مفيش أي بيانات شخصية مطلوبة أكتر من بريد التواصل.",
+      "files": [
+        "public/delete-account.html"
+      ],
+      "parallel_with": [
+        "T52"
+      ],
+      "depends_on": [
+        "T50"
+      ],
+      "decision": null,
+      "acceptance": [
+        "الصفحة بتفتح على مسار نسبي بعد npm run export:web.",
+        "مفيش أي بيانات شخصية مطلوبة أكتر من بريد التواصل."
+      ],
+      "body": "المهمة T51: جوجل بيطلب رابط ويب لحذف البيانات، ومفيش واحد.\n\n١. public/delete-account.html: صفحة عربية بسيطة تشرح إيه اللي بيتحذف، وإمتى، وإزاي تطلب الحذف (نموذج بريد أو خطوات داخل التطبيق)، وبتقول مدة التنفيذ.\n٢. الصفحة بنفس شكل باقي صفحات الويب (نفس الألوان والخطوط)، ومربوطة من صفحة الخصوصية.\n٣. لينك الصفحة يتكتب في docs/pre-upload-check.md عشان يتحط في Play Console.\n\nمعايير القبول:\n- الصفحة بتفتح على مسار نسبي بعد npm run export:web.\n- مفيش أي بيانات شخصية مطلوبة أكتر من بريد التواصل."
+    },
+    {
+      "id": "T52",
+      "order": 52,
+      "title": "M03 سياسة خصوصية منشورة",
+      "phase": {
+        "num": "٧",
+        "name": "جاهزية Google Play"
+      },
+      "agent": "ui-implementer",
+      "goal": "صفحة + لينك في التطبيق والمتجر",
+      "done_test": "الصفحة بتفتح بعد التصدير، واللينك شغال من داخل التطبيق. · النصّ بيغطّي البنود السبعة فوق. · npm run export:web يعدّي.",
+      "files": [
+        "public/privacy.html",
+        "app.json",
+        "src/screens/ProfileScreen.tsx"
+      ],
+      "parallel_with": [
+        "T51"
+      ],
+      "depends_on": [
+        "T40"
+      ],
+      "decision": null,
+      "acceptance": [
+        "الصفحة بتفتح بعد التصدير، واللينك شغال من داخل التطبيق.",
+        "النصّ بيغطّي البنود السبعة فوق.",
+        "npm run export:web يعدّي."
+      ],
+      "body": "المهمة T52: مفيش سياسة خصوصية منشورة ولا لينك لها، وده أسرع رفض لأنه بيتفحص آلياً.\n\n١. public/privacy.html من المسودة الموجودة في القسم ١٠.٨ من ملف المراجعة (الفراغات اللي بين أقواس تتعبّى: بريد التواصل، تاريخ السريان).\n٢. السياسة لازم تذكر: البيانات المجمّعة (اسم، بريد، هاتف، جهات اتصال، صور إيصالات، معلومات مالية، معرّفات) · إن صور الإيصالات بتتبعت لـGoogle Gemini للقراءة الآلية · مدة الاحتفاظ · إزاي تسحب موافقتك · إزاي تحذف حسابك (لينك T51) · إن المناسبات خاصة بالمدعوين ومفيش بروفايلات عامة.\n٣. في التطبيق: شاشة الخصوصية فيها لينك «سياسة الخصوصية» بيفتح الصفحة المنشورة مش نص محلي.\n٤. app.json: privacyPolicyUrl أو ما يعادله لو مدعوم، واللينك في docs/pre-upload-check.md لحقل Play Console.\n\nمعايير القبول:\n- الصفحة بتفتح بعد التصدير، واللينك شغال من داخل التطبيق.\n- النصّ بيغطّي البنود السبعة فوق.\n- npm run export:web يعدّي."
+    },
+    {
+      "id": "T53",
+      "order": 53,
+      "title": "M04 تصريح Gemini وموافقته",
+      "phase": {
+        "num": "٧",
+        "name": "جاهزية Google Play"
+      },
+      "agent": "logic-implementer",
+      "goal": "إفصاح وموافقة قبل أول إرسال",
+      "done_test": "أول فحص إيصال بيوقف على الموافقة، وبعدها مبيتكررش. · الرفض مش بيكسر أي شاشة. · npm run typecheck و npm test يعدّوا.",
+      "files": [
+        "src/components/AiConsentGate.tsx",
+        "src/screens/ScanReceiptScreen.tsx",
+        "src/components/Assistant/AssistantModal.tsx",
+        "src/lib/policy.ts"
+      ],
+      "parallel_with": [
+        "T55"
+      ],
+      "depends_on": [
+        "T52"
+      ],
+      "decision": null,
+      "acceptance": [
+        "أول فحص إيصال بيوقف على الموافقة، وبعدها مبيتكررش.",
+        "الرفض مش بيكسر أي شاشة.",
+        "npm run typecheck و npm test يعدّوا."
+      ],
+      "body": "المهمة T53: صور الإيصالات ونصّ المستخدم بيتبعتوا لطرف تالت (Gemini) بلا تصريح ولا موافقة. آبل بتسمّي «third-party AI» بالاسم، وجودل بتطبّق نفس المبدأ.\n\n١. src/components/AiConsentGate.tsx: نافذة موافقة مرة واحدة، بتقول بالحرف إن الصورة أو النصّ هيتبعت لخدمة ذكاء اصطناعي خارجية للتحليل، وإنك تقدر ترفض وتكمّل يدوياً.\n٢. النافذة بتظهر قبل أول فحص إيصال (ScanReceiptScreen) وقبل أول أمر للمساعد، ومنفصلة عن موافقة الاستخدام العامة.\n٣. الموافقة متخزّنة مع نسختها وتاريخها (نفس آلية policy_versions من T40).\n٤. الرفض = التطبيق يفضل شغال، ومسار الإدخال اليدوي بيشتغل.\n\nمعايير القبول:\n- أول فحص إيصال بيوقف على الموافقة، وبعدها مبيتكررش.\n- الرفض مش بيكسر أي شاشة.\n- npm run typecheck و npm test يعدّوا."
+    },
+    {
+      "id": "T54",
+      "order": 54,
+      "title": "M05 استبيان Data safety",
+      "phase": {
+        "num": "٧",
+        "name": "جاهزية Google Play"
+      },
+      "agent": "store-readiness-checker",
+      "goal": "إقرار مطابق للواقع",
+      "done_test": "كل صفّ في الجدول له دليل من الكود أو من السياسة. · مفيش بند مكتوب «مش متأكد» بلا سبب.",
+      "files": [
+        "docs/play-data-safety.md"
+      ],
+      "parallel_with": [
+        "T57"
+      ],
+      "depends_on": [
+        "T53"
+      ],
+      "decision": null,
+      "acceptance": [
+        "كل صفّ في الجدول له دليل من الكود أو من السياسة.",
+        "مفيش بند مكتوب «مش متأكد» بلا سبب."
+      ],
+      "body": "المهمة T54: إقرارات البيانات مطلوبة قبل النشر، ومش ممكن تتعبّى بصدق دلوقتي.\n\n١. docs/play-data-safety.md: جدول لكل نوع بيانات (الاسم · البريد · الهاتف · جهات الاتصال · الصور · المعلومات المالية · معرّفات المستخدم · محتوى المستخدم) و: هل بيتجمع؟ هل بيتشارك؟ مع مين (Google Gemini كمعالج)؟ مشفّر أثناء النقل؟ الغرض؟ هل المستخدم يقدر يطلب الحذف؟\n٢. نفس الجدول بصيغة تصلح لـApp Privacy في مرحلة أبل.\n٣. أي بند لسه مش مطابق للكود يتكتب كفجوة مع رقم المهمة اللي بتقفلها.\n\nمعايير القبول:\n- كل صفّ في الجدول له دليل من الكود أو من السياسة.\n- مفيش بند مكتوب «مش متأكد» بلا سبب."
+    },
+    {
+      "id": "T55",
+      "order": 55,
+      "title": "M06 المناسبات المشتركة",
+      "phase": {
+        "num": "٧",
+        "name": "جاهزية Google Play"
+      },
+      "agent": "logic-implementer",
+      "goal": "إبلاغ وحجب وشروط استخدام",
+      "done_test": "مستخدم تالت مش عضو مش قادر يقرأ المناسبة (اختبار RLS موثّق). · الإزالة والإبلاغ شغالين من الواجهة. · npm run typecheck و npm test يعدّوا.",
+      "files": [
+        "supabase/schema.sql",
+        "src/screens/EventLedgerScreen.tsx",
+        "src/screens/EventParticipantsScreen.tsx"
+      ],
+      "parallel_with": [
+        "T53",
+        "T56"
+      ],
+      "depends_on": [
+        "T44"
+      ],
+      "decision": null,
+      "acceptance": [
+        "مستخدم تالت مش عضو مش قادر يقرأ المناسبة (اختبار RLS موثّق).",
+        "الإزالة والإبلاغ شغالين من الواجهة.",
+        "npm run typecheck و npm test يعدّوا."
+      ],
+      "body": "المهمة T55: المناسبة المشتركة محتوى مستخدمين: الأعضاء بيشوفوا أسماء بعض ومبالغهم، ومفيش إبلاغ ولا حجب ولا شروط. الفكرة نفسها مش هتتغيّر، ده تخفيف.\n\n١. شروط استخدام قصيرة تُقبل مرة واحدة قبل أول مشاركة في مناسبة (نصّ في src/lib/policy.ts بنسخة جديدة): المناسبة خاصة بالمدعوين، واللي بيضيف فاتورة بيشاركها معاهم.\n٢. زرّ «إزالة عضو» في شاشة المشاركين (owner بس)، بيشيل العضو من المناسبة ومن رؤية مصاريفها.\n٣. لينك «أبلغ عن محتوى أو عضو» في دفتر المناسبة، بيفتح بريد الدعم بعنوان جاهز فيه معرّف المناسبة (بلا تفاصيل مالية).\n٤. تأكد من RLS: عضو مش مدعو مش قادر يقرأ المناسبة ولا مصاريفها. اكتب الاختبار اللي بيثبت ده.\n٥. «حجب عضو»: العضو المحجوب مايشوفش مناسباتك المشتركة الجديدة.\n\nمعايير القبول:\n- مستخدم تالت مش عضو مش قادر يقرأ المناسبة (اختبار RLS موثّق).\n- الإزالة والإبلاغ شغالين من الواجهة.\n- npm run typecheck و npm test يعدّوا."
+    },
+    {
+      "id": "T56",
+      "order": 56,
+      "title": "M07 إبلاغ عن ردّ المساعد",
+      "phase": {
+        "num": "٧",
+        "name": "جاهزية Google Play"
+      },
+      "agent": "logic-implementer",
+      "goal": "زر إبلاغ عن محتوى AI",
+      "done_test": "زرّ الإبلاغ ظاهر بعد كل ردّ، والبلاغ بيتسجّل. · npm run typecheck و npm test يعدّوا.",
+      "files": [
+        "src/components/Assistant/AssistantModal.tsx"
+      ],
+      "parallel_with": [
+        "T55"
+      ],
+      "depends_on": [
+        "T53"
+      ],
+      "decision": null,
+      "acceptance": [
+        "زرّ الإبلاغ ظاهر بعد كل ردّ، والبلاغ بيتسجّل.",
+        "npm run typecheck و npm test يعدّوا."
+      ],
+      "body": "المهمة T56: جوجل بتطلب خاصية إبلاغ داخل التطبيق للمحتوى المولَّد بالذكاء الاصطناعي.\n\n١. زرّ «أبلغ عن ردّ غير مناسب» في نافذة المساعد ونتيجة فحص الإيصال.\n٢. الضغط بيسجّل بلاغ (جدول صغير: user_id, surface, text_hash, created_at، بلا تخزين نصّ كامل) وبيقول للمستخدم إن البلاغ اتسجّل.\n٣. متضيفش شات ولا ردّ آلي، مجرد تسجيل.\n\nمعايير القبول:\n- زرّ الإبلاغ ظاهر بعد كل ردّ، والبلاغ بيتسجّل.\n- npm run typecheck و npm test يعدّوا."
+    },
+    {
+      "id": "T57",
+      "order": 57,
+      "title": "M09 حساب المراجعة والملاحظات",
+      "phase": {
+        "num": "٧",
+        "name": "جاهزية Google Play"
+      },
+      "agent": "store-readiness-checker",
+      "goal": "المراجع يلاقي تطبيق فيه بيانات",
+      "done_test": "الحساب بيدخل وبيشوف البيانات من جهاز جديد. · الملاحظات جاهزة للّزق في Play Console و App Store Connect. · مفيش كلمة مرور حقيقية في المستودع، الملف في docs ومتجاهَل أو مكتوب في مكان آمن.",
+      "files": [
+        "docs/review-notes.md"
+      ],
+      "parallel_with": [
+        "T54"
+      ],
+      "depends_on": [
+        "T52"
+      ],
+      "decision": null,
+      "acceptance": [
+        "الحساب بيدخل وبيشوف البيانات من جهاز جديد.",
+        "الملاحظات جاهزة للّزق في Play Console و App Store Connect.",
+        "مفيش كلمة مرور حقيقية في المستودع، الملف في docs ومتجاهَل أو مكتوب في مكان آمن."
+      ],
+      "body": "المهمة T57: المراجع لازم يلاقي تطبيق فيه بيانات، مش نسخة محلية فاضية.\n\n١. أنشئ حساب مراجعة على مشروع Supabase الحقيقي، وفيه: 3 جهات، 5 حركات، مناسبة قادمة بمشاركين، إيصال واحد.\n٢. docs/review-notes.md بالإنجليزي: بيانات الحساب (بريد وكلمة مرور)، وشرح إن التطبيق سجل نقوط شخصي بين أشخاص يعرفون بعضهم، وإن المبالغ مش مدفوعات ولا تحويلات، وإن المساعد والإيصالات محتاجين إنترنت، وإن المناسبات بدعوة فقط وبلا محتوى عام.\n٣. اكتب ملاحظة إن واجهة التطبيق عربية، وإن الشاشات الرئيسية كذا وكذا.\n\nمعايير القبول:\n- الحساب بيدخل وبيشوف البيانات من جهاز جديد.\n- الملاحظات جاهزة للّزق في Play Console و App Store Connect.\n- مفيش كلمة مرور حقيقية في المستودع، الملف في docs ومتجاهَل أو مكتوب في مكان آمن."
+    },
+    {
+      "id": "T58",
+      "order": 58,
+      "title": "M14 eas.json وبناء الإنتاج",
+      "phase": {
+        "num": "٧",
+        "name": "جاهزية Google Play"
+      },
+      "agent": "store-readiness-checker",
+      "goal": "بناء منضبط بمفاتيح صحيحة وtargetSdk 36",
+      "done_test": "npx eas build --platform android --profile production بيطلع AAB. · التطبيق المثبّت بيدخل على Supabase الحقيقي مش الوضع المحلي. · targetSdk = 36 موثّق في التقرير. · npm run typecheck و npm test يعدّوا.",
+      "files": [
+        "eas.json",
+        "app.json",
+        "android/gradle.properties"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T02",
+        "T17"
+      ],
+      "decision": null,
+      "acceptance": [
+        "npx eas build --platform android --profile production بيطلع AAB.",
+        "التطبيق المثبّت بيدخل على Supabase الحقيقي مش الوضع المحلي.",
+        "targetSdk = 36 موثّق في التقرير.",
+        "npm run typecheck و npm test يعدّوا."
+      ],
+      "body": "المهمة T58: مفيش eas.json، ومفيش مسار بناء منضبط، والبناء ممكن يطلع بلا مفاتيح Supabase فيفضل محلي أمام المراجع.\n\n١. eas init ثم eas.json بثلاث بيئات: development · preview · production.\n٢. production بيحمل EXPO_PUBLIC_SUPABASE_URL و EXPO_PUBLIC_SUPABASE_ANON_KEY من أسرار EAS، مع تحقق في وقت البناء إنهم موجودين (سكربت بيفشل البناء لو ناقصين).\n٣. تأكد targetSdkVersion = 36 في android/gradle.properties بعد prebuild (إلزامي للتطبيقات الجديدة من 31 أغسطس 2026).\n٤. ابنِ AAB للـproduction، وسجّل رقم النسخة و versionCode.\n٥. تأكد إن الأيقونة والسبلاش من T17 هم اللي في البناء.\n\nمعايير القبول:\n- npx eas build --platform android --profile production بيطلع AAB.\n- التطبيق المثبّت بيدخل على Supabase الحقيقي مش الوضع المحلي.\n- targetSdk = 36 موثّق في التقرير.\n- npm run typecheck و npm test يعدّوا."
+    },
+    {
+      "id": "T59",
+      "order": 59,
+      "title": "فحص ما قبل الرفع",
+      "phase": {
+        "num": "٧",
+        "name": "جاهزية Google Play"
+      },
+      "agent": "store-readiness-checker",
+      "goal": "نتأكد إن كل حاجة فوق واقفة",
+      "done_test": "التقرير بيغطّي كل بند بحالته. · كل الأوامر التلاتة ناجحة. · مفيش push ومفيش PR.",
+      "files": [
+        "docs/pre-upload-check.md"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T07",
+        "T08",
+        "T09",
+        "T10",
+        "T11",
+        "T12",
+        "T13",
+        "T14",
+        "T15",
+        "T16",
+        "T17",
+        "T18",
+        "T19",
+        "T20",
+        "T21",
+        "T22",
+        "T23",
+        "T24",
+        "T25",
+        "T26",
+        "T27",
+        "T28",
+        "T29",
+        "T30",
+        "T31",
+        "T32",
+        "T33",
+        "T34",
+        "T35",
+        "T36",
+        "T37",
+        "T38",
+        "T39",
+        "T40",
+        "T41",
+        "T42",
+        "T43",
+        "T44",
+        "T45",
+        "T46",
+        "T47",
+        "T48",
+        "T49",
+        "T50",
+        "T51",
+        "T52",
+        "T53",
+        "T54",
+        "T55",
+        "T56",
+        "T57",
+        "T58"
+      ],
+      "decision": null,
+      "acceptance": [
+        "التقرير بيغطّي كل بند بحالته.",
+        "كل الأوامر التلاتة ناجحة.",
+        "مفيش push ومفيش PR."
+      ],
+      "body": "المهمة T59: مراجعة نهائية قبل الرفع.\n\n١. npm run typecheck · npm test · npm run export:web. التلاتة لازم يعدّوا.\n٢. امشِ على كل شاشة في البناء: الدخول · الرئيسية · الجهات · ملف الجهة · إضافة جهة · المناسبات · دفتر المناسبة · المشاركون · حركة جديدة · إدخال ذكي · إيصال · الأرشيف · الملف الشخصي · المساعد · الخصوصية · حذف الحساب.\n٣. سكرين شوت لكل شاشة على 390×844، وعلى 320 عرض كمان.\n٤. اتأكد من: مفيش ظلّ غير الـSheet وشريط التبويب · مفيش زاوية أكبر من 12 غير الأزرار الدائرية · grep -rn \"mr-\\|ml-\" src يرجّع صفر · مفيش hex برّاه palette.ts وbrand.ts · كل مبلغ من <Amount> · كل أيقونة <Icon> بمقاس 16/20/24 · الكونسول نضيف · أهداف اللمس 44×44 · مفيش نصّ عربي مقصوص.\n٥. اكتب docs/pre-upload-check.md: كل بند من قائمة «قبل الرفع» في ملف المراجعة (أ: قبل أي بناء · ب: داخل التطبيق · د: Play Console) وحالته ودليله.\n٦. حدّث DESIGN.md بالكامل وشيل قسم «ما لم يُطبَّق بعد».\n\nمعايير القبول:\n- التقرير بيغطّي كل بند بحالته.\n- كل الأوامر التلاتة ناجحة.\n- مفيش push ومفيش PR."
+    }
+  ]
+}
