@@ -50,7 +50,8 @@
         {
           "microphonePermission": "نستخدم الميكروفون لإدخال الحركات بالصوت."
         }
-      ]
+      ],
+      "expo-web-browser"
     ],
     "experiments": {
       "baseUrl": "/nuqoot-tracker"
