@@ -50,9 +50,9 @@ export type Palette = typeof palette;
  * شارتها صفراء، لا صفراءَ على كحلي.
  */
 export const BRAND = {
-  /** تدرّج اللوح: من الكهرماني الفاتح إلى العميق. */
-  badgeFrom: '#FDE047',
-  badgeTo: '#EAB308',
+  /** تدرّج اللوح: من لون الغلاف إلى الغلاف العميق، من اللوحة مباشرة. */
+  badgeFrom: palette.cover,
+  badgeTo: palette.coverDeep,
   /** الرسم فوق اللوح: داكن، فالرسم الفاتح فوق الكهرماني لا يُرى. */
   badgeMark: '#0F172A',
 } as const;
