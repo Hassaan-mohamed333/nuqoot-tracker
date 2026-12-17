@@ -8,8 +8,8 @@
   "scope": "/nuqoot-tracker/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FAF8F3",
-  "theme_color": "#FACC15",
+  "background_color": "#FBF6E9",
+  "theme_color": "#FDDB01",
   "icons": [
     {
       "src": "/nuqoot-tracker/icon-192.png",

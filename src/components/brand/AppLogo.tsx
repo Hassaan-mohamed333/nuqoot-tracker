@@ -58,13 +58,13 @@ export function AppLogo({
    */
   const glyphColor = isBadge
     ? tone === 'mono'
-      ? '#FFFFFF'
+      ? palette.card
       : BRAND.badgeMark
     : tone === 'mono'
-      ? palette.text
+      ? palette.ink
       : tone === 'inverse'
-        ? palette.onPrimary
-        : palette.primaryStrong;
+        ? palette.onCover
+        : palette.ink;
 
   /**
    * الخلفية والرسم في عنصر SVG واحد لا اثنين متراكبين.
@@ -138,7 +138,7 @@ export function AppLogo({
         </Text>
         <Text
           style={{ fontSize: size * 0.2 }}
-          className="-mt-0.5 text-right font-sans-semibold text-ink-muted">
+          className="-mt-0.5 text-right font-sans-semibold text-ink-soft">
           {APP_TAGLINE}
         </Text>
       </View>

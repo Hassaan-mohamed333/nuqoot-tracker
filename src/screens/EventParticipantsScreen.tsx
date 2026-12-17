@@ -134,28 +134,28 @@ export function EventParticipantsScreen() {
 
   if (loading) {
     return (
-      <View className="flex-1 items-center justify-center bg-base">
-        <ActivityIndicator color={palette.primaryStrong} />
+      <View className="flex-1 items-center justify-center bg-paper">
+        <ActivityIndicator color={palette.ink} />
       </View>
     );
   }
 
   return (
-    <View className="flex-1 bg-base">
+    <View className="flex-1 bg-paper">
       <ScrollView className="flex-1" contentContainerClassName="p-4 pb-28">
         <Text className="mb-2 text-right text-sm font-sans-semibold text-ink">
           من يشارك في هذه المناسبة؟
         </Text>
 
         {loadError ? (
-          <View className="mb-3 rounded-2xl border border-danger/25 bg-danger-soft p-3">
-            <Text className="text-right text-xs text-danger">
+          <View className="mb-3 rounded-2xl border border-debit/25 bg-debit/10 p-3">
+            <Text className="text-right text-xs text-debit">
               تعذّر تحميل المشاركين الحاليين: {loadError}
             </Text>
           </View>
         ) : null}
 
-        <View className="rounded-2xl border border-line bg-surface p-2">
+        <View className="rounded-2xl border border-rule-strong bg-card p-2">
           <CheckRow
             label={ME_LABEL}
             checked={includeMe}
@@ -163,7 +163,7 @@ export function EventParticipantsScreen() {
           />
 
           {sortedContacts.length === 0 ? (
-            <Text className="p-3 text-right text-xs text-ink-muted">
+            <Text className="p-3 text-right text-xs text-ink-soft">
               لا توجد جهات اتصال نشطة.
             </Text>
           ) : (
@@ -181,7 +181,7 @@ export function EventParticipantsScreen() {
         <Text className="mb-2 mt-6 text-right text-sm font-sans-semibold text-ink">
           أعضاء من خارج جهات الاتصال
         </Text>
-        <Text className="mb-2 text-right text-caption text-ink-muted">
+        <Text className="mb-2 text-right text-caption text-ink-soft">
           لرحلة أو مناسبة عابرة: أضف اسماً دون إنشاء جهة اتصال. أرصدة هؤلاء
           تبقى داخل هذه المناسبة ولا تدخل دفتر النقوط.
         </Text>
@@ -202,18 +202,18 @@ export function EventParticipantsScreen() {
             accessibilityLabel="إضافة عضو"
             className={`mr-2 h-[52px] w-[52px] items-center justify-center rounded-full ${
               guestDraft.trim().length === 0
-                ? 'bg-surface-raised'
-                : 'border border-primary-strong/70 bg-primary'
+                ? 'bg-recess'
+                : 'border border-cover-deep/70 bg-cover'
             }`}>
             <UserPlus
               size={20}
-              color={guestDraft.trim().length === 0 ? palette.subtle : palette.onPrimary}
+              color={guestDraft.trim().length === 0 ? palette.inkFaint : palette.onCover}
             />
           </Pressable>
         </View>
 
         {guests.length > 0 ? (
-          <View className="mt-2 rounded-2xl border border-line bg-surface p-2">
+          <View className="mt-2 rounded-2xl border border-rule-strong bg-card p-2">
             {guests.map((name) => (
               <View
                 key={name}
@@ -226,19 +226,19 @@ export function EventParticipantsScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={`إزالة ${name}`}
                   hitSlop={8}>
-                  <X size={16} color={palette.muted} />
+                  <X size={16} color={palette.inkSoft} />
                 </Pressable>
               </View>
             ))}
           </View>
         ) : null}
 
-        <Text className="mt-4 text-right text-caption text-ink-muted">
+        <Text className="mt-4 text-right text-caption text-ink-soft">
           المجموع: {selected.size + guests.length + (includeMe ? 1 : 0)} مشارك.
         </Text>
       </ScrollView>
 
-      <View className="absolute inset-x-0 bottom-0 border-t border-line bg-surface p-4 pb-6">
+      <View className="absolute inset-x-0 bottom-0 border-t border-rule-strong bg-card p-4 pb-6">
         <Button
           title="حفظ المشاركين"
           onPress={() => void handleSave()}

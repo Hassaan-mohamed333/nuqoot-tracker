@@ -43,7 +43,7 @@ export function Sheet({
         <Animated.View
           entering={FadeIn.duration(180)}
           exiting={FadeOut.duration(160)}
-          className="absolute inset-0 bg-overlay/55">
+          className="absolute inset-0 bg-ink/55">
           <Pressable
             onPress={dismissable ? onClose : undefined}
             accessibilityRole="button"
@@ -56,9 +56,9 @@ export function Sheet({
           entering={SlideInDown.springify().damping(20).stiffness(180)}
           exiting={SlideOutDown.duration(MOTION.duration)}
           style={{ paddingBottom: insets.bottom + 16 }}
-          className="rounded-t-sheet bg-surface px-4 pt-3 shadow-raised">
+          className="rounded-t-sheet bg-card px-4 pt-3 shadow-raised">
           {/* مقبض السحب: إشارة بصرية أن الورقة تُغلق بالسحب للأسفل. */}
-          <View className="mb-3 h-1 w-10 self-center rounded-full bg-line-strong" />
+          <View className="mb-3 h-1 w-10 self-center rounded-full bg-rule-strong" />
 
           {title ? (
             <View className="mb-3 flex-row-reverse items-center justify-between">
@@ -69,7 +69,7 @@ export function Sheet({
                   accessibilityRole="button"
                   accessibilityLabel="إغلاق"
                   hitSlop={10}>
-                  <X size={20} color={palette.muted} />
+                  <X size={20} color={palette.inkSoft} />
                 </Pressable>
               ) : null}
             </View>
@@ -109,7 +109,7 @@ export function Dialog({
         <Animated.View
           entering={FadeIn.duration(180)}
           exiting={FadeOut.duration(160)}
-          className="absolute inset-0 bg-overlay/60">
+          className="absolute inset-0 bg-ink/60">
           <Pressable
             onPress={onClose}
             accessibilityRole="button"
@@ -121,10 +121,10 @@ export function Dialog({
         <Animated.View
           entering={FadeIn.duration(200).delay(40)}
           exiting={FadeOut.duration(140)}
-          className="w-full rounded-card bg-surface p-5 shadow-raised">
+          className="w-full rounded-card bg-card p-5 shadow-raised">
           <Text className="text-right font-display text-title text-ink">{title}</Text>
           {message ? (
-            <Text className="mt-2 text-right text-body text-ink-muted">
+            <Text className="mt-2 text-right text-body text-ink-soft">
               {message}
             </Text>
           ) : null}

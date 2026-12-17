@@ -177,8 +177,8 @@ export function EventMembersScreen() {
 
   if (!available) {
     return (
-      <View className="flex-1 items-center justify-center bg-base px-8">
-        <Text className="text-center text-body text-ink-muted">
+      <View className="flex-1 items-center justify-center bg-paper px-8">
+        <Text className="text-center text-body text-ink-soft">
           مشاركة المناسبة تحتاج حساباً متصلاً. سجّل الدخول بحسابك أولاً.
         </Text>
       </View>
@@ -187,33 +187,33 @@ export function EventMembersScreen() {
 
   if (loading) {
     return (
-      <View className="flex-1 items-center justify-center bg-base">
-        <ActivityIndicator color={palette.primaryStrong} />
+      <View className="flex-1 items-center justify-center bg-paper">
+        <ActivityIndicator color={palette.ink} />
       </View>
     );
   }
 
   return (
     <ScrollView
-      className="flex-1 bg-base"
+      className="flex-1 bg-paper"
       contentContainerClassName="p-4 pb-12"
       refreshControl={
         <RefreshControl
           refreshing={false}
           onRefresh={() => void load()}
-          tintColor={palette.primaryStrong}
+          tintColor={palette.ink}
         />
       }>
       {loadError ? (
-        <View className="mb-3 rounded-2xl border border-danger/25 bg-danger-soft p-3">
-          <Text className="text-right text-xs text-danger">{loadError}</Text>
+        <View className="mb-3 rounded-2xl border border-debit/25 bg-debit/10 p-3">
+          <Text className="text-right text-xs text-debit">{loadError}</Text>
         </View>
       ) : null}
 
       <Text className="mb-2 text-right text-sm font-sans-semibold text-ink">
         الأعضاء ({members.length})
       </Text>
-      <View className="rounded-2xl border border-line bg-surface p-2">
+      <View className="rounded-2xl border border-rule-strong bg-card p-2">
         {members.map((member) => {
           const mine = member.user_id === userId;
           const name = member.full_name?.trim() || 'عضو';
@@ -225,20 +225,20 @@ export function EventMembersScreen() {
                   <Text className="text-right text-sm font-sans-semibold text-ink">
                     {mine ? `${name} (أنت)` : name}
                   </Text>
-                  <Text className="text-right text-caption text-ink-muted">
+                  <Text className="text-right text-caption text-ink-soft">
                     {ROLE_LABELS[member.role]} · {ROLE_HINTS[member.role]}
                   </Text>
                 </View>
 
                 {busyUser === member.user_id ? (
-                  <ActivityIndicator color={palette.primaryStrong} />
+                  <ActivityIndicator color={palette.ink} />
                 ) : isOwner && member.role !== 'owner' ? (
                   <Pressable
                     onPress={() => void handleRemove(member, false)}
                     accessibilityRole="button"
                     accessibilityLabel={`إزالة ${name}`}
                     hitSlop={8}>
-                    <UserMinus size={18} color={palette.danger} />
+                    <UserMinus size={18} color={palette.debit} />
                   </Pressable>
                 ) : null}
               </View>
@@ -261,7 +261,7 @@ export function EventMembersScreen() {
           className="mt-4"
           title="مغادرة المناسبة"
           variant="outline"
-          icon={<Trash2 size={16} color={palette.danger} />}
+          icon={<Trash2 size={16} color={palette.debit} />}
           onPress={() => {
             const me = members.find((row) => row.user_id === userId);
             if (me) void handleRemove(me, true);
@@ -274,7 +274,7 @@ export function EventMembersScreen() {
           <Text className="mb-2 mt-6 text-right text-sm font-sans-semibold text-ink">
             دعوة أعضاء
           </Text>
-          <Text className="mb-3 text-right text-caption text-ink-muted">
+          <Text className="mb-3 text-right text-caption text-ink-soft">
             أنشئ رابطاً وأرسله على واتساب. صالح 72 ساعة ولخمسة أشخاص كحدّ أقصى. من
             ينضمّ يظهر في قسمة المناسبة باسمه تلقائياً.
           </Text>
@@ -284,20 +284,20 @@ export function EventMembersScreen() {
             value={inviteRole}
             onChange={setInviteRole}
           />
-          <Text className="mb-3 mt-2 text-right text-caption text-ink-muted">
+          <Text className="mb-3 mt-2 text-right text-caption text-ink-soft">
             {ROLE_HINTS[inviteRole]}
           </Text>
 
           <Button
             title={inviteCode ? 'دعوة جديدة' : 'إنشاء رابط دعوة'}
-            icon={<Link2 size={16} color={palette.onPrimary} />}
+            icon={<Link2 size={16} color={palette.onCover} />}
             onPress={() => void handleCreateInvite()}
             loading={inviting}
           />
 
           {inviteCode && link ? (
-            <View className="mt-4 rounded-2xl border border-primary-strong/40 bg-primary-soft p-4">
-              <Text className="text-center text-caption text-ink-muted">
+            <View className="mt-4 rounded-2xl border border-cover-deep/40 bg-cover/20 p-4">
+              <Text className="text-center text-caption text-ink-soft">
                 كود الدعوة
               </Text>
               <Text
@@ -305,7 +305,7 @@ export function EventMembersScreen() {
                 className="mt-1 text-center font-display text-title tracking-widest text-ink">
                 {formatInviteCode(inviteCode)}
               </Text>
-              <Text selectable className="mt-2 text-center text-caption text-ink-muted">
+              <Text selectable className="mt-2 text-center text-caption text-ink-soft">
                 {link}
               </Text>
 
@@ -313,7 +313,7 @@ export function EventMembersScreen() {
                 <Button
                   title="مشاركة"
                   size="sm"
-                  icon={<Share2 size={14} color={palette.onPrimary} />}
+                  icon={<Share2 size={14} color={palette.onCover} />}
                   onPress={() => void handleShare()}
                 />
                 <View className="w-2" />
@@ -321,11 +321,11 @@ export function EventMembersScreen() {
                   title="نسخ الكود"
                   size="sm"
                   variant="outline"
-                  icon={<Copy size={14} color={palette.text} />}
+                  icon={<Copy size={14} color={palette.ink} />}
                   onPress={() => void handleCopyCode()}
                 />
               </View>
-              <Text className="mt-3 text-center text-[11px] text-ink-subtle">
+              <Text className="mt-3 text-center text-[11px] text-ink-faint">
                 لا يُعرض الكود مرة أخرى بعد إغلاق هذه الشاشة.
               </Text>
             </View>

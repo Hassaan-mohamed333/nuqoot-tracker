@@ -55,26 +55,26 @@ export function JoinEventScreen() {
 
   return (
     <KeyboardAvoidingView
-      className="flex-1 bg-base"
+      className="flex-1 bg-paper"
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView
         className="flex-1"
         contentContainerClassName="flex-grow justify-center p-6">
         <View className="items-center">
-          <View className="h-16 w-16 items-center justify-center rounded-full bg-primary-soft">
-            <Users size={28} color={palette.primaryStrong} />
+          <View className="h-16 w-16 items-center justify-center rounded-full bg-cover/20">
+            <Users size={28} color={palette.ink} />
           </View>
           <Text className="mt-4 text-center font-display text-title text-ink">
             الانضمام إلى مناسبة
           </Text>
-          <Text className="mt-1 text-center text-caption text-ink-muted">
+          <Text className="mt-1 text-center text-caption text-ink-soft">
             الصق رابط الدعوة أو اكتب الكود الذي وصلك من صاحب المناسبة.
           </Text>
         </View>
 
         {!available ? (
-          <View className="mt-6 rounded-2xl border border-line bg-surface p-3">
-            <Text className="text-right text-xs text-ink-muted">
+          <View className="mt-6 rounded-2xl border border-rule-strong bg-card p-3">
+            <Text className="text-right text-xs text-ink-soft">
               المشاركة تحتاج حساباً متصلاً. سجّل الدخول بحسابك ثم أعد المحاولة.
             </Text>
           </View>

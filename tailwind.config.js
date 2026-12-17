@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 
-/** يبني لوناً من متغيّر CSS مع إبقاء أدوات الشفافية (`bg-primary/10`) عاملة. */
+/** يبني لوناً من متغيّر CSS مع إبقاء أدوات الشفافية (`bg-cover/10`) عاملة. */
 const token = (name) => `rgb(var(--color-${name}) / <alpha-value>)`;
 
 module.exports = {
@@ -12,70 +12,29 @@ module.exports = {
     extend: {
       colors: {
         // القيم الفعلية في global.css.
-        /**
-         * الكهرماني بدورين: `primary` تعبئةٌ يعلوها `primary-fg` الداكن،
-         * و`primary-strong` نصٌّ وأيقونات فوق الأسطح الفاتحة. و`text-primary`
-         * خطأ دائماً — تباينه فوق الأبيض ‎2.1:1‎.
-         */
-        primary: {
-          DEFAULT: token('primary'),
-          soft: token('primary-soft'),
-          strong: token('primary-strong'),
-          fg: token('on-primary'),
+        /** الغلاف الأصفر: تعبئةٌ فقط، ونصّه `cover-fg` الداكن. */
+        cover: {
+          DEFAULT: token('cover'),
+          deep: token('cover-deep'),
+          fg: token('on-cover'),
         },
-        /** مؤشّر الحالة النشطة: كهرماني أعمق، ونصّه `accent-fg`. */
-        accent: {
-          DEFAULT: token('accent'),
-          soft: token('accent-soft'),
-          fg: token('on-accent'),
-        },
-        secondary: {
-          DEFAULT: token('secondary'),
-          soft: token('secondary-soft'),
-          fg: token('on-secondary'),
-        },
-        success: {
-          DEFAULT: token('success'),
-          soft: token('success-soft'),
-        },
-        danger: {
-          DEFAULT: token('danger'),
-          soft: token('danger-soft'),
-        },
-        warning: {
-          DEFAULT: token('warning'),
-          soft: token('warning-soft'),
-          fg: token('on-warning'),
-        },
-
-        base: token('base'),
-        surface: {
-          DEFAULT: token('surface'),
-          raised: token('surface-raised'),
-        },
-        line: {
-          DEFAULT: token('border'),
-          strong: token('border-strong'),
+        paper: token('paper'),
+        card: token('card'),
+        recess: token('recess'),
+        rule: {
+          DEFAULT: token('rule'),
+          strong: token('rule-strong'),
         },
         ink: {
-          DEFAULT: token('text'),
-          muted: token('text-muted'),
-          subtle: token('text-subtle'),
+          DEFAULT: token('ink'),
+          soft: token('ink-soft'),
+          faint: token('ink-faint'),
         },
-        glass: {
-          DEFAULT: token('glass'),
-          line: token('glass-border'),
-        },
-        overlay: token('overlay'),
-        hero: {
-          DEFAULT: token('hero'),
-          fg: token('on-hero'),
-          accent: token('hero-accent'),
-        },
-
-        // دلالات الدفتر، مربوطة بنفس الرموز حتى لا تتفرّع الهوية.
-        credit: token('success'),
-        debit: token('danger'),
+        margin: token('margin'),
+        // دلالات الدفتر والتحذير.
+        credit: token('credit'),
+        debit: token('debit'),
+        warn: token('warn'),
       },
       borderRadius: {
         // أنصاف الأقطار مقيسة من المرجع: البطاقات كبيرة الاستدارة،

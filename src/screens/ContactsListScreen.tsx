@@ -117,24 +117,24 @@ export function ContactsListScreen() {
   ];
 
   return (
-    <SafeAreaView className="flex-1 bg-base" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-paper" edges={['top']}>
       <View className="flex-row-reverse items-center justify-between px-4 pt-2">
         <Text className="text-right font-display text-display text-ink">جهات الاتصال</Text>
         <IconButton
           onPress={() => navigation.navigate('AddContact')}
           accessibilityLabel="إضافة جهة اتصال"
           variant="primary">
-          <Plus size={20} color={palette.onPrimary} />
+          <Plus size={20} color={palette.onCover} />
         </IconButton>
       </View>
 
-      <View className="mx-4 mt-3 flex-row-reverse items-center rounded-full border border-line bg-surface px-4">
-        <Search size={16} color={palette.muted} />
+      <View className="mx-4 mt-3 flex-row-reverse items-center rounded-full border border-rule-strong bg-card px-4">
+        <Search size={16} color={palette.inkSoft} />
         <TextInput
           value={query}
           onChangeText={setQuery}
           placeholder="ابحث بالاسم أو الهاتف"
-          placeholderTextColor={palette.subtle}
+          placeholderTextColor={palette.inkFaint}
           returnKeyType="search"
           className="mx-2 flex-1 py-2.5 text-right text-body text-ink"
         />
@@ -144,7 +144,7 @@ export function ContactsListScreen() {
             accessibilityRole="button"
             accessibilityLabel="مسح البحث"
             hitSlop={10}>
-            <X size={16} color={palette.muted} />
+            <X size={16} color={palette.inkSoft} />
           </Pressable>
         ) : null}
       </View>
@@ -170,17 +170,17 @@ export function ContactsListScreen() {
               accessibilityLabel={`${chip.label}، ${chip.count}`}
               activeScale={0.94}
               className={`ml-2 h-10 flex-row-reverse items-center gap-1.5 rounded-full px-4 ${
-                isActive ? 'bg-primary' : 'border border-line bg-surface'
+                isActive ? 'bg-cover' : 'border border-rule-strong bg-card'
               }`}>
               <Text
                 className={`text-xs font-sans-semibold ${
-                  isActive ? 'text-primary-fg' : 'text-ink-muted'
+                  isActive ? 'text-cover-fg' : 'text-ink-soft'
                 }`}>
                 {chip.label}
               </Text>
               <Text
                 className={`text-caption font-sans-semibold ${
-                  isActive ? 'text-primary-fg/70' : 'text-ink-subtle'
+                  isActive ? 'text-cover-fg/70' : 'text-ink-faint'
                 }`}>
                 {chip.count}
               </Text>
@@ -210,8 +210,8 @@ export function ContactsListScreen() {
           onScrollToIndexFailed={() => undefined}
           renderSectionHeader={({ section }) => (
             // خلفية مصمتة: العناوين لاصقة، فبدونها يمرّ المحتوى تحتها ظاهراً.
-            <View className="bg-base py-1.5">
-              <Text className="text-right text-sm font-sans-semibold text-primary-strong">
+            <View className="bg-paper py-1.5">
+              <Text className="text-right text-sm font-sans-semibold text-ink">
                 {section.letter}
               </Text>
             </View>
@@ -226,33 +226,33 @@ export function ContactsListScreen() {
           )}
           ListEmptyComponent={
             query.trim() ? (
-              <Text className="mt-8 text-center text-body text-ink-muted">
+              <Text className="mt-8 text-center text-body text-ink-soft">
                 لا توجد نتائج مطابقة.
               </Text>
             ) : showArchived ? (
               <EmptyState
-                icon={<Archive size={26} color={palette.muted} />}
+                icon={<Archive size={26} color={palette.inkSoft} />}
                 tone="muted"
                 title="لا توجد جهات مؤرشفة"
                 hint="تظهر هنا الحسابات التي سوّيتها وأرشفتها."
               />
             ) : filter === 'credit' ? (
               <EmptyState
-                icon={<UserPlus size={26} color={palette.success} />}
+                icon={<UserPlus size={26} color={palette.credit} />}
                 tone="success"
                 title="لا أحد يدين لك حالياً"
                 hint="كل من دفعتَ لهم ردّوا ما عليهم."
               />
             ) : filter === 'debit' ? (
               <EmptyState
-                icon={<UserPlus size={26} color={palette.danger} />}
+                icon={<UserPlus size={26} color={palette.debit} />}
                 tone="danger"
                 title="لا شيء عليك لأحد"
                 hint="لا توجد واجبات مستحقّة عليك الآن."
               />
             ) : (
               <EmptyState
-                icon={<UserPlus size={26} color={palette.primaryStrong} />}
+                icon={<UserPlus size={26} color={palette.ink} />}
                 tone="primary"
                 title="ابدأ بإضافة أول جهة اتصال"
                 hint="بعدها يمكنك تسجيل النقوط والواجبات الخاصة بها."
@@ -284,10 +284,10 @@ interface EmptyStateProps {
 }
 
 const TONE_RING: Record<EmptyStateProps['tone'], string> = {
-  primary: 'bg-primary/15',
-  success: 'bg-success/15',
-  danger: 'bg-danger/15',
-  muted: 'bg-line/60',
+  primary: 'bg-cover/15',
+  success: 'bg-credit/15',
+  danger: 'bg-debit/15',
+  muted: 'bg-rule/60',
 };
 
 /** حالة فارغة موحّدة: نغمتها تتبع المرشّح المختار. */
@@ -301,7 +301,7 @@ function EmptyState({ icon, title, hint, tone, action }: EmptyStateProps) {
       <Text className="mt-3 text-center text-body font-sans-semibold text-ink">
         {title}
       </Text>
-      <Text className="mt-1 text-center text-caption text-ink-muted">
+      <Text className="mt-1 text-center text-caption text-ink-soft">
         {hint}
       </Text>
       {action}

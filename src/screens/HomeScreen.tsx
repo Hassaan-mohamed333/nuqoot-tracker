@@ -119,7 +119,7 @@ export function HomeScreen() {
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-base" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-paper" edges={['top']}>
       <ScrollView
         className="flex-1"
         contentContainerClassName="p-4 pb-36"
@@ -138,7 +138,7 @@ export function HomeScreen() {
                   metadataName: user?.user_metadata?.full_name,
                 })}
               </Text>
-              <Text className="text-right text-caption text-ink-muted">
+              <Text className="text-right text-caption text-ink-soft">
                 {/* النشط في العدّادين معاً: `transactions` صار يستبعد
                     المؤرشف، فعدّ جهات الاتصال كلَّها بجانبه كان يعطي
                     رقمين بمعنيين مختلفين في سطر واحد. */}
@@ -156,10 +156,10 @@ export function HomeScreen() {
                   archivedTransactions.length + archivedContacts.length
                 } عنصر)`}
                 activeScale={0.9}
-                className="ml-2 h-11 w-11 items-center justify-center rounded-full border border-line bg-surface">
-                <Archive size={20} color={palette.muted} />
-                <View className="absolute -right-1 -top-1 min-w-[18px] items-center rounded-full bg-primary px-1">
-                  <Text className="text-[11px] font-sans-semibold text-primary-fg">
+                className="ml-2 h-11 w-11 items-center justify-center rounded-full border border-rule-strong bg-card">
+                <Archive size={20} color={palette.inkSoft} />
+                <View className="absolute -right-1 -top-1 min-w-[18px] items-center rounded-full bg-cover px-1">
+                  <Text className="text-[11px] font-sans-semibold text-cover-fg">
                     {archivedTransactions.length + archivedContacts.length}
                   </Text>
                 </View>
@@ -171,7 +171,7 @@ export function HomeScreen() {
               accessibilityRole="button"
               accessibilityLabel="الملف الشخصي"
               activeScale={0.9}
-              className="ml-2 h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-line bg-primary/15">
+              className="ml-2 h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-rule-strong bg-cover/15">
               {/* الحرف الأوّل بدل أيقونة عامّة حين لا صورة — أو حين
                   يفشل تحميلها: يميّز الحساب بلحظة نظر، ولا يبدو مكاناً
                   فارغاً ينتظر صورة. */}
@@ -187,9 +187,9 @@ export function HomeScreen() {
         </View>
 
         {offline ? (
-          <View className="mt-3 flex-row-reverse items-center rounded-xl bg-warning-soft p-3">
-            <CloudOff size={16} color={palette.warning} />
-            <Text className="mr-2 flex-1 text-right text-xs text-ink-muted">
+          <View className="mt-3 flex-row-reverse items-center rounded-xl bg-warn/10 p-3">
+            <CloudOff size={16} color={palette.warn} />
+            <Text className="mr-2 flex-1 text-right text-xs text-ink-soft">
               {authDisabled
                 ? 'وضع محلي: البيانات محفوظة على الجهاز. اضبط مفاتيح Supabase للمزامنة.'
                 : 'تعذّر الوصول إلى الخادم. تُعرض آخر نسخة محفوظة على الجهاز.'}
@@ -198,20 +198,20 @@ export function HomeScreen() {
         ) : null}
 
         {!loading && contacts.length === 0 ? (
-          <View className="mt-4 rounded-2xl border border-line bg-surface p-5">
+          <View className="mt-4 rounded-2xl border border-rule-strong bg-card p-5">
             <Text className="text-right text-base font-sans-semibold text-ink">
               لنبدأ من الصفر
             </Text>
-            <Text className="mt-1 text-right text-xs text-ink-muted">
+            <Text className="mt-1 text-right text-xs text-ink-soft">
               أضف جهات الاتصال والمناسبات، ثم سجّل النقوط والواجبات بينكم.
             </Text>
 
             <Pressable
               onPress={() => navigation.navigate('AddContact')}
               accessibilityRole="button"
-              className="mt-4 flex-row-reverse items-center justify-center rounded-full bg-primary py-3">
-              <UserPlus size={18} color={palette.onPrimary} />
-              <Text className="mr-2 text-sm font-sans-semibold text-primary-fg">
+              className="mt-4 flex-row-reverse items-center justify-center rounded-full bg-cover py-3">
+              <UserPlus size={18} color={palette.onCover} />
+              <Text className="mr-2 text-sm font-sans-semibold text-cover-fg">
                 إضافة جهة اتصال
               </Text>
             </Pressable>
@@ -219,9 +219,9 @@ export function HomeScreen() {
             <Pressable
               onPress={() => navigation.navigate('AddEvent')}
               accessibilityRole="button"
-              className="mt-2 flex-row-reverse items-center justify-center rounded-full border border-line bg-surface py-3">
-              <CalendarPlus size={18} color={palette.primaryStrong} />
-              <Text className="mr-2 text-sm font-sans-semibold text-primary-strong">
+              className="mt-2 flex-row-reverse items-center justify-center rounded-full border border-rule-strong bg-card py-3">
+              <CalendarPlus size={18} color={palette.ink} />
+              <Text className="mr-2 text-sm font-sans-semibold text-ink">
                 إضافة مناسبة
               </Text>
             </Pressable>
@@ -243,11 +243,11 @@ export function HomeScreen() {
               className="w-[22%] items-center">
               <View
                 className={`h-14 w-14 items-center justify-center rounded-[20px] ${
-                  action.main ? 'bg-primary' : 'border border-line bg-surface'
+                  action.main ? 'bg-cover' : 'border border-rule-strong bg-card'
                 }`}>
                 <action.Icon
                   size={24}
-                  color={action.main ? palette.onPrimary : palette.primaryStrong}
+                  color={action.main ? palette.onCover : palette.ink}
                 />
               </View>
               <Text className="mt-2 text-center text-caption font-sans-semibold text-ink">
@@ -261,7 +261,7 @@ export function HomeScreen() {
           مناسبات قادمة
         </Text>
         {upcomingEvents.length === 0 ? (
-          <Text className="text-right text-sm text-ink-muted">
+          <Text className="text-right text-sm text-ink-soft">
             لا توجد مناسبات قادمة.
           </Text>
         ) : (
@@ -282,9 +282,9 @@ export function HomeScreen() {
           آخر الحركات
         </Text>
         {loading && transactions.length === 0 ? (
-          <ActivityIndicator color={palette.primaryStrong} />
+          <ActivityIndicator color={palette.ink} />
         ) : recentTransactions.length === 0 ? (
-          <Text className="text-right text-sm text-ink-muted">
+          <Text className="text-right text-sm text-ink-soft">
             لم تُسجَّل أي حركة بعد.
           </Text>
         ) : (

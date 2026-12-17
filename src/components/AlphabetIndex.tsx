@@ -43,10 +43,10 @@ export function AlphabetIndex({
             <Text
               className={
                 isSelected
-                  ? 'text-caption font-sans-semibold text-primary-strong'
+                  ? 'text-caption font-sans-semibold text-ink'
                   : isActive
                     ? 'text-caption font-sans-semibold text-ink'
-                    : 'text-caption text-ink-subtle'
+                    : 'text-caption text-ink-faint'
               }>
               {letter}
             </Text>

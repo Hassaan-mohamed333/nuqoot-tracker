@@ -53,7 +53,7 @@ export function EventsScreen() {
   }, [events, tab]);
 
   return (
-    <SafeAreaView className="flex-1 bg-base" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-paper" edges={['top']}>
       <View className="px-4 pt-2">
         <View className="flex-row-reverse items-center justify-between">
           <Text className="text-right text-2xl font-display text-ink">
@@ -64,15 +64,15 @@ export function EventsScreen() {
               onPress={() => navigation.navigate('AddEvent')}
               accessibilityRole="button"
               accessibilityLabel="إضافة مناسبة"
-              className="h-11 w-11 items-center justify-center rounded-full bg-primary">
-              <Plus size={20} color={palette.onPrimary} />
+              className="h-11 w-11 items-center justify-center rounded-full bg-cover">
+              <Plus size={20} color={palette.onCover} />
             </Pressable>
             <Pressable
               onPress={() => navigation.navigate('JoinEvent')}
               accessibilityRole="button"
               accessibilityLabel="الانضمام إلى مناسبة بكود"
-              className="ml-2 h-11 w-11 items-center justify-center rounded-full border border-line-strong bg-surface">
-              <Users size={20} color={palette.text} />
+              className="ml-2 h-11 w-11 items-center justify-center rounded-full border border-rule-strong bg-card">
+              <Users size={20} color={palette.ink} />
             </Pressable>
           </View>
         </View>
@@ -91,11 +91,11 @@ export function EventsScreen() {
                 onPress={() => setTab(item.key)}
                 accessibilityRole="button"
                 className={`ml-2 h-10 items-center justify-center rounded-full px-5 ${
-                  isActive ? 'bg-primary' : 'bg-surface border border-line'
+                  isActive ? 'bg-cover' : 'bg-card border border-rule-strong'
                 }`}>
                 <Text
                   className={`text-xs font-sans-semibold ${
-                    isActive ? 'text-primary-fg' : 'text-ink-muted'
+                    isActive ? 'text-cover-fg' : 'text-ink-soft'
                   }`}>
                   {item.label}
                 </Text>
@@ -128,8 +128,8 @@ export function EventsScreen() {
         )}
         ListEmptyComponent={
           <View className="mt-10 items-center">
-            <View className="h-14 w-14 items-center justify-center rounded-full bg-primary/15">
-              <CalendarPlus size={26} color={palette.primaryStrong} />
+            <View className="h-14 w-14 items-center justify-center rounded-full bg-cover/15">
+              <CalendarPlus size={26} color={palette.ink} />
             </View>
             <Text className="mt-3 text-center text-sm font-sans-semibold text-ink">
               {tab === 'upcoming'
@@ -139,8 +139,8 @@ export function EventsScreen() {
             <Pressable
               onPress={() => navigation.navigate('AddEvent')}
               accessibilityRole="button"
-              className="mt-4 rounded-full bg-primary px-5 py-2.5">
-              <Text className="text-sm font-sans-semibold text-primary-fg">إضافة مناسبة</Text>
+              className="mt-4 rounded-full bg-cover px-5 py-2.5">
+              <Text className="text-sm font-sans-semibold text-cover-fg">إضافة مناسبة</Text>
             </Pressable>
           </View>
         }

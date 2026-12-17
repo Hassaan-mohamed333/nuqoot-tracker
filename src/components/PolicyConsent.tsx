@@ -37,14 +37,14 @@ const store: PolicyStore = {
 function PolicyText() {
   return (
     <>
-      <Text className="text-right text-body text-ink-muted">{POLICY_INTRO}</Text>
+      <Text className="text-right text-body text-ink-soft">{POLICY_INTRO}</Text>
       {POLICY_SECTIONS.map((section) => (
         <View key={section.title} className="mt-5">
           <Text className="text-right text-body font-sans-semibold text-ink">
             {section.title}
           </Text>
           <Text
-            className="mt-1 text-right text-body text-ink-muted"
+            className="mt-1 text-right text-body text-ink-soft"
             style={{ lineHeight: 24 }}>
             {section.body}
           </Text>
@@ -87,8 +87,8 @@ export function PolicyGate({ children }: { children: React.ReactNode }) {
 
   if (status === 'loading') {
     return (
-      <View className="flex-1 items-center justify-center bg-base">
-        <ActivityIndicator color={palette.primaryStrong} />
+      <View className="flex-1 items-center justify-center bg-paper">
+        <ActivityIndicator color={palette.ink} />
       </View>
     );
   }
@@ -134,7 +134,7 @@ function PolicyConsentScreen({ onAccept }: { onAccept: () => void }) {
 
   return (
     <View
-      className="flex-1 bg-base"
+      className="flex-1 bg-paper"
       style={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }}>
       <Text className="px-4 text-right font-display text-title text-ink">{POLICY_TITLE}</Text>
 

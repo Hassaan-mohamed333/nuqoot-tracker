@@ -28,16 +28,16 @@ const EVENT_CHIP_BG: Record<EventType, string> = {
   wedding: 'bg-rose-100',
   engagement: 'bg-purple-100',
   newborn: 'bg-sky-100',
-  graduation: 'bg-warning-soft',
+  graduation: 'bg-warn/10',
   funeral: 'bg-slate-200',
-  other: 'bg-line/40',
+  other: 'bg-rule/40',
 };
 
 const EVENT_CHIP_TEXT: Record<EventType, string> = {
   wedding: 'text-rose-700',
   engagement: 'text-purple-700',
   newborn: 'text-sky-700',
-  graduation: 'text-ink-muted',
+  graduation: 'text-ink-soft',
   funeral: 'text-slate-700',
   other: 'text-ink',
 };
@@ -67,15 +67,15 @@ export function EventCard({
 }: EventCardProps) {
   const isUpcoming = new Date(event.event_date).getTime() > Date.now();
   const { day, month } = dateParts(event.event_date);
-  const dateTone = isUpcoming ? 'bg-primary/15' : 'bg-surface-raised';
-  const dateText = isUpcoming ? 'text-primary-strong' : 'text-ink-muted';
+  const dateTone = isUpcoming ? 'bg-cover/15' : 'bg-recess';
+  const dateText = isUpcoming ? 'text-ink' : 'text-ink-soft';
 
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={`${event.title}، ${EVENT_LABELS[event.event_type]}، ${formatDate(event.event_date)}`}
-      className="mb-2 flex-row-reverse items-center rounded-card border border-line bg-surface p-3">
+      className="mb-2 flex-row-reverse items-center rounded-card border border-rule-strong bg-card p-3">
       <View
         className={`h-[60px] w-[54px] items-center justify-center rounded-2xl ${dateTone}`}>
         <Text className={`text-xl font-mono ${dateText}`}>{day}</Text>
@@ -100,10 +100,10 @@ export function EventCard({
 
         {event.location ? (
           <View className="mt-1 flex-row-reverse items-center">
-            <MapPin size={13} color={palette.muted} />
+            <MapPin size={13} color={palette.inkSoft} />
             <Text
               numberOfLines={1}
-              className="mr-1 flex-1 text-right text-xs text-ink-muted">
+              className="mr-1 flex-1 text-right text-xs text-ink-soft">
               {event.location}
             </Text>
           </View>
@@ -111,17 +111,17 @@ export function EventCard({
 
         {hostName ? (
           <View className="mt-1 flex-row-reverse items-center">
-            <Users size={13} color={palette.muted} />
+            <Users size={13} color={palette.inkSoft} />
             <Text
               numberOfLines={1}
-              className="mr-1 flex-1 text-right text-xs text-ink-muted">
+              className="mr-1 flex-1 text-right text-xs text-ink-soft">
               {hostName}
             </Text>
           </View>
         ) : null}
 
         {typeof totalPaid === 'number' && totalPaid > 0 ? (
-          <Text className="mt-1 text-right text-sm font-sans-semibold text-primary-strong">
+          <Text className="mt-1 text-right text-sm font-sans-semibold text-ink">
             إجمالي النقوط: {formatAmount(totalPaid, currency)}
           </Text>
         ) : null}

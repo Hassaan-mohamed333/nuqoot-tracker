@@ -69,7 +69,7 @@ function TabIcon({
   return (
     <View
       className={`items-center justify-center rounded-full px-5 py-1 ${
-        focused ? 'bg-accent' : 'bg-transparent'
+        focused ? 'bg-cover-deep' : 'bg-transparent'
       }`}>
       {children}
     </View>
@@ -91,8 +91,8 @@ function TabsNavigator() {
          * والتسمية النشطة حبرية لا ذهبية: الذهب على سطح فاتح تباينه
          * ‎1.4:1‎ فلا يصلح لوناً لنصّ.
          */
-        tabBarActiveTintColor: palette.text,
-        tabBarInactiveTintColor: palette.muted,
+        tabBarActiveTintColor: palette.ink,
+        tabBarInactiveTintColor: palette.inkSoft,
         /*
          * تسمية أصغر بسطر واحد: 11 مع ارتفاع 64 كانت تقصّ الكلمات
          * ("ال ئيسية" بدل "الرئيسية")، والعربية أعرض من اللاتينية.
@@ -113,8 +113,8 @@ function TabsNavigator() {
           borderTopWidth: 0,
           paddingBottom: 10,
           paddingTop: 10,
-          backgroundColor: palette.surface,
-          shadowColor: '#101014',
+          backgroundColor: palette.card,
+          shadowColor: palette.ink,
           shadowOpacity: 0.18,
           shadowRadius: 24,
           shadowOffset: { width: 0, height: 10 },
@@ -131,7 +131,7 @@ function TabsNavigator() {
           title: 'الرئيسية',
           tabBarIcon: ({ color, size, focused }) => (
             <TabIcon focused={focused}>
-              <Home size={size} color={focused ? palette.onAccent : color} />
+              <Home size={size} color={focused ? palette.onCover : color} />
             </TabIcon>
           ),
         }}
@@ -145,7 +145,7 @@ function TabsNavigator() {
           tabBarLabel: 'الجهات',
           tabBarIcon: ({ color, size, focused }) => (
             <TabIcon focused={focused}>
-              <Users size={size} color={focused ? palette.onAccent : color} />
+              <Users size={size} color={focused ? palette.onCover : color} />
             </TabIcon>
           ),
         }}
@@ -162,8 +162,8 @@ function TabsNavigator() {
                 accessibilityRole="button"
                 accessibilityLabel="إضافة حركة جديدة"
                 activeScale={0.92}
-                className="h-14 w-14 items-center justify-center rounded-full bg-primary shadow-float">
-                <Plus size={26} color={palette.onPrimary} />
+                className="h-14 w-14 items-center justify-center rounded-full bg-cover shadow-float">
+                <Plus size={26} color={palette.onCover} />
               </PressableScale>
             </View>
           ),
@@ -176,7 +176,7 @@ function TabsNavigator() {
           title: 'المناسبات',
           tabBarIcon: ({ color, size, focused }) => (
             <TabIcon focused={focused}>
-              <CalendarDays size={size} color={focused ? palette.onAccent : color} />
+              <CalendarDays size={size} color={focused ? palette.onCover : color} />
             </TabIcon>
           ),
         }}
@@ -225,11 +225,11 @@ export function RootNavigator() {
     ...DefaultTheme,
     colors: {
       ...DefaultTheme.colors,
-      primary: palette.primaryStrong,
-      background: palette.base,
-      card: palette.surface,
-      text: palette.text,
-      border: palette.border,
+      primary: palette.ink,
+      background: palette.paper,
+      card: palette.card,
+      text: palette.ink,
+      border: palette.ruleStrong,
     },
   };
 
@@ -258,10 +258,10 @@ export function RootNavigator() {
         screenOptions={{
           headerTitleAlign: 'center',
           headerShadowVisible: false,
-          headerTitleStyle: { fontFamily: 'IBMPlexSansArabic_600SemiBold', fontSize: 17, color: palette.text },
-          headerStyle: { backgroundColor: palette.surface },
-          headerTintColor: palette.text,
-          contentStyle: { backgroundColor: palette.base },
+          headerTitleStyle: { fontFamily: 'IBMPlexSansArabic_600SemiBold', fontSize: 17, color: palette.ink },
+          headerStyle: { backgroundColor: palette.card },
+          headerTintColor: palette.ink,
+          contentStyle: { backgroundColor: palette.paper },
         }}>
         <Stack.Screen
           name="Tabs"

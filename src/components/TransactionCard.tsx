@@ -38,13 +38,13 @@ export function TransactionCard({
 }: TransactionCardProps) {
   const isIncoming = transaction.direction === 'IN';
   const Icon = isIncoming ? ArrowDownLeft : ArrowUpRight;
-  const accent = isIncoming ? 'text-danger' : 'text-primary-strong';
-  const chipBg = isIncoming ? 'bg-danger-soft' : 'bg-primary/15';
+  const accent = isIncoming ? 'text-debit' : 'text-ink';
+  const chipBg = isIncoming ? 'bg-debit/10' : 'bg-cover/15';
   // دلالي لا جمالي: الوارد يزيد ما عليّ (أحمر)، والصادر يزيد ما لي (أخضر).
-  const iconColor = isIncoming ? palette.danger : palette.success;
+  const iconColor = isIncoming ? palette.debit : palette.credit;
 
   return (
-    <View className="mb-2 rounded-2xl border border-line bg-surface p-3">
+    <View className="mb-2 rounded-2xl border border-rule-strong bg-card p-3">
     <View className="flex-row-reverse items-center">
       <View className={`h-10 w-10 items-center justify-center rounded-full ${chipBg}`}>
         <Icon size={20} color={iconColor} />
@@ -58,14 +58,14 @@ export function TransactionCard({
           className="text-right text-base font-sans-semibold text-ink">
           {contactName ?? (isIncoming ? 'نقوط واردة' : 'نقوط صادرة')}
         </Text>
-        <Text numberOfLines={1} className="text-right text-xs text-ink-muted">
+        <Text numberOfLines={1} className="text-right text-xs text-ink-soft">
           {formatDate(transaction.occurred_at)}
           {transaction.note ? ` · ${transaction.note}` : ''}
         </Text>
         {eventTitle ? (
           <View className="mt-1 flex-row-reverse items-center">
-            <CalendarDays size={12} color={palette.muted} />
-            <Text numberOfLines={1} className="mr-1 text-right text-xs text-ink-muted">
+            <CalendarDays size={12} color={palette.inkSoft} />
+            <Text numberOfLines={1} className="mr-1 text-right text-xs text-ink-soft">
               {eventTitle}
             </Text>
           </View>
@@ -79,7 +79,7 @@ export function TransactionCard({
           {isIncoming ? '−' : '+'}
           {formatAmount(transaction.amount, transaction.currency)}
         </Text>
-        <Text className="text-[11px] text-ink-subtle">
+        <Text className="text-[11px] text-ink-faint">
           {isIncoming ? 'استلمت' : 'دفعت'}
         </Text>
       </View>
@@ -94,9 +94,9 @@ export function TransactionCard({
               accessibilityRole="button"
               accessibilityLabel="تعديل الحركة"
               hitSlop={8}
-              className="h-8 flex-row-reverse items-center rounded-full bg-surface-raised px-3">
-              <Pencil size={14} color={palette.muted} />
-              <Text className="mr-1.5 text-caption font-sans-semibold text-ink-muted">تعديل</Text>
+              className="h-8 flex-row-reverse items-center rounded-full bg-recess px-3">
+              <Pencil size={14} color={palette.inkSoft} />
+              <Text className="mr-1.5 text-caption font-sans-semibold text-ink-soft">تعديل</Text>
             </Pressable>
           ) : null}
           {onDelete ? (
@@ -105,9 +105,9 @@ export function TransactionCard({
               accessibilityRole="button"
               accessibilityLabel="حذف الحركة"
               hitSlop={8}
-              className="mr-2 h-8 flex-row-reverse items-center rounded-full bg-danger-soft px-3">
-              <Trash2 size={14} color={palette.danger} />
-              <Text className="mr-1.5 text-caption font-sans-semibold text-danger">أرشفة</Text>
+              className="mr-2 h-8 flex-row-reverse items-center rounded-full bg-debit/10 px-3">
+              <Trash2 size={14} color={palette.debit} />
+              <Text className="mr-1.5 text-caption font-sans-semibold text-debit">أرشفة</Text>
             </Pressable>
           ) : null}
         </View>

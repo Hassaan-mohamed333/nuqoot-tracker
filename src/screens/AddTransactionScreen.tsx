@@ -196,10 +196,10 @@ export function AddTransactionScreen() {
             icon={
               <ArrowUpRight
                 size={18}
-                color={direction === 'OUT' ? '#FFFFFF' : palette.success}
+                color={direction === 'OUT' ? palette.card : palette.credit}
               />
             }
-            activeClass="bg-success border-success"
+            activeClass="bg-credit border-credit"
             onPress={() => setDirection('OUT')}
           />
           <View className="w-3" />
@@ -210,10 +210,10 @@ export function AddTransactionScreen() {
             icon={
               <ArrowDownLeft
                 size={18}
-                color={direction === 'IN' ? '#FFFFFF' : palette.danger}
+                color={direction === 'IN' ? palette.card : palette.debit}
               />
             }
-            activeClass="bg-danger border-danger"
+            activeClass="bg-debit border-debit"
             onPress={() => setDirection('IN')}
           />
         </View>
@@ -241,7 +241,7 @@ export function AddTransactionScreen() {
             حصّة كلٍّ في دفتره ورصيده مباشرة. */}
         <Card variant="panel" animate={false}>
           <View className="flex-row-reverse items-center">
-            <Split size={16} color={palette.primaryStrong} />
+            <Split size={16} color={palette.ink} />
             <Text className="mr-2 flex-1 text-right text-body font-sans-semibold text-ink">
               تقسيم الفاتورة مع أفراد
             </Text>
@@ -249,7 +249,7 @@ export function AddTransactionScreen() {
 
           {activeSplit ? (
             <>
-              <Text className="mt-2 text-right text-caption text-ink-muted">
+              <Text className="mt-2 text-right text-caption text-ink-soft">
                 مقسومة على {activeSplit.entries.length}:{' '}
                 {activeSplit.entries
                   .map(
@@ -283,7 +283,7 @@ export function AddTransactionScreen() {
             </>
           ) : (
             <>
-              <Text className="mt-1 text-right text-caption text-ink-muted">
+              <Text className="mt-1 text-right text-caption text-ink-soft">
                 {amountValid
                   ? 'اقسم المبلغ على عدة أشخاص — بالتساوي أو بنسبة أو بمبلغ محدّد — وتُسجَّل حركة لكل منهم.'
                   : 'أدخل المبلغ أولاً لتتمكن من قسمته.'}
@@ -307,7 +307,7 @@ export function AddTransactionScreen() {
           action={
             <PillAction
               label="جديدة"
-              icon={<UserPlus size={14} color={palette.text} />}
+              icon={<UserPlus size={14} color={palette.ink} />}
               onPress={() =>
                 navigation.navigate('AddContact', { returnTo: 'AddTransaction' })
               }
@@ -322,7 +322,7 @@ export function AddTransactionScreen() {
               <Text className="text-center text-body text-ink">
                 لا توجد جهات اتصال بعد.
               </Text>
-              <Text className="mt-1 text-center text-caption text-ink-muted">
+              <Text className="mt-1 text-center text-caption text-ink-soft">
                 أضف جهة اتصال أولاً لتتمكن من تسجيل حركة.
               </Text>
               <Button
@@ -353,16 +353,16 @@ export function AddTransactionScreen() {
                     activeScale={0.95}
                     className={`mb-2 ml-2 h-11 max-w-full flex-row-reverse items-center rounded-full border px-4 ${
                       selected
-                        ? 'border-primary-strong/70 bg-primary'
-                        : 'border-line-strong bg-surface'
+                        ? 'border-cover-deep/70 bg-cover'
+                        : 'border-rule-strong bg-card'
                     }`}>
                     {selected ? (
-                      <Check size={16} color={palette.onPrimary} />
+                      <Check size={16} color={palette.onCover} />
                     ) : null}
                     <Text
                       numberOfLines={1}
                       className={`text-sm font-sans-semibold ${
-                        selected ? 'mr-1.5 text-primary-fg' : 'text-ink'
+                        selected ? 'mr-1.5 text-cover-fg' : 'text-ink'
                       }`}>
                       {contact.full_name}
                     </Text>
@@ -380,7 +380,7 @@ export function AddTransactionScreen() {
           action={
             <PillAction
               label="جديدة"
-              icon={<Plus size={14} color={palette.text} />}
+              icon={<Plus size={14} color={palette.ink} />}
               onPress={() =>
                 navigation.navigate('AddEvent', {
                   returnTo: 'AddTransaction',
@@ -424,12 +424,12 @@ export function AddTransactionScreen() {
           {/* مسار المصروف المشترك: بنفسجي، هوية المناسبات في التطبيق. */}
           <Card variant="secondary" animate={false}>
             <View className="flex-row-reverse items-center">
-              <Users size={16} color={palette.secondary} />
+              <Users size={16} color={palette.ink} />
               <Text className="mr-2 text-right text-body font-sans-semibold text-ink">
                 مصروف مشترك؟
               </Text>
             </View>
-            <Text className="mt-1 text-right text-caption text-ink-muted">
+            <Text className="mt-1 text-right text-caption text-ink-soft">
               اختر من يشارك في هذا المصروف تحديداً، ويُقسَّم المبلغ على
               المحدّدين وحدهم. المستبعدون لا يتحمّلون شيئاً منه.
             </Text>
@@ -440,7 +440,7 @@ export function AddTransactionScreen() {
               className="mt-3"
               onPress={continueAsSharedExpense}
             />
-            <Text className="mt-2 text-center text-caption text-ink-muted">
+            <Text className="mt-2 text-center text-caption text-ink-soft">
               أو تابع بالأسفل لتسجيلها حركة شخصية عادية.
             </Text>
           </Card>
@@ -451,7 +451,7 @@ export function AddTransactionScreen() {
         <FadeSlideIn index={7} className="mt-6">
           <Card variant="primary" animate={false} padded={false}>
             <View className="flex-row-reverse items-center p-3">
-              <Paperclip size={16} color={palette.primaryStrong} />
+              <Paperclip size={16} color={palette.ink} />
               <Text className="mr-2 flex-1 text-right text-caption text-ink">
                 {isSupabaseReady()
                   ? 'إيصال مرفق — يُرفع عند الحفظ.'
@@ -507,7 +507,7 @@ function DirectionOption({
       accessibilityLabel={`${label} — ${hint}`}
       activeScale={0.965}
       className={`flex-1 items-center rounded-card border p-3 ${
-        active ? activeClass : 'border-line bg-surface'
+        active ? activeClass : 'border-rule-strong bg-card'
       }`}>
       {icon}
       <Text
@@ -517,7 +517,7 @@ function DirectionOption({
         {label}
       </Text>
       <Text
-        className={`text-caption ${active ? 'text-white/85' : 'text-ink-muted'}`}>
+        className={`text-caption ${active ? 'text-white/85' : 'text-ink-soft'}`}>
         {hint}
       </Text>
     </PressableScale>
@@ -540,7 +540,7 @@ function PillAction({
       accessibilityRole="button"
       accessibilityLabel={label}
       activeScale={0.94}
-      className="h-10 flex-row-reverse items-center rounded-full border border-accent/50 bg-accent-soft px-4">
+      className="h-10 flex-row-reverse items-center rounded-full border border-cover-deep/50 bg-cover/10 px-4">
       {icon}
       <Text className="mr-1 text-caption font-sans-semibold text-ink">{label}</Text>
     </PressableScale>

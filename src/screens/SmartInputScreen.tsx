@@ -151,16 +151,16 @@ export function SmartInputScreen() {
 
   return (
     <KeyboardAvoidingView
-      className="flex-1 bg-base"
+      className="flex-1 bg-paper"
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView className="flex-1" contentContainerClassName="p-4 pb-10">
         <View className="flex-row-reverse items-center">
-          <Sparkles size={18} color={palette.primaryStrong} />
+          <Sparkles size={18} color={palette.ink} />
           <Text className="mr-2 text-right text-base font-sans-semibold text-ink">
             اكتب أو تكلّم
           </Text>
         </View>
-        <Text className="mt-1 text-right text-xs text-ink-muted">
+        <Text className="mt-1 text-right text-xs text-ink-soft">
           مثال: {EXAMPLES[0]}
         </Text>
 
@@ -180,8 +180,8 @@ export function SmartInputScreen() {
               key={example}
               onPress={() => setText(example)}
               accessibilityRole="button"
-              className="mb-2 ml-2 rounded-full border border-line-strong bg-surface px-3 py-2">
-              <Text className="text-caption font-sans-semibold text-ink-muted">
+              className="mb-2 ml-2 rounded-full border border-rule-strong bg-card px-3 py-2">
+              <Text className="text-caption font-sans-semibold text-ink-soft">
                 {example}
               </Text>
             </Pressable>
@@ -194,7 +194,7 @@ export function SmartInputScreen() {
             onPress={() => void runParse({ text })}
             disabled={busy || recording || text.trim().length === 0}
             loading={busy}
-            icon={<Send size={18} color={palette.onPrimary} />}
+            icon={<Send size={18} color={palette.onCover} />}
             block={false}
             size="lg"
             className="flex-1"
@@ -208,33 +208,33 @@ export function SmartInputScreen() {
             accessibilityRole="button"
             accessibilityLabel={recording ? 'إيقاف التسجيل' : 'تسجيل صوتي'}
             className={`mr-2 h-14 w-14 items-center justify-center rounded-full ${
-              recording ? 'bg-danger' : 'border border-line-strong bg-surface'
+              recording ? 'bg-debit' : 'border border-rule-strong bg-card'
             }`}>
             {recording ? (
-              <Square size={18} color="#ffffff" />
+              <Square size={18} color={palette.card} />
             ) : (
-              <Mic size={20} color={palette.primaryStrong} />
+              <Mic size={20} color={palette.ink} />
             )}
           </Pressable>
         </View>
 
         {recording ? (
-          <Text className="mt-2 text-center text-xs text-danger">
+          <Text className="mt-2 text-center text-xs text-debit">
             جارٍ التسجيل… اضغط المربع للإيقاف والتحليل.
           </Text>
         ) : null}
 
         {notice ? (
-          <View className="mt-4 flex-row-reverse items-center rounded-xl bg-warning-soft p-3">
-            <TriangleAlert size={16} color={palette.warning} />
-            <Text className="mr-2 flex-1 text-right text-xs text-ink-muted">
+          <View className="mt-4 flex-row-reverse items-center rounded-xl bg-warn/10 p-3">
+            <TriangleAlert size={16} color={palette.warn} />
+            <Text className="mr-2 flex-1 text-right text-xs text-ink-soft">
               {notice}
             </Text>
           </View>
         ) : null}
 
         {result ? (
-          <View className="mt-4 rounded-2xl border border-line bg-surface p-4">
+          <View className="mt-4 rounded-2xl border border-rule-strong bg-card p-4">
             <Text className="text-right text-sm font-sans-semibold text-ink">
               ما فهمناه
             </Text>
@@ -269,7 +269,7 @@ export function SmartInputScreen() {
             <Row label="الملاحظة" value={result.note ?? '—'} />
 
             {result.contactName && !matchedContact ? (
-              <Text className="mt-2 text-right text-caption text-ink-muted">
+              <Text className="mt-2 text-right text-caption text-ink-soft">
                 لا توجد جهة اتصال بهذا الاسم — ستحتاج لاختيارها أو إضافتها.
               </Text>
             ) : null}
@@ -277,12 +277,12 @@ export function SmartInputScreen() {
             <Pressable
               onPress={applyToForm}
               accessibilityRole="button"
-              className="mt-4 items-center rounded-full bg-primary py-3">
-              <Text className="text-base font-sans-semibold text-primary-fg">
+              className="mt-4 items-center rounded-full bg-cover py-3">
+              <Text className="text-base font-sans-semibold text-cover-fg">
                 مراجعة في النموذج
               </Text>
             </Pressable>
-            <Text className="mt-2 text-center text-caption text-ink-muted">
+            <Text className="mt-2 text-center text-caption text-ink-soft">
               لا يُحفظ شيء قبل مراجعتك.
             </Text>
           </View>
@@ -295,7 +295,7 @@ export function SmartInputScreen() {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <View className="mt-2 flex-row-reverse items-center justify-between">
-      <Text className="text-right text-xs text-ink-muted">{label}</Text>
+      <Text className="text-right text-xs text-ink-soft">{label}</Text>
       <Text className="text-right text-sm font-sans-semibold text-ink">
         {value}
       </Text>

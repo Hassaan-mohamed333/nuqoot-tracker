@@ -92,7 +92,7 @@ export function AddContactScreen() {
 
   return (
     <KeyboardAvoidingView
-      className="flex-1 bg-base"
+      className="flex-1 bg-paper"
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView className="flex-1" contentContainerClassName="p-4 pb-10">
         {isContactPickerSupported() ? (
@@ -102,10 +102,10 @@ export function AddContactScreen() {
               variant="outline"
               onPress={() => void pickFromPhone()}
               loading={picking}
-              icon={<BookUser size={20} color={palette.text} />}
+              icon={<BookUser size={20} color={palette.ink} />}
               className="mb-2"
             />
-            <Text className="mb-6 text-center text-caption text-ink-muted">
+            <Text className="mb-6 text-center text-caption text-ink-soft">
               {pickedFromPhone
                 ? 'تمّت تعبئة الاسم والرقم من هاتفك. راجعهما ثم احفظ.'
                 : 'أو اكتب البيانات بنفسك بالأسفل.'}
@@ -143,12 +143,12 @@ export function AddContactScreen() {
               accessibilityRole="button"
               className={`mb-2 ml-2 h-10 items-center justify-center rounded-full px-4 ${
                 relation === suggestion
-                  ? 'bg-primary'
-                  : 'border border-line bg-surface'
+                  ? 'bg-cover'
+                  : 'border border-rule-strong bg-card'
               }`}>
               <Text
                 className={`text-sm font-sans-semibold ${
-                  relation === suggestion ? 'text-primary-fg' : 'text-ink-muted'
+                  relation === suggestion ? 'text-cover-fg' : 'text-ink-soft'
                 }`}>
                 {suggestion}
               </Text>

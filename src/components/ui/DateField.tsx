@@ -74,10 +74,10 @@ export function DateField({
         ) : null}
 
         <View
-          className={`flex-row-reverse items-center rounded-tile border bg-surface px-4 ${
-            error ? 'border-danger' : 'border-line'
+          className={`flex-row-reverse items-center rounded-tile border bg-card px-4 ${
+            error ? 'border-debit' : 'border-rule-strong'
           }`}>
-          <CalendarDays size={18} color={palette.muted} />
+          <CalendarDays size={18} color={palette.inkSoft} />
           <View className="flex-1">
             <WebDateInput
               value={value}
@@ -90,11 +90,11 @@ export function DateField({
         </View>
 
         {error ? (
-          <Text className="mt-1.5 text-right text-caption text-danger">
+          <Text className="mt-1.5 text-right text-caption text-debit">
             {error}
           </Text>
         ) : hint ? (
-          <Text className="mt-1.5 text-right text-caption text-ink-muted">
+          <Text className="mt-1.5 text-right text-caption text-ink-soft">
             {hint}
           </Text>
         ) : null}
@@ -115,16 +115,16 @@ export function DateField({
           onPress={isWeb ? undefined : () => setShowPicker(true)}
           accessibilityRole="button"
           accessibilityLabel={accessibilityLabel ?? label ?? 'اختيار تاريخ'}
-          className={`flex-row-reverse items-center justify-between rounded-tile border bg-surface px-4 py-3 ${
-            error ? 'border-danger' : 'border-line'
+          className={`flex-row-reverse items-center justify-between rounded-tile border bg-card px-4 py-3 ${
+            error ? 'border-debit' : 'border-rule-strong'
           }`}>
           <Text
             className={`text-right text-base ${
-              value ? 'text-ink' : 'text-ink-subtle'
+              value ? 'text-ink' : 'text-ink-faint'
             }`}>
             {display}
           </Text>
-          <CalendarDays size={18} color={palette.muted} />
+          <CalendarDays size={18} color={palette.inkSoft} />
         </Pressable>
 
         {isWeb ? (
@@ -157,17 +157,17 @@ export function DateField({
         <Pressable
           onPress={() => setShowPicker(false)}
           accessibilityRole="button"
-          className="mt-1 self-start rounded-full bg-surface-raised px-4 py-1.5">
-          <Text className="text-xs font-sans-semibold text-primary-strong">تم</Text>
+          className="mt-1 self-start rounded-full bg-recess px-4 py-1.5">
+          <Text className="text-xs font-sans-semibold text-ink">تم</Text>
         </Pressable>
       ) : null}
 
       {error ? (
-        <Text className="mt-1.5 text-right text-caption text-danger">
+        <Text className="mt-1.5 text-right text-caption text-debit">
           {error}
         </Text>
       ) : hint ? (
-        <Text className="mt-1.5 text-right text-caption text-ink-muted">
+        <Text className="mt-1.5 text-right text-caption text-ink-soft">
           {hint}
         </Text>
       ) : null}
@@ -221,7 +221,7 @@ function WebDateInput({
       background: 'transparent',
       padding: '12px 8px',
       margin: 0,
-      color: palette.text,
+      color: palette.ink,
       font: 'inherit',
       fontSize: 16,
       textAlign: 'right',

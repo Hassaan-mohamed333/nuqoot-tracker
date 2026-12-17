@@ -226,8 +226,8 @@ export function AddSharedExpenseScreen() {
 
   if (loading) {
     return (
-      <View className="flex-1 items-center justify-center bg-base">
-        <ActivityIndicator color={palette.primaryStrong} />
+      <View className="flex-1 items-center justify-center bg-paper">
+        <ActivityIndicator color={palette.ink} />
       </View>
     );
   }
@@ -275,8 +275,8 @@ export function AddSharedExpenseScreen() {
       {loadError ? (
         <Card variant="danger" className="mt-6" padded={false} animate={false}>
           <View className="flex-row-reverse items-center p-3">
-            <TriangleAlert size={16} color={palette.danger} />
-            <Text className="mr-2 flex-1 text-right text-caption text-danger">
+            <TriangleAlert size={16} color={palette.debit} />
+            <Text className="mr-2 flex-1 text-right text-caption text-debit">
               تعذّر تحميل المشاركين: {loadError}
             </Text>
           </View>
@@ -290,8 +290,8 @@ export function AddSharedExpenseScreen() {
           padded={false}
           animate={false}>
           <View className="flex-row-reverse items-center p-3">
-            <CloudOff size={16} color={palette.warning} />
-            <Text className="mr-2 flex-1 text-right text-caption text-ink-muted">
+            <CloudOff size={16} color={palette.warn} />
+            <Text className="mr-2 flex-1 text-right text-caption text-ink-soft">
               نسخة محلية: تعذّر الوصول للخادم، والاختيار يجري على آخر قائمة
               مشاركين محفوظة على الجهاز.
             </Text>
@@ -360,8 +360,8 @@ export function AddSharedExpenseScreen() {
                           }
                           keyboardType="decimal-pad"
                           placeholder="0"
-                          placeholderTextColor={palette.muted}
-                          className="w-24 rounded-xl border border-line bg-surface px-2 py-1.5 text-right text-body text-ink"
+                          placeholderTextColor={palette.inkSoft}
+                          className="w-24 rounded-xl border border-rule-strong bg-card px-2 py-1.5 text-right text-body text-ink"
                         />
                       ) : included && share !== undefined ? (
                         <Text className="text-body font-sans-semibold text-ink">
@@ -379,12 +379,12 @@ export function AddSharedExpenseScreen() {
               <View className="mt-3">
                 <BalanceBar
                   ratio={parsedAmount === 0 ? 0 : sharesTotal / parsedAmount}
-                  color={sharesValid ? palette.success : palette.danger}
-                  trackColor={palette.border}
+                  color={sharesValid ? palette.credit : palette.debit}
+                  trackColor={palette.ruleStrong}
                 />
                 <Text
                   className={`mt-1.5 text-right text-caption ${
-                    sharesValid ? 'text-ink-muted' : 'text-danger'
+                    sharesValid ? 'text-ink-soft' : 'text-debit'
                   }`}>
                   مجموع الحصص {formatAmount(sharesTotal, DEFAULT_CURRENCY)} من{' '}
                   {formatAmount(parsedAmount, DEFAULT_CURRENCY)}
@@ -400,14 +400,14 @@ export function AddSharedExpenseScreen() {
             <Text className="text-right text-body font-sans-semibold text-ink">
               لا يوجد مشاركون في هذه المناسبة بعد
             </Text>
-            <Text className="mt-1 text-right text-caption text-ink-muted">
+            <Text className="mt-1 text-right text-caption text-ink-soft">
               المصروف الجماعي يُقسَّم على أعضاء المناسبة، فأضِف الأعضاء أولاً —
               من جهات الاتصال أو بأسماء حرة لمن ليس في الدفتر.
             </Text>
             <Button
               title="إضافة مشاركين"
               className="mt-3"
-              icon={<UserPlus size={16} color={palette.onPrimary} />}
+              icon={<UserPlus size={16} color={palette.onCover} />}
               onPress={() =>
                 navigation.navigate('EventParticipants', {
                   eventId: params.eventId,

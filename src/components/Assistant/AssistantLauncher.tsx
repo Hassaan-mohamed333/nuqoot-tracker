@@ -37,9 +37,9 @@ export function AssistantHeaderButton({ onPress }: { onPress: () => void }) {
       accessibilityRole="button"
       accessibilityLabel="فتح المساعد الذكي"
       activeScale={0.94}
-      className="flex-row-reverse items-center rounded-full border border-line bg-surface px-3 py-1.5">
-      <Sparkles size={14} color={palette.primaryStrong} />
-      <Text className="mr-1.5 text-caption font-sans-semibold text-primary-strong">المساعد</Text>
+      className="flex-row-reverse items-center rounded-full border border-rule-strong bg-card px-3 py-1.5">
+      <Sparkles size={14} color={palette.ink} />
+      <Text className="mr-1.5 text-caption font-sans-semibold text-ink">المساعد</Text>
     </PressableScale>
   );
 }

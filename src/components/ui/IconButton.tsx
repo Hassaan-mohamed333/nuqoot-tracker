@@ -8,12 +8,12 @@ const iconButton = sv({
   variants: {
     variant: {
       /** دائرة بيضاء: أكثر أزرار المرجع شيوعاً (رجوع، تالٍ، قائمة). */
-      surface: 'bg-surface shadow-card',
+      surface: 'bg-card shadow-card',
       /** دائرة داكنة للإجراء الرئيسي. */
-      primary: 'bg-primary',
+      primary: 'bg-cover',
       /** لوح غائر، للأزرار داخل بطاقة فاتحة. */
-      panel: 'bg-surface-raised',
-      secondary: 'bg-secondary',
+      panel: 'bg-recess',
+      secondary: 'bg-ink',
       ghost: 'bg-transparent',
     },
     size: {

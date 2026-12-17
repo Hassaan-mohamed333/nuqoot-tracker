@@ -123,7 +123,7 @@ export function ArchiveScreen() {
     return (
       <Screen scroll={false}>
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color={palette.primaryStrong} />
+          <ActivityIndicator color={palette.ink} />
         </View>
       </Screen>
     );
@@ -137,7 +137,7 @@ export function ArchiveScreen() {
       accessibilityRole="button"
       accessibilityLabel="العودة إلى الدفتر"
       activeScale={0.97}
-      className="mt-6 items-center rounded-full border border-line bg-surface px-6 py-3">
+      className="mt-6 items-center rounded-full border border-rule-strong bg-card px-6 py-3">
       <Text className="text-sm font-sans-semibold text-ink">العودة إلى الدفتر</Text>
     </PressableScale>
   );
@@ -146,13 +146,13 @@ export function ArchiveScreen() {
     return (
       <Screen scroll={false}>
         <View className="flex-1 items-center justify-center px-6">
-          <View className="h-20 w-20 items-center justify-center rounded-3xl bg-primary/15">
-            <ArchiveRestore size={34} color={palette.primaryStrong} />
+          <View className="h-20 w-20 items-center justify-center rounded-3xl bg-cover/15">
+            <ArchiveRestore size={34} color={palette.ink} />
           </View>
           <Text className="mt-4 text-center text-base font-sans-semibold text-ink">
             الأرشيف فارغ
           </Text>
-          <Text className="mt-2 text-center text-sm text-ink-muted">
+          <Text className="mt-2 text-center text-sm text-ink-soft">
             ما تحذفه من الدفتر يظهر هنا، ويمكنك استعادته في أي وقت.
           </Text>
           {backButton}
@@ -163,8 +163,8 @@ export function ArchiveScreen() {
 
   return (
     <Screen>
-      <View className="mb-4 rounded-xl bg-warning-soft p-3">
-        <Text className="text-right text-xs text-ink-muted">
+      <View className="mb-4 rounded-xl bg-warn/10 p-3">
+        <Text className="text-right text-xs text-ink-soft">
           العناصر هنا خارج كل الأرصدة والإجماليات. استعدها لتعود، أو احذفها
           نهائياً — والحذف النهائي لا تراجع عنه.
         </Text>
@@ -234,18 +234,18 @@ function ArchiveRow({
   onPurge: () => void;
 }) {
   return (
-    <View className="mb-2 flex-row-reverse items-center rounded-2xl border border-line bg-surface p-3">
+    <View className="mb-2 flex-row-reverse items-center rounded-2xl border border-rule-strong bg-card p-3">
       <View className="min-w-0 flex-1">
         <Text numberOfLines={1} className="text-right text-base font-sans-semibold text-ink">
           {title}
         </Text>
-        <Text numberOfLines={1} className="text-right text-xs text-ink-muted">
+        <Text numberOfLines={1} className="text-right text-xs text-ink-soft">
           {subtitle}
         </Text>
       </View>
 
       {busy ? (
-        <ActivityIndicator color={palette.primaryStrong} />
+        <ActivityIndicator color={palette.ink} />
       ) : (
         <View className="flex-row-reverse items-center">
           <PressableScale
@@ -253,9 +253,9 @@ function ArchiveRow({
             accessibilityRole="button"
             accessibilityLabel={`استعادة ${title}`}
             activeScale={0.9}
-            className="h-9 flex-row-reverse items-center rounded-full bg-primary/15 px-3">
-            <Undo2 size={14} color={palette.primaryStrong} />
-            <Text className="mr-1 text-xs font-sans-semibold text-primary-strong">استعادة</Text>
+            className="h-9 flex-row-reverse items-center rounded-full bg-cover/15 px-3">
+            <Undo2 size={14} color={palette.ink} />
+            <Text className="mr-1 text-xs font-sans-semibold text-ink">استعادة</Text>
           </PressableScale>
 
           {/* الحذف النهائي أيقونة صغيرة منفصلة: لا يُضغط بالخطأ بجوار الاستعادة. */}
@@ -264,8 +264,8 @@ function ArchiveRow({
             accessibilityRole="button"
             accessibilityLabel={`حذف ${title} نهائياً`}
             activeScale={0.9}
-            className="mr-2 h-9 w-9 items-center justify-center rounded-full bg-danger-soft">
-            <Trash2 size={16} color={palette.danger} />
+            className="mr-2 h-9 w-9 items-center justify-center rounded-full bg-debit/10">
+            <Trash2 size={16} color={palette.debit} />
           </PressableScale>
         </View>
       )}

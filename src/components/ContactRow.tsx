@@ -23,9 +23,9 @@ export function ContactRow({ contact, onPress }: ContactRowProps) {
         contact.phone ?? 'بلا رقم'
       }، ${count} حركة`}
       activeScale={0.985}
-      className="mb-2 flex-row-reverse items-center rounded-card border border-line bg-surface p-3">
-      <View className="h-11 w-11 items-center justify-center rounded-full bg-primary/15">
-        <Text className="text-base font-sans-semibold text-primary-strong">{initial}</Text>
+      className="mb-2 flex-row-reverse items-center rounded-card border border-rule-strong bg-card p-3">
+      <View className="h-11 w-11 items-center justify-center rounded-full bg-cover/15">
+        <Text className="text-base font-sans-semibold text-ink">{initial}</Text>
       </View>
 
       <View className="mx-3 min-w-0 flex-1">
@@ -39,7 +39,7 @@ export function ContactRow({ contact, onPress }: ContactRowProps) {
             «1 حركة» على سطرين حين يضيق الصفّ بجوار الفهرس. */}
         <Text
           numberOfLines={1}
-          className="mt-0.5 text-right text-caption text-ink-muted">
+          className="mt-0.5 text-right text-caption text-ink-soft">
           {contact.phone ?? contact.relation ?? 'بدون رقم'} · {count} حركة
         </Text>
       </View>

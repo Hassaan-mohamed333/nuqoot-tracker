@@ -68,11 +68,11 @@ export function Avatar({
           }}
         />
       ) : fallback === 'icon' ? (
-        <User size={Math.round(size * 0.4)} color={palette.subtle} />
+        <User size={Math.round(size * 0.4)} color={palette.inkFaint} />
       ) : (
         <Text
           style={{ fontSize: Math.round(size * 0.4) }}
-          className="font-sans-semibold text-primary-strong">
+          className="font-sans-semibold text-ink">
           {initialOf({ profileName, metadataName })}
         </Text>
       )}

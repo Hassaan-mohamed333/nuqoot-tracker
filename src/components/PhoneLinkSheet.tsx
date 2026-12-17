@@ -102,18 +102,18 @@ export function PhoneLinkSheet({
       dismissable={!busy}>
       {state.stage === 'linked' ? (
         <View className="items-center py-4">
-          <ShieldCheck size={36} color={palette.success} />
+          <ShieldCheck size={36} color={palette.credit} />
           <Text className="mt-3 text-center text-base font-sans-semibold text-ink">
             تمّ ربط الرقم
           </Text>
-          <Text className="mt-1 text-center text-sm text-ink-muted">
+          <Text className="mt-1 text-center text-sm text-ink-soft">
             {formatPhone(state.pendingPhone ?? '')}
           </Text>
           <Button title="تمّ" onPress={close} className="mt-5" />
         </View>
       ) : awaitingCode ? (
         <>
-          <Text className="text-right text-sm text-ink-muted">
+          <Text className="text-right text-sm text-ink-soft">
             أرسلنا رمزاً من {OTP_LENGTH} أرقام إلى{' '}
             {formatPhone(state.pendingPhone ?? '')}.
           </Text>
@@ -130,7 +130,7 @@ export function PhoneLinkSheet({
           />
 
           {state.error ? (
-            <Text className="mt-2 text-right text-caption text-danger">
+            <Text className="mt-2 text-right text-caption text-debit">
               {state.error}
             </Text>
           ) : null}
@@ -148,7 +148,7 @@ export function PhoneLinkSheet({
             accessibilityLabel="إعادة إرسال الرمز"
             activeScale={0.97}
             className="mt-3 items-center py-2">
-            <Text className="text-xs font-sans-semibold text-primary-strong">
+            <Text className="text-xs font-sans-semibold text-ink">
               لم يصلك الرمز؟ أعد الإرسال
             </Text>
           </PressableScale>
@@ -156,7 +156,7 @@ export function PhoneLinkSheet({
       ) : (
         <>
           {currentPhone ? (
-            <Text className="mb-3 text-right text-sm text-ink-muted">
+            <Text className="mb-3 text-right text-sm text-ink-soft">
               الرقم الحالي: {formatPhone(currentPhone)}. الربط الجديد يستبدله.
             </Text>
           ) : null}
@@ -176,11 +176,11 @@ export function PhoneLinkSheet({
                   accessibilityState={{ selected: active }}
                   activeScale={0.95}
                   className={`mb-2 ml-2 rounded-full px-3 py-1.5 ${
-                    active ? 'bg-primary' : 'border border-line bg-surface'
+                    active ? 'bg-cover' : 'border border-rule-strong bg-card'
                   }`}>
                   <Text
                     className={`text-xs font-sans-semibold ${
-                      active ? 'text-primary-fg' : 'text-ink-muted'
+                      active ? 'text-cover-fg' : 'text-ink-soft'
                     }`}>
                     {country.label} {country.dial}
                   </Text>
@@ -201,7 +201,7 @@ export function PhoneLinkSheet({
           />
 
           {state.error ? (
-            <Text className="mt-2 text-right text-caption text-danger">
+            <Text className="mt-2 text-right text-caption text-debit">
               {state.error}
             </Text>
           ) : null}

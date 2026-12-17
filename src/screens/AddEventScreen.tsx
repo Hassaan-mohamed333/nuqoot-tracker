@@ -111,7 +111,7 @@ export function AddEventScreen() {
 
   return (
     <KeyboardAvoidingView
-      className="flex-1 bg-base"
+      className="flex-1 bg-paper"
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView className="flex-1" contentContainerClassName="p-4 pb-10">
         <Field
@@ -133,11 +133,11 @@ export function AddEventScreen() {
                 onPress={() => setEventType(item.key)}
                 accessibilityRole="button"
                 className={`mb-2 ml-2 h-10 items-center justify-center rounded-full px-4 ${
-                  isActive ? 'bg-primary' : 'border border-line bg-surface'
+                  isActive ? 'bg-cover' : 'border border-rule-strong bg-card'
                 }`}>
                 <Text
                   className={`text-sm font-sans-semibold ${
-                    isActive ? 'text-primary-fg' : 'text-ink-muted'
+                    isActive ? 'text-cover-fg' : 'text-ink-soft'
                   }`}>
                   {item.label}
                 </Text>
@@ -157,19 +157,19 @@ export function AddEventScreen() {
         <Text className="mb-2 mt-6 text-right text-sm font-sans-semibold text-ink">
           صاحب المناسبة (اختياري)
         </Text>
-        <View className="rounded-2xl border border-line bg-surface p-2">
+        <View className="rounded-2xl border border-rule-strong bg-card p-2">
           <Pressable
             onPress={() => setHostContactId(null)}
             accessibilityRole="button"
             className={`mb-1 flex-row-reverse items-center justify-between rounded-xl px-3 py-2 ${
-              hostContactId === null ? 'bg-primary/10' : ''
+              hostContactId === null ? 'bg-cover/10' : ''
             }`}>
             <Text className="text-right text-sm text-ink">بدون تحديد</Text>
-            {hostContactId === null ? <Check size={16} color={palette.primaryStrong} /> : null}
+            {hostContactId === null ? <Check size={16} color={palette.ink} /> : null}
           </Pressable>
 
           {sortedContacts.length === 0 ? (
-            <Text className="px-3 py-2 text-right text-xs text-ink-muted">
+            <Text className="px-3 py-2 text-right text-xs text-ink-soft">
               لا توجد جهات اتصال بعد.
             </Text>
           ) : (
@@ -179,13 +179,13 @@ export function AddEventScreen() {
                 onPress={() => setHostContactId(contact.id)}
                 accessibilityRole="button"
                 className={`mb-1 flex-row-reverse items-center justify-between rounded-xl px-3 py-2 ${
-                  hostContactId === contact.id ? 'bg-primary/10' : ''
+                  hostContactId === contact.id ? 'bg-cover/10' : ''
                 }`}>
                 <Text className="text-right text-sm text-ink">
                   {contact.full_name}
                 </Text>
                 {hostContactId === contact.id ? (
-                  <Check size={16} color={palette.primaryStrong} />
+                  <Check size={16} color={palette.ink} />
                 ) : null}
               </Pressable>
             ))

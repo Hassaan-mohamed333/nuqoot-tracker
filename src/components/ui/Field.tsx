@@ -55,10 +55,10 @@ export function Field({
   const ringStyle = useAnimatedStyle(() => ({
     borderColor: withTiming(
       error
-        ? palette.danger
+        ? palette.debit
         : focus.value > 0.5
-          ? palette.primaryStrong
-          : palette.border,
+          ? palette.ink
+          : palette.ruleStrong,
       { duration: 160, easing: MOTION.easing },
     ),
     // هالة خفيفة حول الحقل النشط بدل تغيير سماكة الحدّ (تغيّر السماكة
@@ -78,13 +78,13 @@ export function Field({
         style={[
           {
             borderWidth: 1,
-            shadowColor: error ? palette.danger : palette.primary,
+            shadowColor: error ? palette.debit : palette.cover,
             shadowRadius: 10,
             shadowOffset: { width: 0, height: 2 },
           },
           ringStyle,
         ]}
-        className="flex-row-reverse items-center rounded-tile bg-surface px-4">
+        className="flex-row-reverse items-center rounded-tile bg-card px-4">
         {icon ? <View className="ml-2">{icon}</View> : null}
         <TextInput
           {...rest}
@@ -96,7 +96,7 @@ export function Field({
             focus.value = 0;
             onBlur?.(event);
           }}
-          placeholderTextColor={palette.subtle}
+          placeholderTextColor={palette.inkFaint}
           // الويب يرسم إطار تركيز افتراضياً داخل الإطار الذي نرسمه، فيظهر
           // حدّان متداخلان (خاصة في حقل المبلغ الكبير). الحلقة لنا وحدها.
           style={Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : undefined}
@@ -107,11 +107,11 @@ export function Field({
       </Animated.View>
 
       {error ? (
-        <Text className="mt-1.5 text-right text-caption text-danger">
+        <Text className="mt-1.5 text-right text-caption text-debit">
           {error}
         </Text>
       ) : hint ? (
-        <Text className="mt-1.5 text-right text-caption text-ink-muted">
+        <Text className="mt-1.5 text-right text-caption text-ink-soft">
           {hint}
         </Text>
       ) : null}

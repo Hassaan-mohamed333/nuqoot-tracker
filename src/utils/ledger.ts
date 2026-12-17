@@ -48,27 +48,27 @@ interface StatusTheme {
 const STATUS_THEME: Record<LedgerStatus, StatusTheme> = {
   credit: {
     label: 'دائن',
-    color: palette.success,
+    color: palette.credit,
     colorKey: 'success',
     textClass: 'text-credit',
-    bgClass: 'bg-success-soft',
-    borderClass: 'border-success/25',
+    bgClass: 'bg-credit/10',
+    borderClass: 'border-credit/25',
   },
   debit: {
     label: 'مدين',
-    color: palette.danger,
+    color: palette.debit,
     colorKey: 'danger',
     textClass: 'text-debit',
-    bgClass: 'bg-danger-soft',
-    borderClass: 'border-danger/25',
+    bgClass: 'bg-debit/10',
+    borderClass: 'border-debit/25',
   },
   settled: {
     label: 'متعادل',
-    color: palette.muted,
+    color: palette.inkSoft,
     colorKey: 'muted',
-    textClass: 'text-ink-muted',
-    bgClass: 'bg-line/40',
-    borderClass: 'border-line',
+    textClass: 'text-ink-soft',
+    bgClass: 'bg-rule/40',
+    borderClass: 'border-rule-strong',
   },
 };
 

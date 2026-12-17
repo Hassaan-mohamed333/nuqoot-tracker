@@ -141,7 +141,7 @@ export function BillSplitSheet({
 
   return (
     <Sheet visible={visible} onClose={onClose} title="تقسيم الفاتورة مع أفراد">
-      <Text className="text-right text-sm text-ink-muted">
+      <Text className="text-right text-sm text-ink-soft">
         الفاتورة {formatAmount(amount, currency)} — اختر من تقسمها معهم.
       </Text>
 
@@ -162,7 +162,7 @@ export function BillSplitSheet({
           return (
             <View
               key={participant.key}
-              className="mb-2 flex-row-reverse items-center rounded-2xl border border-line bg-surface p-3">
+              className="mb-2 flex-row-reverse items-center rounded-2xl border border-rule-strong bg-card p-3">
               <PressableScale
                 onPress={() => toggle(participant.key)}
                 accessibilityRole="checkbox"
@@ -170,27 +170,27 @@ export function BillSplitSheet({
                 accessibilityLabel={participant.name}
                 activeScale={0.95}
                 className={`h-8 w-8 items-center justify-center rounded-full ${
-                  selected ? 'bg-primary' : 'border border-line bg-surface'
+                  selected ? 'bg-cover' : 'border border-rule-strong bg-card'
                 }`}>
                 {selected ? (
-                  <Check size={16} color={palette.onPrimary} />
+                  <Check size={16} color={palette.onCover} />
                 ) : (
-                  <UserRound size={15} color={palette.subtle} />
+                  <UserRound size={15} color={palette.inkFaint} />
                 )}
               </PressableScale>
 
               <Text className="mr-3 flex-1 text-right text-base text-ink">
                 {participant.name}
                 {participant.isSelf ? (
-                  <Text className="text-caption text-ink-subtle"> · حصّتك</Text>
+                  <Text className="text-caption text-ink-faint"> · حصّتك</Text>
                 ) : null}
                 {participant.contactId === null && !participant.isSelf ? (
-                  <Text className="text-caption text-ink-subtle"> · جديد</Text>
+                  <Text className="text-caption text-ink-faint"> · جديد</Text>
                 ) : null}
               </Text>
 
               {selected && mode !== 'equal' ? (
-                <View className="w-24 flex-row-reverse items-center rounded-xl border border-line bg-surface-raised px-2">
+                <View className="w-24 flex-row-reverse items-center rounded-xl border border-rule-strong bg-recess px-2">
                   <TextInput
                     value={inputs[participant.key] ?? ''}
                     onChangeText={(text) =>
@@ -201,15 +201,15 @@ export function BillSplitSheet({
                     }
                     keyboardType="decimal-pad"
                     accessibilityLabel={`حصّة ${participant.name}`}
-                    placeholderTextColor={palette.subtle}
+                    placeholderTextColor={palette.inkFaint}
                     className="flex-1 py-2 text-center text-sm text-ink"
                   />
-                  <Text className="text-[11px] text-ink-subtle">
+                  <Text className="text-[11px] text-ink-faint">
                     {mode === 'percent' ? '%' : currency}
                   </Text>
                 </View>
               ) : selected && share ? (
-                <Text className="text-sm font-sans-semibold text-primary-strong">
+                <Text className="text-sm font-sans-semibold text-ink">
                   {formatAmount(share.amount, currency)}
                 </Text>
               ) : null}
@@ -235,42 +235,42 @@ export function BillSplitSheet({
           accessibilityRole="button"
           accessibilityLabel="إضافة الاسم إلى القسمة"
           activeScale={0.9}
-          className={`mr-2 h-11 w-11 items-center justify-center rounded-full bg-primary ${
+          className={`mr-2 h-11 w-11 items-center justify-center rounded-full bg-cover ${
             sanitizeLine(guestName).length < 2 ? 'opacity-40' : ''
           }`}>
-          <Plus size={18} color={palette.onPrimary} />
+          <Plus size={18} color={palette.onCover} />
         </PressableScale>
       </View>
 
-      <View className="mt-3 rounded-xl bg-surface-raised p-3">
+      <View className="mt-3 rounded-xl bg-recess p-3">
         <View className="flex-row-reverse items-center justify-between">
-          <Text className="text-right text-caption text-ink-muted">
+          <Text className="text-right text-caption text-ink-soft">
             مجموع الحصص
           </Text>
           <Text
             className={`text-sm font-sans-semibold ${
-              result.valid ? 'text-success' : 'text-danger'
+              result.valid ? 'text-credit' : 'text-debit'
             }`}>
             {formatAmount(result.total, currency)}
           </Text>
         </View>
 
         {mine > 0 ? (
-          <Text className="mt-1 text-right text-caption text-ink-muted">
+          <Text className="mt-1 text-right text-caption text-ink-soft">
             حصّتك {formatAmount(mine, currency)} — لا تُسجَّل ديناً عليك.
           </Text>
         ) : null}
 
         {result.error ? (
-          <Text className="mt-1 text-right text-caption text-danger">
+          <Text className="mt-1 text-right text-caption text-debit">
             {result.error}
           </Text>
         ) : billable.length === 0 ? (
-          <Text className="mt-1 text-right text-caption text-danger">
+          <Text className="mt-1 text-right text-caption text-debit">
             اختر شخصاً آخر غيرك لتقسم معه.
           </Text>
         ) : (
-          <Text className="mt-1 text-right text-caption text-ink-muted">
+          <Text className="mt-1 text-right text-caption text-ink-soft">
             ستُسجَّل {billable.length} حركة، واحدة لكل مشارك.
           </Text>
         )}
@@ -291,7 +291,7 @@ export function BillSplitSheet({
           onPress={onClose}
           block={false}
           className="flex-1"
-          icon={<X size={14} color={palette.text} />}
+          icon={<X size={14} color={palette.ink} />}
         />
       </View>
     </Sheet>

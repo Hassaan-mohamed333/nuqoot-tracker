@@ -59,7 +59,7 @@ export function AssistantModal({
     <Sheet visible={visible} onClose={onClose} dismissable={!loading}>
       <View className="flex-row-reverse items-center justify-between">
         <View className="flex-row-reverse items-center">
-          <Sparkles size={18} color={palette.primaryStrong} />
+          <Sparkles size={18} color={palette.ink} />
           <Text className="mr-2 text-right font-display text-title text-ink">المساعد</Text>
         </View>
         <PressableScale
@@ -67,8 +67,8 @@ export function AssistantModal({
           accessibilityRole="button"
           accessibilityLabel="إغلاق المساعد"
           activeScale={0.9}
-          className="h-9 w-9 items-center justify-center rounded-full border border-line bg-surface">
-          <X size={18} color={palette.muted} />
+          className="h-9 w-9 items-center justify-center rounded-full border border-rule-strong bg-card">
+          <X size={18} color={palette.inkSoft} />
         </PressableScale>
       </View>
 
@@ -85,7 +85,7 @@ export function AssistantModal({
 
           {pending ? (
             <Card variant="accent" animate={false} className="mt-3">
-              <Text className="text-right text-caption text-ink-muted">
+              <Text className="text-right text-caption text-ink-soft">
                 يحتاج موافقتك قبل التنفيذ
               </Text>
               <Text className="mt-1 text-right text-body font-sans-semibold text-ink">
@@ -112,20 +112,20 @@ export function AssistantModal({
 
           {loading ? (
             <View className="mt-3 flex-row-reverse items-center">
-              <ActivityIndicator color={palette.primaryStrong} />
-              <Text className="mr-2 text-right text-caption text-ink-muted">
+              <ActivityIndicator color={palette.ink} />
+              <Text className="mr-2 text-right text-caption text-ink-soft">
                 جارٍ التفكير…
               </Text>
             </View>
           ) : null}
         </ScrollView>
 
-        <View className="mt-3 flex-row-reverse items-center rounded-full border border-line bg-surface px-4">
+        <View className="mt-3 flex-row-reverse items-center rounded-full border border-rule-strong bg-card px-4">
           <TextInput
             value={draft}
             onChangeText={setDraft}
             placeholder="اكتب طلبك…"
-            placeholderTextColor={palette.subtle}
+            placeholderTextColor={palette.inkFaint}
             editable={!loading}
             returnKeyType="send"
             onSubmitEditing={() => void handleSend()}
@@ -139,10 +139,10 @@ export function AssistantModal({
             accessibilityLabel="إرسال"
             accessibilityState={{ disabled: loading || draft.trim().length === 0 }}
             activeScale={0.9}
-            className={`ml-1 h-9 w-9 items-center justify-center rounded-full bg-primary ${
+            className={`ml-1 h-9 w-9 items-center justify-center rounded-full bg-cover ${
               loading || draft.trim().length === 0 ? 'opacity-40' : ''
             }`}>
-            <Send size={16} color={palette.onPrimary} />
+            <Send size={16} color={palette.onCover} />
           </PressableScale>
         </View>
       </KeyboardAvoidingView>
@@ -161,11 +161,11 @@ function MessageRow({ message }: { message: AssistantMessage }) {
       // اليمين حيث تبدأ القراءة — عكس الإنجليزية. `self-end` في حاوية
       // RTL هو اليسار، فالاتجاه يتبع اللغة تلقائياً بلا شرط منفصل.
       className={`mt-2 max-w-[85%] rounded-2xl px-3 py-2 ${
-        isUser ? 'self-end bg-primary' : 'self-start bg-surface-raised'
+        isUser ? 'self-end bg-cover' : 'self-start bg-recess'
       }`}>
       <Text
         className={`text-right text-body ${
-          isUser ? 'text-primary-fg' : 'text-ink'
+          isUser ? 'text-cover-fg' : 'text-ink'
         }`}>
         {message.text}
       </Text>
@@ -187,11 +187,11 @@ function ActionCard({ message }: { message: AssistantMessage }) {
       className="mt-2">
       <View className="flex-row-reverse items-center p-3">
         {message.status === 'running' ? (
-          <ActivityIndicator size="small" color={palette.primaryStrong} />
+          <ActivityIndicator size="small" color={palette.ink} />
         ) : failed || cancelled ? (
-          <CircleAlert size={16} color={failed ? palette.danger : palette.muted} />
+          <CircleAlert size={16} color={failed ? palette.debit : palette.inkSoft} />
         ) : (
-          <Check size={16} color={palette.success} />
+          <Check size={16} color={palette.credit} />
         )}
         <Text className="mr-2 flex-1 text-right text-caption text-ink">
           {message.text}

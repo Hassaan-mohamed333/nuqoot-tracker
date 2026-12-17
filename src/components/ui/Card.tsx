@@ -12,21 +12,21 @@ const card = sv({
   variants: {
     variant: {
       /** السطح العادي: حدّ شعري مع ظلّ خفيف، ليُفصل عن أرضية بلونه. */
-      surface: 'border border-line bg-surface shadow-card',
+      surface: 'border border-rule-strong bg-card shadow-card',
       /** لوح غائر: أغمق قليلاً من الأرضية، لتجميع عناصر داخل الشاشة. */
-      panel: 'bg-surface-raised',
+      panel: 'bg-recess',
       /** مرتفع: للبطاقة التي تحمل الرقم الأهم. */
-      raised: 'border border-line bg-surface shadow-raised',
+      raised: 'border border-rule-strong bg-card shadow-raised',
       /** زجاجي: فوق خلفية ملوّنة أو متدرّجة. */
-      glass: 'border border-glass-line/30 bg-glass/12',
-      outline: 'border border-line-strong bg-transparent',
-      primary: 'border border-primary/25 bg-primary/10',
-      secondary: 'border border-secondary/25 bg-secondary/10',
-      success: 'border border-success/25 bg-success-soft',
-      danger: 'border border-danger/25 bg-danger-soft',
-      warning: 'border border-warning/30 bg-warning-soft',
+      glass: 'border border-cover-fg/30 bg-cover-fg/12',
+      outline: 'border border-rule-strong bg-transparent',
+      primary: 'border border-cover-deep/25 bg-cover/10',
+      secondary: 'border border-ink/25 bg-ink/10',
+      success: 'border border-credit/25 bg-credit/10',
+      danger: 'border border-debit/25 bg-debit/10',
+      warning: 'border border-warn/30 bg-warn/10',
       /** حاوية بلمسة ذهبية: ملخّصات وأرصدة مبرَزة. */
-      accent: 'border border-accent/40 bg-accent-soft',
+      accent: 'border border-cover-deep/40 bg-cover/10',
     },
     padded: { true: 'p-4', false: '' },
   },

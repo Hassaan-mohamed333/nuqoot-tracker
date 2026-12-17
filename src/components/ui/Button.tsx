@@ -13,23 +13,23 @@ const button = sv({
       /*
        * حدٌّ كهرماني داكن حول التعبئة الساطعة.
        *
-       * #FACC15 فوق الأبيض تباينه ‎1.5:1‎ — دون ‎3:1‎ التي يطلبها
+       * الأصفر فوق الورق تباينه دون ‎1.5:1‎ — دون ‎3:1‎ التي يطلبها
        * WCAG 1.4.11 لحدود عناصر الواجهة. فالزرّ الأصفر على بطاقة بيضاء
        * لا حافّةَ له تُرى، وشكلُه هو الزرّ. والحدّ يردّ الحافّة بلا أن
        * يُعتم اللون الذي اختير للهوية.
        */
-      primary: 'border border-primary-strong/70 bg-primary',
-      secondary: 'bg-secondary',
-      success: 'bg-success',
-      danger: 'bg-danger',
-      outline: 'border border-line-strong bg-transparent',
+      primary: 'border border-cover-deep/70 bg-cover',
+      secondary: 'bg-ink',
+      success: 'bg-credit',
+      danger: 'bg-debit',
+      outline: 'border border-rule-strong bg-transparent',
       /** حبّة فاتحة فوق صورة أو سطح ملوّن، كأزرار المرجع الدائرية. */
-      contrast: 'bg-surface',
+      contrast: 'bg-card',
       // لمسة زجاجية: تعبئة شبه شفّافة فوق السطح مع حدّ فاتح.
-      glass: 'border border-glass-line/40 bg-glass/15',
+      glass: 'border border-cover-fg/40 bg-cover-fg/15',
       ghost: 'bg-transparent',
       /** حالة التعطيل: رمادي ورقي. الشفافية وحدها لا تظهر على الويب. */
-      muted: 'border border-line bg-surface-raised',
+      muted: 'border border-rule-strong bg-recess',
     },
     size: {
       // المرجع سخيّ في الحشوة الأفقية، فتبدو الحبّة ممتلئة لا ضيّقة.
@@ -47,15 +47,15 @@ const label = sv({
   base: 'text-center font-sans-semibold',
   variants: {
     variant: {
-      primary: 'text-primary-fg',
-      secondary: 'text-secondary-fg',
+      primary: 'text-cover-fg',
+      secondary: 'text-paper',
       success: 'text-white',
       danger: 'text-white',
       outline: 'text-ink',
       contrast: 'text-ink',
       glass: 'text-ink',
-      ghost: 'text-primary-strong',
-      muted: 'text-ink-muted',
+      ghost: 'text-ink',
+      muted: 'text-ink-soft',
     },
     size: { sm: 'text-xs', md: 'text-sm', lg: 'text-base' },
   },
@@ -150,7 +150,7 @@ export function Button({
   return (
     <View className={block ? 'w-full' : 'self-start'}>
       {pressable}
-      <Text className="mt-2 text-center text-caption text-ink-muted">
+      <Text className="mt-2 text-center text-caption text-ink-soft">
         {disabledReason}
       </Text>
     </View>
@@ -159,13 +159,13 @@ export function Button({
 
 /** لون مؤشّر التحميل لكل نغمة، مطابقاً للون النص في `label` أعلاه. */
 const SPINNER_TONE: Record<ButtonVariant, (palette: Palette) => string> = {
-  primary: (palette) => palette.onPrimary,
-  secondary: (palette) => palette.onSecondary,
-  success: () => '#FFFFFF',
-  danger: () => '#FFFFFF',
-  outline: (palette) => palette.text,
-  contrast: (palette) => palette.text,
-  glass: (palette) => palette.text,
-  ghost: (palette) => palette.primaryStrong,
-  muted: (palette) => palette.subtle,
+  primary: (palette) => palette.onCover,
+  secondary: (palette) => palette.paper,
+  success: (palette) => palette.card,
+  danger: (palette) => palette.card,
+  outline: (palette) => palette.ink,
+  contrast: (palette) => palette.ink,
+  glass: (palette) => palette.ink,
+  ghost: (palette) => palette.ink,
+  muted: (palette) => palette.inkFaint,
 };

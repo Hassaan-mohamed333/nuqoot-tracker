@@ -42,14 +42,14 @@ export function Screen({
 
   return (
     <KeyboardAvoidingView
-      className={`flex-1 bg-base ${className ?? ''}`}
+      className={`flex-1 bg-paper ${className ?? ''}`}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       {body}
 
       {footer ? (
         <View
           style={{ paddingBottom: insets.bottom + 12 }}
-          className="absolute inset-x-0 bottom-0 border-t border-line bg-surface px-4 pt-3">
+          className="absolute inset-x-0 bottom-0 border-t border-rule-strong bg-card px-4 pt-3">
           {footer}
         </View>
       ) : null}

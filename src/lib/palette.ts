@@ -14,35 +14,27 @@
  * وبزواله صار استيراد الثابت أصدق وأخفّ — ولا يُعيد رسم شيء.
  */
 export const palette = {
-  /**
-   * الكهرماني يحمل الإجراء الرئيسي، و`primaryStrong` نصُّه وأيقوناته.
-   *
-   * الفصل ليس ترفاً: #FACC15 فوق الأبيض تباينه ‎1.5:1‎، فلا يصلح لوناً
-   * لأيقونةٍ ولا لنصّ. وكل ما كان يستعمل `primary` لوناً لعنصر فوق سطح
-   * فاتح صار يستعمل `primaryStrong` (‎8.7:1‎ فوق الأبيض، ‎7.8:1‎ فوق
-   * السطح المرتفع الدافئ).
-   */
-  primary: '#FACC15',
-  primaryStrong: '#713F12',
-  accent: '#C48603',
-  secondary: '#003566',
-  success: '#047857',
-  danger: '#BE123C',
-  warning: '#C2410C',
-  base: '#FAF8F3',
-  surface: '#FFFFFF',
-  surfaceRaised: '#F5F1E8',
-  border: '#E8E2D5',
-  text: '#0F172A',
-  muted: '#57534E',
-  subtle: '#78716C',
-  onPrimary: '#0F172A',
-  onSecondary: '#FFFFFF',
-  onAccent: '#0F172A',
-  /** بطاقة الرصيد: كحلي داكن، نصّه فاتح، ورقمه كهرماني. */
-  hero: '#0F172A',
-  onHero: '#FBF8F1',
-  heroAccent: '#FACC15',
+  /** الغلاف الأصفر: تعبئةٌ فقط، ونصّه `onCover` الداكن. */
+  cover: '#FDDB01',
+  coverDeep: '#E8C400',
+  onCover: '#1C1A17',
+  /** الورق: أرضية الشاشة، والبطاقة، والمنخفض. */
+  paper: '#FBF6E9',
+  card: '#FFFDF7',
+  recess: '#F4ECD9',
+  /** المسطرة. */
+  rule: '#E3D9C2',
+  ruleStrong: '#CDBF9F',
+  /** الحبر. */
+  ink: '#1C1A17',
+  inkSoft: '#5B554B',
+  inkFaint: '#6E675C',
+  /** الهامش الأحمر. */
+  margin: '#C0392B',
+  /** دلالات الدفتر والتحذير. */
+  credit: '#1F6F4A',
+  debit: '#B23A2E',
+  warn: '#A8541B',
 } as const;
 
 export type Palette = typeof palette;
@@ -63,4 +55,12 @@ export const BRAND = {
   badgeTo: '#EAB308',
   /** الرسم فوق اللوح: داكن، فالرسم الفاتح فوق الكهرماني لا يُرى. */
   badgeMark: '#0F172A',
+} as const;
+
+/** ألوان شعار Google في زرّ الدخول: علامة طرف ثالث لا تُغيَّر. */
+export const GOOGLE_LOGO = {
+  red: '#EA4335',
+  blue: '#4285F4',
+  yellow: '#FBBC05',
+  green: '#34A853',
 } as const;

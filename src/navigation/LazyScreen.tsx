@@ -33,8 +33,8 @@ export function lazyScreen(
 
 function ScreenFallback() {
   return (
-    <View className="flex-1 items-center justify-center bg-base">
-      <ActivityIndicator color={palette.primaryStrong} />
+    <View className="flex-1 items-center justify-center bg-paper">
+      <ActivityIndicator color={palette.ink} />
     </View>
   );
 }
@@ -60,14 +60,14 @@ class ScreenErrorBoundary extends React.Component<
   render() {
     if (this.state.message !== null) {
       return (
-        <View className="flex-1 items-center justify-center bg-base px-8">
+        <View className="flex-1 items-center justify-center bg-paper px-8">
           <Text className="text-center text-sm font-sans-semibold text-ink">
             تعذّر تحميل هذه الشاشة
           </Text>
-          <Text className="mt-2 text-center text-xs text-ink-muted">
+          <Text className="mt-2 text-center text-xs text-ink-soft">
             {this.state.message}
           </Text>
-          <Text className="mt-3 text-center text-caption text-ink-subtle">
+          <Text className="mt-3 text-center text-caption text-ink-faint">
             الميزات التي تحتاج الكاميرا أو الميكروفون تتطلب development build،
             ولا تعمل في Expo Go.
           </Text>

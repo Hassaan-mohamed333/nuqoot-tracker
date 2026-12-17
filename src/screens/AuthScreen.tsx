@@ -22,7 +22,7 @@ import { BrandLogo } from '@/components/brand/BrandLogo';
 import { notify, reportError } from '@/lib/alerts';
 import { APP_NAME } from '@/lib/brand';
 import { Button, Field, SegmentedControl } from '@/components/ui';
-import { palette } from '@/lib/palette';
+import { GOOGLE_LOGO, palette } from '@/lib/palette';
 import { SUPABASE_CONFIG_MESSAGES } from '@/lib/supabase';
 import { userMessage } from '@/lib/supabaseError';
 import { checkPassword, LIMITS } from '@/lib/validation';
@@ -35,19 +35,19 @@ function GoogleMark() {
   return (
     <Svg width={18} height={18} viewBox="0 0 48 48">
       <Path
-        fill="#EA4335"
+        fill={GOOGLE_LOGO.red}
         d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
       />
       <Path
-        fill="#4285F4"
+        fill={GOOGLE_LOGO.blue}
         d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
       />
       <Path
-        fill="#FBBC05"
+        fill={GOOGLE_LOGO.yellow}
         d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
       />
       <Path
-        fill="#34A853"
+        fill={GOOGLE_LOGO.green}
         d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
       />
     </Svg>
@@ -155,7 +155,7 @@ export function AuthScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-base">
+    <SafeAreaView className="flex-1 bg-paper">
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -164,49 +164,49 @@ export function AuthScreen() {
           contentContainerClassName="flex-grow justify-center p-6">
           <View className="items-center">
             <BrandLogo width={240} label={APP_NAME} />
-            <Text className="mt-3 text-center text-caption text-ink-muted">
+            <Text className="mt-3 text-center text-caption text-ink-soft">
               سجّل الدخول لحفظ نقوطك وواجباتك ومزامنتها بين أجهزتك.
             </Text>
           </View>
 
           {formError ? (
-            <View className="mt-6 flex-row-reverse items-center rounded-xl bg-danger-soft p-3">
-              <TriangleAlert size={16} color={palette.danger} />
-              <Text className="mr-2 flex-1 text-right text-xs text-danger">
+            <View className="mt-6 flex-row-reverse items-center rounded-xl bg-debit/10 p-3">
+              <TriangleAlert size={16} color={palette.debit} />
+              <Text className="mr-2 flex-1 text-right text-xs text-debit">
                 {formError}
               </Text>
             </View>
           ) : null}
 
           {configIssue ? (
-            <View className="mt-6 rounded-card border border-accent/40 bg-accent-soft p-4">
+            <View className="mt-6 rounded-card border border-cover-deep/40 bg-cover/10 p-4">
               <View className="flex-row-reverse items-center">
-                <TriangleAlert size={18} color={palette.warning} />
+                <TriangleAlert size={18} color={palette.warn} />
                 <Text className="mr-2 flex-1 text-right text-sm font-sans-semibold text-ink">
                   {SUPABASE_CONFIG_MESSAGES[configIssue].title}
                 </Text>
               </View>
-              <Text className="mt-2 text-right text-xs leading-5 text-ink-muted">
+              <Text className="mt-2 text-right text-xs leading-5 text-ink-soft">
                 {SUPABASE_CONFIG_MESSAGES[configIssue].detail}
               </Text>
               <Pressable
                 onPress={continueInDemoMode}
                 accessibilityRole="button"
-                className="mt-3 flex-row-reverse items-center justify-center rounded-full bg-primary py-2.5">
-                <Text className="text-sm font-sans-semibold text-primary-fg">
+                className="mt-3 flex-row-reverse items-center justify-center rounded-full bg-cover py-2.5">
+                <Text className="text-sm font-sans-semibold text-cover-fg">
                   المتابعة في الوضع التجريبي
                 </Text>
               </Pressable>
-              <Text className="mt-2 text-center text-caption text-ink-subtle">
+              <Text className="mt-2 text-center text-caption text-ink-faint">
                 الوضع التجريبي يحفظ كل شيء على هذا الجهاز فقط، بلا مزامنة.
               </Text>
             </View>
           ) : null}
 
           {initError ? (
-            <View className="mt-6 flex-row-reverse items-center rounded-xl bg-warning-soft p-3">
-              <TriangleAlert size={16} color={palette.warning} />
-              <Text className="mr-2 flex-1 text-right text-xs text-ink-muted">
+            <View className="mt-6 flex-row-reverse items-center rounded-xl bg-warn/10 p-3">
+              <TriangleAlert size={16} color={palette.warn} />
+              <Text className="mr-2 flex-1 text-right text-xs text-ink-soft">
                 {initError}
               </Text>
             </View>
@@ -231,7 +231,7 @@ export function AuthScreen() {
             autoComplete="email"
             keyboardType="email-address"
             placeholder="name@example.com"
-            icon={<Mail size={16} color={palette.muted} />}
+            icon={<Mail size={16} color={palette.inkSoft} />}
           />
 
           <Field
@@ -257,15 +257,15 @@ export function AuthScreen() {
                     key={step}
                     className={`ml-1 h-1 flex-1 rounded-full ${
                       password.length === 0
-                        ? 'bg-line'
+                        ? 'bg-rule'
                         : step < strength.score
-                          ? 'bg-success'
-                          : 'bg-line'
+                          ? 'bg-credit'
+                          : 'bg-rule'
                     }`}
                   />
                 ))}
               </View>
-              <Text className="mt-1.5 text-right text-caption leading-4 text-ink-muted">
+              <Text className="mt-1.5 text-right text-caption leading-4 text-ink-soft">
                 {password.length === 0
                   ? `${LIMITS.passwordMin} محارف على الأقل، وثلاثة أنواع من: حروف صغيرة، كبيرة، أرقام، رموز.`
                   : strength.ok
@@ -285,15 +285,15 @@ export function AuthScreen() {
                 ? 'أدخل بريداً صحيحاً وكلمة مرور مقبولة لإكمال الدخول'
                 : undefined
             }
-            icon={<LogIn size={18} color={palette.onPrimary} />}
+            icon={<LogIn size={18} color={palette.onCover} />}
             size="lg"
             className="mt-6"
           />
 
           <View className="my-5 flex-row items-center">
-            <View className="h-px flex-1 bg-line/60" />
-            <Text className="mx-3 text-xs text-ink-subtle">أو</Text>
-            <View className="h-px flex-1 bg-line/60" />
+            <View className="h-px flex-1 bg-rule/60" />
+            <Text className="mx-3 text-xs text-ink-faint">أو</Text>
+            <View className="h-px flex-1 bg-rule/60" />
           </View>
 
           <Pressable
@@ -302,7 +302,7 @@ export function AuthScreen() {
             accessibilityRole="button"
             accessibilityLabel="تسجيل الدخول بحساب Google"
             accessibilityState={{ disabled: blocked }}
-            className={`flex-row-reverse items-center justify-center rounded-full border border-line-strong bg-surface py-3 ${
+            className={`flex-row-reverse items-center justify-center rounded-full border border-rule-strong bg-card py-3 ${
               blocked ? 'opacity-40' : ''
             }`}>
             <GoogleMark />
@@ -316,16 +316,16 @@ export function AuthScreen() {
             disabled={busy || blocked}
             accessibilityRole="button"
             accessibilityState={{ disabled: blocked }}
-            className={`mt-2 flex-row-reverse items-center justify-center rounded-full border border-line bg-surface py-3 ${
+            className={`mt-2 flex-row-reverse items-center justify-center rounded-full border border-rule-strong bg-card py-3 ${
               blocked ? 'opacity-40' : ''
             }`}>
-            <UserRound size={18} color={palette.primaryStrong} />
-            <Text className="mr-2 text-base font-sans-semibold text-primary-strong">
+            <UserRound size={18} color={palette.ink} />
+            <Text className="mr-2 text-base font-sans-semibold text-ink">
               متابعة كضيف
             </Text>
           </Pressable>
 
-          <Text className="mt-3 text-center text-caption text-ink-muted">
+          <Text className="mt-3 text-center text-caption text-ink-soft">
             حساب الضيف يحفظ بياناتك على هذا الجهاز فقط. اربطه ببريد لاحقاً
             للمزامنة.
           </Text>

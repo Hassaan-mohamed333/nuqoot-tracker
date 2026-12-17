@@ -42,11 +42,11 @@ const AA_TEXT = 4.5;
 const AA_UI = 3;
 
 /**
- * اللوحة الكهرمانية.
+ * لوحة «الكراسة الصفرا»: غلاف أصفر، ورق كريمي، حبر داكن.
  *
- * الخطر الذي تحرسه هذه الاختبارات: الأصفر يبدو جميلاً ولا يُقرأ. #FACC15
- * فوق الأبيض تباينه ‎2.1:1‎ — فأي نصّ أو أيقونة تأخذ `primary` بدل
- * `primary-strong` تختفي عملياً، ولا يكشف ذلك إلا القياس.
+ * الخطر الذي تحرسه هذه الاختبارات: الأصفر يبدو جميلاً ولا يُقرأ. فلا يُكتب
+ * به نصّ، ولا يُكتب فوقه إلا الحبر الداكن. وكل زوج نصّ/خلفية يُقاس ويفشل
+ * الاختبار لو نزل تحت ‎4.5:1‎.
  */
 describe('تباين اللوحة', () => {
   test('الحساب نفسه صحيح على قيم معروفة', () => {
@@ -54,117 +54,42 @@ describe('تباين اللوحة', () => {
     assert.equal(contrast('#FFFFFF', '#FFFFFF'), 1);
   });
 
-  test('النصّ فوق الزرّ الكهرماني داكن ومقروء', () => {
-    const ratio = contrast(palette.primary, palette.onPrimary);
-    assert.ok(
-      ratio >= AA_TEXT,
-      `نصّ الزرّ الرئيسي ${ratio}:1 — دون ${AA_TEXT}:1`,
-    );
-    // الأبيض هو الخطأ الذي يُرتكب هنا تلقائياً؛ نثبت أنه مرفوض.
-    assert.ok(
-      contrast(palette.primary, '#FFFFFF') < AA_TEXT,
-      'الأبيض صار مقروءاً فوق الكهرماني — راجع القيمة، فهذا غير متوقّع',
-    );
-  });
+  const SURFACES = [
+    ['paper', palette.paper],
+    ['card', palette.card],
+    ['recess', palette.recess],
+  ] as const;
 
-  test('الكهرماني الداكن يصلح نصّاً فوق الأسطح الفاتحة', () => {
-    for (const surface of [palette.surface, palette.base, palette.surfaceRaised]) {
-      const ratio = contrast(palette.primaryStrong, surface);
+  const PAIRS: ReadonlyArray<readonly [string, string, string]> = [
+    ...SURFACES.map(([n, c]) => [`ink على ${n}`, palette.ink, c] as const),
+    ...SURFACES.map(([n, c]) => [`ink-soft على ${n}`, palette.inkSoft, c] as const),
+    ...SURFACES.map(([n, c]) => [`ink-faint على ${n}`, palette.inkFaint, c] as const),
+    ...SURFACES.map(([n, c]) => [`credit على ${n}`, palette.credit, c] as const),
+    ...SURFACES.map(([n, c]) => [`debit على ${n}`, palette.debit, c] as const),
+    ...SURFACES.map(([n, c]) => [`warn على ${n}`, palette.warn, c] as const),
+    ['on-cover على cover', palette.onCover, palette.cover],
+    ['on-cover على cover-deep', palette.onCover, palette.coverDeep],
+  ];
+
+  for (const [name, fg, bg] of PAIRS) {
+    test(`${name} ≥ ${AA_TEXT}:1`, () => {
+      const ratio = contrast(fg, bg);
+      assert.ok(ratio >= AA_TEXT, `${name} = ${ratio}:1 — دون ${AA_TEXT}:1`);
+    });
+  }
+
+  test('الأصفر لا يصلح نصّاً على الورق — ولهذا يعلوه الحبر دائماً', () => {
+    for (const [, c] of SURFACES) {
       assert.ok(
-        ratio >= AA_TEXT,
-        `primaryStrong فوق ${surface} = ${ratio}:1 — دون ${AA_TEXT}:1`,
+        contrast(palette.cover, c) < AA_TEXT,
+        'لو صار الأصفر مقروءاً نصّاً فراجع قاعدة «لا نصّ أصفر»',
       );
     }
   });
 
-  test('الكهرماني الساطع لا يصلح نصّاً — ولهذا يوجد الداكن', () => {
-    assert.ok(
-      contrast(palette.primary, palette.surface) < AA_TEXT,
-      'لو صار primary مقروءاً نصّاً فلا داعي لـ primaryStrong: راجع الفصل',
-    );
-  });
-
-  test('نصوص الجسم والثانوي والخافت كلها مقروءة', () => {
-    for (const [name, color] of [
-      ['text', palette.text],
-      ['muted', palette.muted],
-      ['subtle', palette.subtle],
-    ] as const) {
-      const ratio = contrast(color, palette.surface);
-      assert.ok(ratio >= AA_TEXT, `${name} = ${ratio}:1 — دون ${AA_TEXT}:1`);
-    }
-  });
-
-  test('ما يُكتب به نصّ يُقرأ فوق الأبيض', () => {
-    // هذه وحدها تظهر في `text-*`: الحدّ حدُّ النصّ.
-    for (const [name, color] of [
-      ['success', palette.success],
-      ['danger', palette.danger],
-      ['warning', palette.warning],
-      ['secondary', palette.secondary],
-      ['primaryStrong', palette.primaryStrong],
-    ] as const) {
-      const ratio = contrast(color, palette.surface);
-      assert.ok(ratio >= AA_TEXT, `${name} = ${ratio}:1 — دون ${AA_TEXT}:1`);
-    }
-  });
-
-  test('ما هو تعبئةٌ أو حدّ يُميَّز عمّا حوله', () => {
-    /*
-     * `accent` لا يظهر في `text-*` إطلاقاً — تحقّق من ذلك اختبارٌ أدناه —
-     * بل حدّاً حول الحاويات وتعبئةً لحبّة التبويب النشط. فحدّه حدُّ عناصر
-     * الواجهة ‎3:1‎ لا حدُّ النصّ، وشدُّه إلى ‎4.5:1‎ كان سيُعتم لوناً
-     * وظيفتُه أن يُرى لا أن يُقرأ.
-     */
-    const ratio = contrast(palette.accent, palette.surface);
-    assert.ok(ratio >= AA_UI, `accent = ${ratio}:1 — دون ${AA_UI}:1`);
-  });
-
-  test('التعبئة الساطعة تستعير حافّتها من الكهرماني الداكن', () => {
-    /*
-     * #FACC15 فوق الأبيض ‎1.5:1‎: لا يبلغ ‎3:1‎ ولن يبلغها وهو ساطع.
-     * فالحافّة تأتي من حدٍّ داكن حوله بدل إعتام اللون نفسه.
-     */
-    assert.ok(
-      contrast(palette.primary, palette.surface) < AA_UI,
-      'لو بلغ primary الحدّ وحده فالحدّ حول الزرّ لم يعد ضرورياً',
-    );
-    assert.ok(contrast(palette.primaryStrong, palette.surface) >= AA_UI);
-    assert.match(
-      read('src/components/ui/Button.tsx'),
-      /primary: 'border border-primary-strong\/\d+ bg-primary'/,
-    );
-  });
-
-  test('ما يعلو الأسطح الملوّنة يُرى فوقها', () => {
-    assert.ok(contrast(palette.secondary, palette.onSecondary) >= AA_TEXT);
-    // أيقونة التبويب النشط فوق حبّة كهرمانية: عنصر واجهة لا نصّ.
-    assert.ok(contrast(palette.accent, palette.onAccent) >= AA_UI);
-  });
-
-  test('لا لونَ كهرمانيّاً يُكتب به نصّ', () => {
-    for (const token of ['accent', 'primary'] as const) {
-      const files = [
-        'src/components/ui/Card.tsx',
-        'src/navigation/RootNavigator.tsx',
-        'src/components/LedgerSummaryBar.tsx',
-      ];
-      for (const file of files) {
-        assert.ok(
-          !new RegExp(`text-${token}(?![\\w-])`).test(read(file)),
-          `${file}: text-${token} تباينه دون حدّ النصّ`,
-        );
-      }
-    }
-  });
-
-  test('الحدود والأسطح تُميَّز عمّا حولها', () => {
-    // حدٌّ لا يُرى لا يفصل شيئاً؛ الحدّ الأدنى هنا أقلّ من حدّ النصّ.
-    assert.ok(contrast(palette.border, palette.surface) < AA_UI);
-    assert.ok(
-      contrast(palette.text, palette.base) >= AA_TEXT,
-      'النصّ فوق أرضية التطبيق',
-    );
+  test('المسطرة والهامش يُميَّزان عن الورق', () => {
+    assert.ok(contrast(palette.ruleStrong, palette.paper) >= 1.4);
+    assert.ok(contrast(palette.margin, palette.paper) >= AA_UI);
   });
 
   test('رسم الشارة يُرى فوق لوحها الكهرماني', () => {
@@ -180,13 +105,6 @@ describe('تباين اللوحة', () => {
  * لما لا يقبل صنفاً (أيقونات lucide، مؤشّر التحميل، سمة التنقّل).
  * انحرافُ أحدهما يظهر أيقونةً بلونٍ لا يشبه ما حولها.
  */
-describe('بطاقة الرصيد', () => {
-  test('النصّ والرقم الكهرماني مقروءان فوق الكحلي', () => {
-    assert.ok(contrast(palette.hero, palette.onHero) >= AA_TEXT);
-    assert.ok(contrast(palette.hero, palette.heroAccent) >= AA_TEXT);
-  });
-});
-
 describe('تطابق اللوحتين', () => {
   const css = read('global.css');
 
@@ -199,89 +117,60 @@ describe('تطابق اللوحتين', () => {
     return `#${parts.map((v) => v.toString(16).padStart(2, '0')).join('')}`.toUpperCase();
   }
 
-  const PAIRS: ReadonlyArray<readonly [string, string]> = [
-    ['primary', palette.primary],
-    ['primary-strong', palette.primaryStrong],
-    ['on-primary', palette.onPrimary],
-    ['accent', palette.accent],
-    ['on-accent', palette.onAccent],
-    ['secondary', palette.secondary],
-    ['success', palette.success],
-    ['danger', palette.danger],
-    ['warning', palette.warning],
-    ['base', palette.base],
-    ['surface', palette.surface],
-    ['surface-raised', palette.surfaceRaised],
-    ['border', palette.border],
-    ['text', palette.text],
-    ['text-muted', palette.muted],
-    ['text-subtle', palette.subtle],
-    ['hero', palette.hero],
-    ['on-hero', palette.onHero],
-    ['hero-accent', palette.heroAccent],
+  const TOKENS: ReadonlyArray<readonly [string, string]> = [
+    ['cover', palette.cover],
+    ['cover-deep', palette.coverDeep],
+    ['on-cover', palette.onCover],
+    ['paper', palette.paper],
+    ['card', palette.card],
+    ['recess', palette.recess],
+    ['rule', palette.rule],
+    ['rule-strong', palette.ruleStrong],
+    ['ink', palette.ink],
+    ['ink-soft', palette.inkSoft],
+    ['ink-faint', palette.inkFaint],
+    ['margin', palette.margin],
+    ['credit', palette.credit],
+    ['debit', palette.debit],
+    ['warn', palette.warn],
   ];
 
-  for (const [token, value] of PAIRS) {
+  for (const [token, value] of TOKENS) {
     test(`--color-${token} يطابق اللوحة`, () => {
       assert.equal(cssToken(token), value.toUpperCase());
     });
   }
-});
 
-/**
- * الكهرماني هو الهوية: ما كان يأخذ `primary` لوناً لعنصرٍ فوق سطح فاتح
- * صار يأخذ `primary-strong`. وبقاء `text-primary` في أي ملف يعني نصّاً
- * بتباين ‎2.1:1‎.
- */
-describe('استعمال اللوحة في المكوّنات', () => {
-  const sources = [
-    'src/components/ui/Button.tsx',
-    'src/components/ui/Field.tsx',
-    'src/components/ui/Avatar.tsx',
-    'src/components/LedgerSummaryBar.tsx',
-    'src/navigation/RootNavigator.tsx',
-    'src/screens/HomeScreen.tsx',
-    'src/screens/AuthScreen.tsx',
-  ];
-
-  test('لا `text-primary` عارياً في أي مكوّن', () => {
-    for (const file of sources) {
-      const body = read(file);
-      const stray = [...body.matchAll(/text-primary(?![\w-])/g)];
-      assert.equal(
-        stray.length,
-        0,
-        `${file}: text-primary تباينه 2.1:1 — استعمل text-primary-strong`,
+  test('الرموز القديمة محذوفة من global.css', () => {
+    for (const old of [
+      'primary', 'secondary', 'accent', 'success', 'danger', 'warning',
+      'hero', 'base', 'surface', 'glass', 'overlay',
+    ]) {
+      assert.ok(
+        !new RegExp(`--color-${old}\\b`).test(css),
+        `رمز قديم باقٍ: --color-${old}`,
       );
     }
   });
+});
 
-  test('الزرّ الرئيسي كهرماني بنصّ داكن', () => {
+describe('استعمال اللوحة في المكوّنات', () => {
+  test('الزرّ الرئيسي أصفر بنصّ داكن', () => {
     const button = read('src/components/ui/Button.tsx');
-    assert.match(button, /primary: '[^']*\bbg-primary'/);
-    assert.match(button, /text-primary-fg/);
-  });
-
-  test('حدّ الحقل النشط يُرى', () => {
-    // مؤشّر التركيز عنصر واجهة: يلزمه ‎3:1‎، والكهرماني الساطع دونها.
-    const field = read('src/components/ui/Field.tsx');
-    assert.match(field, /focus\.value > 0\.5\s*\?\s*palette\.primaryStrong/);
-    assert.ok(
-      contrast(palette.primaryStrong, palette.surface) >= AA_UI,
-      'حدّ الحقل النشط لا يُرى فوق الأبيض',
-    );
+    assert.match(button, /primary: '[^']*\bbg-cover'/);
+    assert.match(button, /text-cover-fg/);
   });
 
   test('تعبئة الاختيار تبقى ساطعة بعلامةٍ داكنة', () => {
     const selection = read('src/components/ui/Selection.tsx');
-    assert.match(selection, /activeColor=\{palette\.primary\}/);
-    assert.match(selection, /markColor=\{palette\.onPrimary\}/);
+    assert.match(selection, /activeColor=\{palette\.cover\}/);
+    assert.match(selection, /markColor=\{palette\.onCover\}/);
   });
 
   test('ألوان الشريط مشتقّة من اللوحة لا مكتوبة', () => {
     const ledger = read('src/utils/ledger.ts');
-    assert.match(ledger, /color: palette\.success/);
-    assert.match(ledger, /color: palette\.danger/);
+    assert.match(ledger, /color: palette\.credit/);
+    assert.match(ledger, /color: palette\.debit/);
     assert.ok(
       !/color: '#[0-9A-Fa-f]{6}'/.test(ledger),
       'لونٌ مكتوب يدوياً عاد إلى ledger.ts — سينحرف عن اللوحة',
@@ -327,8 +216,8 @@ describe('اسم التطبيق', () => {
 
     assert.equal(manifest.name, APP_NAME);
     assert.equal(manifest.description, APP_DESCRIPTION);
-    assert.equal(manifest.theme_color, palette.primary);
-    assert.equal(manifest.background_color, palette.base);
+    assert.equal(manifest.theme_color, palette.cover);
+    assert.equal(manifest.background_color, palette.paper);
     assert.equal(manifest.dir, 'rtl');
     assert.equal(manifest.lang, 'ar');
     // النشر في مجلد فرعي: بدون البادئة يفتح التطبيق المثبَّت على ٤٠٤.

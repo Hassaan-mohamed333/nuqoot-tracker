@@ -50,20 +50,20 @@ function BootScreen({ onSkip }: { onSkip: () => void }) {
   }, []);
 
   return (
-    <View className="flex-1 items-center justify-center bg-base px-8">
-      <ActivityIndicator color={palette.primaryStrong} />
-      <Text className="mt-3 text-xs text-ink-muted">جارٍ التحميل…</Text>
+    <View className="flex-1 items-center justify-center bg-paper px-8">
+      <ActivityIndicator color={palette.ink} />
+      <Text className="mt-3 text-xs text-ink-soft">جارٍ التحميل…</Text>
 
       {showSkip ? (
         <View className="mt-6 items-center">
-          <Text className="text-center text-xs text-ink-muted">
+          <Text className="text-center text-xs text-ink-soft">
             يبدو أن الاتصال بطيء.
           </Text>
           <Pressable
             onPress={onSkip}
             accessibilityRole="button"
-            className="mt-3 rounded-2xl border border-line bg-surface px-5 py-2.5">
-            <Text className="text-sm font-sans-semibold text-primary-strong">
+            className="mt-3 rounded-2xl border border-rule-strong bg-card px-5 py-2.5">
+            <Text className="text-sm font-sans-semibold text-ink">
               متابعة إلى شاشة الدخول
             </Text>
           </Pressable>

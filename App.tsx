@@ -38,7 +38,7 @@ export default function App() {
   });
 
   // لا شجرة تطبيق قبل الخطوط: شاشة فاضية بلون الورق، لا spinner.
-  if (!fontsLoaded) return <View className="flex-1 bg-base" />;
+  if (!fontsLoaded) return <View className="flex-1 bg-paper" />;
 
   return (
     <SafeAreaProvider>
@@ -48,7 +48,7 @@ export default function App() {
         {/* على الويب الواسع يُحصر التطبيق في عمود بعرض هاتف كبير؛ بدونه
             تتمدّد البطاقة والإجراءات على عرض الشاشة كلّه (1280px). */}
         <View
-          className="flex-1 bg-base"
+          className="flex-1 bg-paper"
           style={
             Platform.OS === 'web'
               ? { width: '100%', maxWidth: 560, alignSelf: 'center' }

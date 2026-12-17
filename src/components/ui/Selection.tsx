@@ -34,20 +34,20 @@ export function CheckRow({
       accessibilityLabel={label}
       activeScale={0.985}
       className={`mb-1 flex-row-reverse items-center rounded-tile px-3 py-2.5 ${
-        checked ? 'bg-primary/10' : 'bg-transparent'
+        checked ? 'bg-cover/10' : 'bg-transparent'
       } ${disabled ? 'opacity-40' : ''}`}>
       <AnimatedCheck
         checked={checked}
-        activeColor={palette.primary}
-        inactiveColor={palette.border}
-        markColor={palette.onPrimary}
+        activeColor={palette.cover}
+        inactiveColor={palette.ruleStrong}
+        markColor={palette.onCover}
       />
       <View className="mr-3 flex-1">
         <Text className="text-right text-body font-sans-semibold text-ink">
           {label}
         </Text>
         {caption ? (
-          <Text className="text-right text-caption text-ink-muted">
+          <Text className="text-right text-caption text-ink-soft">
             {caption}
           </Text>
         ) : null}
@@ -81,20 +81,20 @@ export function RadioRow({
       accessibilityLabel={label}
       activeScale={0.985}
       className={`mb-1 flex-row-reverse items-center rounded-tile px-3 py-2.5 ${
-        selected ? 'bg-primary/10' : 'bg-transparent'
+        selected ? 'bg-cover/10' : 'bg-transparent'
       }`}>
       <View
         className={`h-5 w-5 items-center justify-center rounded-full border-2 ${
-          selected ? 'border-primary' : 'border-line-strong'
+          selected ? 'border-cover-deep' : 'border-rule-strong'
         }`}>
-        {selected ? <View className="h-2.5 w-2.5 rounded-full bg-primary" /> : null}
+        {selected ? <View className="h-2.5 w-2.5 rounded-full bg-cover" /> : null}
       </View>
       <View className="mr-3 flex-1">
         <Text className="text-right text-body font-sans-semibold text-ink">
           {label}
         </Text>
         {caption ? (
-          <Text className="text-right text-caption text-ink-muted">
+          <Text className="text-right text-caption text-ink-soft">
             {caption}
           </Text>
         ) : null}
@@ -120,7 +120,7 @@ export function SegmentedControl<T extends string>({
 }: SegmentedControlProps<T>) {
   return (
     <View
-      className={`flex-row-reverse rounded-full bg-surface-raised p-1 ${
+      className={`flex-row-reverse rounded-full bg-recess p-1 ${
         className ?? ''
       }`}>
       {options.map((option) => {
@@ -134,11 +134,11 @@ export function SegmentedControl<T extends string>({
             accessibilityLabel={option.label}
             activeScale={0.97}
             className={`flex-1 items-center rounded-full py-2.5 ${
-              active ? 'bg-primary' : 'bg-transparent'
+              active ? 'bg-cover' : 'bg-transparent'
             }`}>
             <Text
               className={`text-xs font-sans-semibold ${
-                active ? 'text-primary-fg' : 'text-ink-muted'
+                active ? 'text-cover-fg' : 'text-ink-soft'
               }`}>
               {option.label}
             </Text>

@@ -307,7 +307,7 @@ export function ProfileScreen() {
     return (
       <Screen scroll={false}>
         <View className="flex-1 items-center justify-center">
-          <Text className="text-center text-sm text-ink-muted">
+          <Text className="text-center text-sm text-ink-soft">
             سجّل الدخول لعرض ملفك الشخصي.
           </Text>
         </View>
@@ -319,7 +319,7 @@ export function ProfileScreen() {
     return (
       <Screen scroll={false}>
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color={palette.primaryStrong} />
+          <ActivityIndicator color={palette.ink} />
         </View>
       </Screen>
     );
@@ -337,9 +337,9 @@ export function ProfileScreen() {
         />
       }>
       {authDisabled ? (
-        <View className="mb-4 flex-row-reverse items-center rounded-xl bg-warning-soft p-3">
-          <CloudOff size={16} color={palette.warning} />
-          <Text className="mr-2 flex-1 text-right text-xs text-ink-muted">
+        <View className="mb-4 flex-row-reverse items-center rounded-xl bg-warn/10 p-3">
+          <CloudOff size={16} color={palette.warn} />
+          <Text className="mr-2 flex-1 text-right text-xs text-ink-soft">
             وضع محلي: بياناتك محفوظة على هذا الجهاز ولا تُرفع الصورة إلى الخادم.
           </Text>
         </View>
@@ -353,11 +353,11 @@ export function ProfileScreen() {
           size={112}
           fallback="icon"
           accessibilityLabel="صورة الملف الشخصي"
-          className="border border-line bg-surface-raised"
+          className="border border-rule-strong bg-recess"
         />
 
         {pendingAvatar ? (
-          <Text className="mt-2 text-center text-caption text-ink-muted">
+          <Text className="mt-2 text-center text-caption text-ink-soft">
             صورة جديدة — تُرفع عند الحفظ.
           </Text>
         ) : null}
@@ -368,8 +368,8 @@ export function ProfileScreen() {
             accessibilityRole="button"
             accessibilityLabel="اختيار صورة من الجهاز"
             activeScale={0.95}
-            className="flex-row-reverse items-center rounded-full border border-line-strong bg-surface px-4 py-2">
-            <ImagePlus size={16} color={palette.text} />
+            className="flex-row-reverse items-center rounded-full border border-rule-strong bg-card px-4 py-2">
+            <ImagePlus size={16} color={palette.ink} />
             <Text className="mr-1.5 text-sm font-sans-semibold text-ink">
               اختيار صورة
             </Text>
@@ -383,15 +383,15 @@ export function ProfileScreen() {
               accessibilityRole="button"
               accessibilityLabel="التقاط صورة بالكاميرا"
               activeScale={0.95}
-              className="mr-2 flex-row-reverse items-center rounded-full border border-line-strong bg-surface px-4 py-2">
-              <Camera size={16} color={palette.text} />
+              className="mr-2 flex-row-reverse items-center rounded-full border border-rule-strong bg-card px-4 py-2">
+              <Camera size={16} color={palette.ink} />
               <Text className="mr-1.5 text-sm font-sans-semibold text-ink">التقاط</Text>
             </PressableScale>
           )}
         </View>
 
         {user?.email ? (
-          <Text className="mt-3 text-center text-caption text-ink-subtle">
+          <Text className="mt-3 text-center text-caption text-ink-faint">
             {user.email}
           </Text>
         ) : null}
@@ -426,33 +426,33 @@ export function ProfileScreen() {
         value={currency}
         onChange={setCurrency}
       />
-      <Text className="mt-1.5 text-right text-caption text-ink-muted">
+      <Text className="mt-1.5 text-right text-caption text-ink-soft">
         تُقترح في كل حركة جديدة، ويمكن تغييرها لكل حركة.
       </Text>
 
       <SectionTitle className="mt-8">الأمان</SectionTitle>
 
       {/* ---- رقم الهاتف ---- */}
-      <View className="rounded-2xl border border-line bg-surface p-4">
+      <View className="rounded-2xl border border-rule-strong bg-card p-4">
         <View className="flex-row-reverse items-center justify-between">
           <View className="flex-row-reverse items-center">
-            <Phone size={16} color={palette.muted} />
+            <Phone size={16} color={palette.inkSoft} />
             <Text className="mr-2 text-right text-sm font-sans-semibold text-ink">
               رقم الهاتف
             </Text>
           </View>
 
           {verifiedPhone ? (
-            <View className="flex-row-reverse items-center rounded-full bg-success/15 px-2 py-0.5">
-              <ShieldCheck size={12} color={palette.success} />
-              <Text className="mr-1 text-[11px] font-sans-semibold text-success">
+            <View className="flex-row-reverse items-center rounded-full bg-credit/15 px-2 py-0.5">
+              <ShieldCheck size={12} color={palette.credit} />
+              <Text className="mr-1 text-[11px] font-sans-semibold text-credit">
                 موثَّق
               </Text>
             </View>
           ) : null}
         </View>
 
-        <Text className="mt-2 text-right text-sm text-ink-muted">
+        <Text className="mt-2 text-right text-sm text-ink-soft">
           {verifiedPhone
             ? formatPhone(verifiedPhone)
             : 'لم يُربط رقم بعد. الربط يسهّل استعادة حسابك.'}
@@ -469,7 +469,7 @@ export function ProfileScreen() {
         />
 
         {usesServerData() ? null : (
-          <Text className="mt-2 text-right text-caption text-ink-subtle">
+          <Text className="mt-2 text-right text-caption text-ink-faint">
             يحتاج تسجيل الدخول واتصالاً بالخادم.
           </Text>
         )}
@@ -477,30 +477,30 @@ export function ProfileScreen() {
 
       {/* ---- القفل الحيوي ---- */}
       {lock ? (
-        <View className="mt-3 rounded-2xl border border-line bg-surface p-4">
+        <View className="mt-3 rounded-2xl border border-rule-strong bg-card p-4">
           <View className="flex-row-reverse items-center justify-between">
             <View className="flex-1 flex-row-reverse items-center">
-              <Fingerprint size={16} color={palette.muted} />
+              <Fingerprint size={16} color={palette.inkSoft} />
               <Text className="mr-2 text-right text-sm font-sans-semibold text-ink">
                 قفل بالبصمة
               </Text>
             </View>
 
             {lock.checking ? (
-              <ActivityIndicator color={palette.primaryStrong} size="small" />
+              <ActivityIndicator color={palette.ink} size="small" />
             ) : (
               <Switch
                 value={lock.enabled}
                 onValueChange={(next) => void lock.setEnabled(next)}
                 disabled={!lock.capability?.available}
                 accessibilityLabel="تفعيل القفل بالبصمة"
-                trackColor={{ false: palette.border, true: palette.primary }}
-                thumbColor={palette.surface}
+                trackColor={{ false: palette.ruleStrong, true: palette.cover }}
+                thumbColor={palette.card}
               />
             )}
           </View>
 
-          <Text className="mt-2 text-right text-sm text-ink-muted">
+          <Text className="mt-2 text-right text-sm text-ink-soft">
             {lock.capability?.available
               ? 'يُطلب التحقّق عند فتح التطبيق بعد غياب قصير.'
               : (lock.capability?.reason ??
@@ -508,7 +508,7 @@ export function ProfileScreen() {
           </Text>
 
           {lock.lastError ? (
-            <Text className="mt-2 text-right text-caption text-danger">
+            <Text className="mt-2 text-right text-caption text-debit">
               {lock.lastError}
             </Text>
           ) : null}
@@ -522,7 +522,7 @@ export function ProfileScreen() {
         accessibilityRole="button"
         accessibilityLabel="مراجعة سياسة الاستخدام"
         activeScale={0.985}
-        className="min-h-[44px] flex-row-reverse items-center justify-between rounded-2xl border border-line bg-surface p-4">
+        className="min-h-[44px] flex-row-reverse items-center justify-between rounded-2xl border border-rule-strong bg-card p-4">
         <Text className="text-right text-sm font-sans-semibold text-ink">
           مراجعة سياسة الاستخدام
         </Text>
@@ -535,8 +535,8 @@ export function ProfileScreen() {
 
       <SectionTitle className="mt-8">الحساب</SectionTitle>
 
-      <View className="rounded-2xl border border-line bg-surface p-4">
-        <Text className="text-right text-sm text-ink-muted">
+      <View className="rounded-2xl border border-rule-strong bg-card p-4">
+        <Text className="text-right text-sm text-ink-soft">
           {user?.email ?? (authDisabled ? 'وضع محلي بلا حساب' : 'حساب ضيف')}
         </Text>
 
@@ -547,17 +547,17 @@ export function ProfileScreen() {
           accessibilityLabel={authDisabled ? 'تسجيل الدخول' : 'تسجيل الخروج'}
           accessibilityState={{ disabled: signingOut, busy: signingOut }}
           activeScale={0.97}
-          className={`mt-3 flex-row-reverse items-center justify-center rounded-xl bg-danger-soft py-3 ${
+          className={`mt-3 flex-row-reverse items-center justify-center rounded-xl bg-debit/10 py-3 ${
             signingOut ? 'opacity-50' : ''
           }`}>
           {signingOut ? (
-            <ActivityIndicator color={palette.danger} size="small" />
+            <ActivityIndicator color={palette.debit} size="small" />
           ) : authDisabled ? (
-            <LogIn size={16} color={palette.danger} />
+            <LogIn size={16} color={palette.debit} />
           ) : (
-            <LogOut size={16} color={palette.danger} />
+            <LogOut size={16} color={palette.debit} />
           )}
-          <Text className="mr-2 text-sm font-sans-semibold text-danger">
+          <Text className="mr-2 text-sm font-sans-semibold text-debit">
             {authDisabled ? 'تسجيل الدخول' : 'تسجيل الخروج'}
           </Text>
         </PressableScale>

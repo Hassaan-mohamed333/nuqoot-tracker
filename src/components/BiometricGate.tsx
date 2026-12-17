@@ -23,20 +23,20 @@ export function BiometricGate({ lock }: { lock: BiometricLock }) {
       statusBarTranslucent
       // لا إغلاق بزرّ الرجوع في أندرويد: الحاجب لا يُتجاوَز.
       onRequestClose={() => undefined}>
-      <View className="flex-1 items-center justify-center bg-base px-8">
+      <View className="flex-1 items-center justify-center bg-paper px-8">
         <AppLogo size={64} variant="badge" />
 
         <View className="mt-6 flex-row-reverse items-center">
-          <LockKeyhole size={18} color={palette.muted} />
+          <LockKeyhole size={18} color={palette.inkSoft} />
           <Text className="mr-2 font-display text-title text-ink">{APP_NAME} مقفل</Text>
         </View>
 
-        <Text className="mt-2 text-center text-sm text-ink-muted">
+        <Text className="mt-2 text-center text-sm text-ink-soft">
           افتح بالبصمة أو الوجه لعرض دفترك.
         </Text>
 
         {lock.lastError ? (
-          <Text className="mt-3 text-center text-caption text-danger">
+          <Text className="mt-3 text-center text-caption text-debit">
             {lock.lastError}
           </Text>
         ) : null}
@@ -48,15 +48,15 @@ export function BiometricGate({ lock }: { lock: BiometricLock }) {
           accessibilityLabel="فتح القفل بالبصمة"
           accessibilityState={{ disabled: lock.checking, busy: lock.checking }}
           activeScale={0.95}
-          className={`mt-8 flex-row-reverse items-center rounded-full bg-primary px-6 py-3 ${
+          className={`mt-8 flex-row-reverse items-center rounded-full bg-cover px-6 py-3 ${
             lock.checking ? 'opacity-50' : ''
           }`}>
           {lock.checking ? (
-            <ActivityIndicator color={palette.onPrimary} size="small" />
+            <ActivityIndicator color={palette.onCover} size="small" />
           ) : (
-            <Fingerprint size={18} color={palette.onPrimary} />
+            <Fingerprint size={18} color={palette.onCover} />
           )}
-          <Text className="mr-2 text-sm font-sans-semibold text-primary-fg">
+          <Text className="mr-2 text-sm font-sans-semibold text-cover-fg">
             {lock.checking ? 'جارٍ التحقّق…' : 'فتح'}
           </Text>
         </PressableScale>
