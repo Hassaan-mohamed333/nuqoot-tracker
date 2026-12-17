@@ -221,6 +221,11 @@ interface AuthContextValue {
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
   /**
+   * يُبطل كل الجلسات الأخرى لهذا الحساب ويُبقي جلسة هذا الجهاز.
+   * يرمي عند فشل الخادم: الصمت هنا يوهم المستخدم أن الدخيل طُرد.
+   */
+  signOutOthers: () => Promise<void>;
+  /**
    * true بعد فتح رابط الاسترجاع: الجلسة مخفيّة عن التطبيق حتى تُحفظ كلمة
    * مرور جديدة، فتعرض البوابة شاشة الدخول بنموذج كلمة المرور الجديدة.
    */
@@ -720,6 +725,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setSession(null);
   }, []);
 
+  const signOutOthers = useCallback(async () => {
+    // لا احتياط محلي هنا (بخلاف signOut): الطرد يحدث على الخادم أو لا يحدث.
+    const { error } = await requireSupabase().auth.signOut({ scope: 'others' });
+    if (error) failAuth(error);
+  }, [failAuth]);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       // أثناء الاسترجاع تُخفى الجلسة: البوابة تعرض نموذج كلمة المرور الجديدة
@@ -740,6 +751,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signInAnonymously,
       signInWithGoogle,
       signOut,
+      signOutOthers,
       recovering,
       requestPasswordReset,
       updatePassword,
@@ -764,6 +776,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signInAnonymously,
       signInWithGoogle,
       signOut,
+      signOutOthers,
     ],
   );
 

@@ -154,8 +154,15 @@ const CURRENCIES = [
  * ملفاً معلّقاً لكل مرّة يبدّل فيها المستخدم رأيه ثم يخرج بلا حفظ.
  */
 export function ProfileScreen() {
-  const { userId, user, authDisabled, signOut, linkEmail, confirmEmailLink } =
-    useAuth();
+  const {
+    userId,
+    user,
+    authDisabled,
+    signOut,
+    signOutOthers,
+    linkEmail,
+    confirmEmailLink,
+  } = useAuth();
   const lock = useLock();
   // في الوضع المحلي لا جلسة ولا معرّف مستخدم، والتطبيق كلّه يعمل هناك.
   const profileId = resolveProfileId(userId, authDisabled);
@@ -177,6 +184,7 @@ export function ProfileScreen() {
     useState<CompressedImage | null>(null);
   const [phoneSheet, setPhoneSheet] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [signingOutOthers, setSigningOutOthers] = useState(false);
   const [policySheet, setPolicySheet] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [currency, setCurrency] = useState<string>(DEFAULT_CURRENCY);
@@ -386,6 +394,29 @@ export function ProfileScreen() {
       reportError('تعذّر تسجيل الخروج', error);
     } finally {
       setSigningOut(false);
+    }
+  }
+
+  /** يطرد كل الأجهزة الأخرى ويُبقي هذا الجهاز داخلاً. */
+  async function handleSignOutOthers() {
+    if (signingOutOthers) return;
+    const approved = await confirmAction({
+      title: 'الخروج من كل الأجهزة الأخرى',
+      message:
+        'ستنتهي جلسات حسابك على كل جهاز غير هذا الجهاز، ويبقى هذا الجهاز داخلاً.',
+      confirmLabel: 'اطرد الأجهزة الأخرى',
+      destructive: true,
+    });
+    if (!approved) return;
+
+    setSigningOutOthers(true);
+    try {
+      await signOutOthers();
+      notify('تم', 'خرجت الأجهزة الأخرى من حسابك.');
+    } catch (error) {
+      reportError('تعذّر الخروج من الأجهزة الأخرى', error);
+    } finally {
+      setSigningOutOthers(false);
     }
   }
 
@@ -786,6 +817,17 @@ export function ProfileScreen() {
             )}
           </View>
         ) : null}
+
+        {authDisabled ? null : (
+          <Button
+            title="اخرج من كل الأجهزة الأخرى"
+            variant="outline"
+            size="sm"
+            onPress={() => void handleSignOutOthers()}
+            loading={signingOutOthers}
+            className="mt-3"
+          />
+        )}
 
         <PressableScale
           onPress={() => void handleAuthAction()}
