@@ -1,4 +1,5 @@
 import {
+  KeyRound,
   LogIn,
   Mail,
   TriangleAlert,
@@ -29,6 +30,185 @@ import { checkPassword, LIMITS } from '@/lib/validation';
 import { useAuth } from '@/store/AuthProvider';
 
 type Mode = 'signIn' | 'signUp';
+
+/** إطار مشترك لشاشتَي الاسترجاع وكلمة المرور الجديدة. */
+function RecoveryShell({
+  title,
+  hint,
+  error,
+  children,
+}: {
+  title: string;
+  hint: string;
+  error: string | null;
+  children: React.ReactNode;
+}) {
+  return (
+    <SafeAreaView className="flex-1 bg-paper">
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView
+          className="flex-1"
+          contentContainerClassName="flex-grow justify-center p-6">
+          <View className="items-center">
+            <BrandLogo width={200} label={APP_NAME} />
+            <Text className="mt-4 text-center text-lg font-sans-semibold text-ink">
+              {title}
+            </Text>
+            <Text className="mt-2 text-center text-caption text-ink-soft">
+              {hint}
+            </Text>
+          </View>
+          {error ? (
+            <View className="gap-2 mt-6 flex-row-reverse items-center rounded-[8px] bg-debit/10 p-3">
+              <TriangleAlert size={16} color={palette.debit} />
+              <Text className="flex-1 text-right text-xs text-debit">
+                {error}
+              </Text>
+            </View>
+          ) : null}
+          {children}
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+/** «نسيت كلمة المرور»: يطلب البريد ويرسل الرابط. الردّ واحد دائماً. */
+function ForgotPasswordView({ onBack }: { onBack: () => void }) {
+  const { requestPasswordReset } = useAuth();
+  const [email, setEmail] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const valid = /^[^\s@]+@[^\s@.]+\.[^\s@]+$/.test(email.trim());
+
+  async function submit() {
+    if (!valid || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await requestPasswordReset(email);
+      setSent(true);
+    } catch (caught) {
+      setError(userMessage(caught));
+      reportError('تعذّر إرسال رابط الاسترجاع', caught);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <RecoveryShell
+      title="نسيت كلمة المرور"
+      hint="اكتب بريدك وسنرسل لك رابطاً لتعيين كلمة مرور جديدة."
+      error={error}>
+      {sent ? (
+        // نفس الرسالة وُجد الحساب أم لم يوجد: التفريق تعدادٌ للمستخدمين.
+        <Text className="mt-6 text-center text-sm leading-6 text-ink">
+          إن كان هذا البريد مسجّلاً لدينا فقد أرسلنا إليه رابط الاسترجاع. افتح
+          الرابط من هذا الجهاز.
+        </Text>
+      ) : (
+        <>
+          <Field
+            className="mt-6"
+            label="البريد الإلكتروني"
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            autoComplete="email"
+            keyboardType="email-address"
+            placeholder="name@example.com"
+            icon={<Mail size={16} color={palette.inkSoft} />}
+          />
+          <Button
+            title="إرسال الرابط"
+            onPress={() => void submit()}
+            disabled={!valid || busy}
+            loading={busy}
+            icon={<Mail size={18} color={palette.onCover} />}
+            size="lg"
+            className="mt-6"
+          />
+        </>
+      )}
+      <Pressable
+        onPress={onBack}
+        accessibilityRole="button"
+        className="mt-5 items-center py-2">
+        <Text className="text-sm font-sans-semibold text-ink-soft">
+          العودة لتسجيل الدخول
+        </Text>
+      </Pressable>
+    </RecoveryShell>
+  );
+}
+
+/** كلمة المرور الجديدة بعد فتح رابط الاسترجاع. نفس checkPassword. */
+function NewPasswordView() {
+  const { updatePassword, signOut } = useAuth();
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const strength = useMemo(() => checkPassword(password), [password]);
+
+  async function submit() {
+    if (!strength.ok || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await updatePassword(password);
+      // انتهاء الاسترجاع يُظهر التطبيق عبر AppGate.
+    } catch (caught) {
+      setError(userMessage(caught));
+      reportError('تعذّر حفظ كلمة المرور', caught);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <RecoveryShell
+      title="كلمة مرور جديدة"
+      hint={`${LIMITS.passwordMin} محارف على الأقل، وثلاثة أنواع من: حروف صغيرة، كبيرة، أرقام، رموز.`}
+      error={error}>
+      <Field
+        className="mt-6"
+        label="كلمة المرور الجديدة"
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+        autoCapitalize="none"
+        autoComplete="new-password"
+        placeholder={`${LIMITS.passwordMin} محارف على الأقل`}
+      />
+      <Text className="mt-2 text-right text-caption leading-4 text-ink-soft">
+        {password.length === 0
+          ? ''
+          : strength.ok
+            ? 'كلمة مرور مقبولة.'
+            : strength.issues[0].message}
+      </Text>
+      <Button
+        title="حفظ كلمة المرور"
+        onPress={() => void submit()}
+        disabled={!strength.ok || busy}
+        loading={busy}
+        icon={<KeyRound size={18} color={palette.onCover} />}
+        size="lg"
+        className="mt-6"
+      />
+      <Pressable
+        onPress={() => void signOut()}
+        accessibilityRole="button"
+        className="mt-5 items-center py-2">
+        <Text className="text-sm font-sans-semibold text-ink-soft">إلغاء</Text>
+      </Pressable>
+    </RecoveryShell>
+  );
+}
 
 /** شعار Google بألوانه الرسمية، مرسوم بـ SVG بدل صورة خارجية. */
 function GoogleMark() {
@@ -67,8 +247,10 @@ export function AuthScreen() {
     initError,
     configIssue,
     continueInDemoMode,
+    recovering,
   } = useAuth();
   const [mode, setMode] = useState<Mode>('signIn');
+  const [forgot, setForgot] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -153,6 +335,9 @@ export function AuthScreen() {
       setBusy(false);
     }
   }
+
+  if (recovering) return <NewPasswordView />;
+  if (forgot) return <ForgotPasswordView onBack={() => setForgot(false)} />;
 
   return (
     <SafeAreaView className="flex-1 bg-paper">
@@ -248,6 +433,18 @@ export function AuthScreen() {
                 : 'كلمة المرور'
             }
           />
+
+          {mode === 'signIn' ? (
+            <Pressable
+              onPress={() => setForgot(true)}
+              disabled={blocked}
+              accessibilityRole="button"
+              className="mt-2 self-end py-1">
+              <Text className="text-xs font-sans-semibold text-ink-soft">
+                نسيت كلمة المرور؟
+              </Text>
+            </Pressable>
+          ) : null}
 
           {mode === 'signUp' ? (
             <View className="mt-2">

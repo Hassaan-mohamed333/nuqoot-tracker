@@ -8,6 +8,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 
@@ -49,6 +50,21 @@ function oauthRedirectTo(): string {
     return `${window.location.origin}${window.location.pathname}`;
   }
   return Linking.createURL('auth/callback');
+}
+
+/**
+ * وجهة العودة من رابط استرجاع كلمة المرور.
+ *
+ * على الويب: نفس أصل الصفحة ومسارها كـ OAuth، فيعالجه `completeWebOAuth`
+ * نفسه (الرمز `code` واحد في الحالتين). على الموبايل: nuqoot://auth/reset.
+ * يجب إضافتها إلى Redirect URLs في Supabase.
+ */
+function resetRedirectTo(): string {
+  if (Platform.OS === 'web') {
+    if (typeof window === 'undefined') return '';
+    return `${window.location.origin}${window.location.pathname}`;
+  }
+  return Linking.createURL('auth/reset');
 }
 
 /**
@@ -204,6 +220,19 @@ interface AuthContextValue {
   /** دخول عبر Google. يرمي خطأً واضحاً عند الإلغاء أو الفشل. */
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
+  /**
+   * true بعد فتح رابط الاسترجاع: الجلسة مخفيّة عن التطبيق حتى تُحفظ كلمة
+   * مرور جديدة، فتعرض البوابة شاشة الدخول بنموذج كلمة المرور الجديدة.
+   */
+  recovering: boolean;
+  /** يرسل رابط الاسترجاع. الردّ واحد سواء وُجد البريد أم لا (لا تعداد). */
+  requestPasswordReset: (email: string) => Promise<void>;
+  /** يحفظ كلمة المرور الجديدة ويُنهي حالة الاسترجاع. */
+  updatePassword: (password: string) => Promise<void>;
+  /** ضيف يربط بريداً وكلمة مرور: يُرسل رمز تأكيد إلى البريد. */
+  linkEmail: (email: string, password: string) => Promise<void>;
+  /** يؤكّد رمز البريد؛ الحساب يبقى بنفس user_id فلا نقل بيانات. */
+  confirmEmailLink: (email: string, token: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -214,6 +243,9 @@ const AuthContext = createContext<AuthContextValue | null>(null);
  */
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
+  const [recovering, setRecovering] = useState(false);
+  /** رموز الاسترجاع المعالَجة: الرمز أحادي الاستعمال والرابط قد يصل مرّتين. */
+  const handledResetCodes = useRef(new Set<string>());
 
   /*
    * حضور الجلسة يُنشر إلى طبقة الاتصال.
@@ -223,8 +255,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
    * تحديث — وهو ما كان يُرى «تعذّرت الأرشفة» في وضع التجربة.
    */
   useEffect(() => {
-    setSessionPresent(session !== null);
-  }, [session]);
+    setSessionPresent(session !== null && !recovering);
+  }, [session, recovering]);
   // بلا عميل لا شيء يُستعاد: نبدأ جاهزين بدل وميض شاشة إقلاع.
   const [loading, setLoading] = useState(supabase !== null);
   const [initError, setInitError] = useState<string | null>(null);
@@ -261,8 +293,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // الاشتراك أولاً: لو تأخّر getSession أو تجاوز المهلة، يصل حدث
     // INITIAL_SESSION لاحقاً فيستأنف التطبيق من تلقاء نفسه.
     const { data: subscription } = client.auth.onAuthStateChange(
-      (_event, nextSession) => {
+      (event, nextSession) => {
         if (!active) return;
+        // علَم متزامن فقط: لا نداء على Supabase داخل هذه الدالة (قفل داخلي).
+        if (event === 'PASSWORD_RECOVERY') setRecovering(true);
+        if (event === 'SIGNED_OUT') setRecovering(false);
         setSession(nextSession);
         setInitError(null);
         setLoading(false);
@@ -327,6 +362,50 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       subscription.subscription.unsubscribe();
     };
   }, [registerKeyRejection]);
+
+  /**
+   * الموبايل: رابط nuqoot://auth/reset?code=… يُبدَّل بجلسة (PKCE)، فيُطلق
+   * supabase-js حدث PASSWORD_RECOVERY. الويب يعالجه completeWebOAuth.
+   */
+  useEffect(() => {
+    if (Platform.OS === 'web' || !supabase) return;
+    const client = supabase;
+    let active = true;
+
+    async function handleUrl(url: string | null) {
+      if (!url || !url.includes('auth/reset')) return;
+      const params = Linking.parse(url).queryParams ?? {};
+      const pick = (key: string) =>
+        typeof params[key] === 'string' ? (params[key] as string) : null;
+      const code = pick('code');
+      const linkError = pick('error_description') ?? pick('error');
+
+      if (linkError) {
+        logger.warn('auth', 'رابط الاسترجاع عاد بخطأ.');
+        if (active) setInitError('رابط الاسترجاع منتهٍ أو غير صالح. اطلب رابطاً جديداً.');
+        return;
+      }
+      if (!code || handledResetCodes.current.has(code)) return;
+      handledResetCodes.current.add(code);
+
+      try {
+        const { error } = await client.auth.exchangeCodeForSession(code);
+        if (error) throw error;
+      } catch (error) {
+        logStepFailure('تبديل رمز الاسترجاع بجلسة', error);
+        if (active) {
+          setInitError(`تعذّر فتح رابط الاسترجاع: ${userMessage(error)}`);
+        }
+      }
+    }
+
+    void Linking.getInitialURL().then(handleUrl, () => undefined);
+    const sub = Linking.addEventListener('url', ({ url }) => void handleUrl(url));
+    return () => {
+      active = false;
+      sub.remove();
+    };
+  }, []);
 
   /** يرمي الخطأ بعد تسجيل رفض المفتاح، إن كان هذا سببه. */
   const failAuth = useCallback(
@@ -546,6 +625,84 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
   }, [failAuth, guarded]);
 
+  const requestPasswordReset = useCallback(
+    async (email: string) => {
+      const address = checkEmail(email);
+      if (!address.ok) throw new ValidationError(address.issues);
+
+      // كل طلب يُحسب (لا guarded): النجاح هنا يعني رسالة أُرسلت، ومسحُ
+      // السجلّ عنده كان سيُبطل الحدّ. الحدّ يُفحص قبل الإرسال ويُسجَّل بعده.
+      const gate = await authThrottle.check('passwordReset', address.value);
+      if (!gate.allowed) {
+        throw new ValidationError([
+          {
+            field: 'rate_limit',
+            code: 'too_many_attempts',
+            message: gate.message ?? 'محاولات كثيرة. انتظر قليلاً.',
+          },
+        ]);
+      }
+      await authThrottle.recordFailure('passwordReset', address.value);
+
+      const { error } = await requireSupabase().auth.resetPasswordForEmail(
+        address.value,
+        {
+          redirectTo: resetRedirectTo(),
+          captchaToken: await captchaToken(),
+        },
+      );
+      if (error) failAuth(error);
+    },
+    [failAuth],
+  );
+
+  const updatePassword = useCallback(
+    async (password: string) => {
+      const strength = checkPassword(password, {
+        email: session?.user.email ?? undefined,
+      });
+      if (!strength.ok) throw new ValidationError(strength.issues);
+
+      const { error } = await requireSupabase().auth.updateUser({ password });
+      if (error) failAuth(error);
+      setRecovering(false);
+    },
+    [failAuth, session],
+  );
+
+  const linkEmail = useCallback(
+    async (email: string, password: string) => {
+      const address = checkEmail(email);
+      if (!address.ok) throw new ValidationError(address.issues);
+      const strength = checkPassword(password, { email: address.value });
+      if (!strength.ok) throw new ValidationError(strength.issues);
+
+      // نفس المستخدم ونفس user_id: لا نقل بيانات. كلمة المرور تُحفظ معه
+      // ليدخل بها من جهاز آخر بعد تأكيد البريد.
+      const { error } = await requireSupabase().auth.updateUser({
+        email: address.value,
+        password,
+      });
+      if (error) failAuth(error);
+    },
+    [failAuth],
+  );
+
+  const confirmEmailLink = useCallback(
+    async (email: string, token: string) => {
+      const address = checkEmail(email);
+      if (!address.ok) throw new ValidationError(address.issues);
+      const { error } = await requireSupabase().auth.verifyOtp({
+        email: address.value,
+        token: token.trim(),
+        type: 'email_change',
+      });
+      if (error) failAuth(error);
+      // onAuthStateChange يلتقط المستخدم المحدَّث.
+    },
+    [failAuth],
+  );
+
   const signOut = useCallback(async () => {
     if (!supabase) return;
 
@@ -559,14 +716,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     // النسخة المحلية تخصّ الحساب السابق، فلا يجوز أن يراها الحساب التالي.
     await clearLocalData();
+    setRecovering(false);
     setSession(null);
   }, []);
 
   const value = useMemo<AuthContextValue>(
     () => ({
-      session,
-      user: session?.user ?? null,
-      userId: session?.user.id ?? null,
+      // أثناء الاسترجاع تُخفى الجلسة: البوابة تعرض نموذج كلمة المرور الجديدة
+      // بدل التطبيق، فلا يدخل أحد بمجرد فتح الرابط قبل أن يُنهي الخطوة.
+      session: recovering ? null : session,
+      user: recovering ? null : (session?.user ?? null),
+      userId: recovering ? null : (session?.user.id ?? null),
       loading,
       initError,
       continueWithoutSession,
@@ -580,9 +740,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signInAnonymously,
       signInWithGoogle,
       signOut,
+      recovering,
+      requestPasswordReset,
+      updatePassword,
+      linkEmail,
+      confirmEmailLink,
     }),
     [
       session,
+      recovering,
+      requestPasswordReset,
+      updatePassword,
+      linkEmail,
+      confirmEmailLink,
       loading,
       initError,
       continueWithoutSession,

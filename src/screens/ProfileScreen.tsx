@@ -72,7 +72,8 @@ const CURRENCIES = [
  * ملفاً معلّقاً لكل مرّة يبدّل فيها المستخدم رأيه ثم يخرج بلا حفظ.
  */
 export function ProfileScreen() {
-  const { userId, user, authDisabled, signOut } = useAuth();
+  const { userId, user, authDisabled, signOut, linkEmail, confirmEmailLink } =
+    useAuth();
   const lock = useLock();
   // في الوضع المحلي لا جلسة ولا معرّف مستخدم، والتطبيق كلّه يعمل هناك.
   const profileId = resolveProfileId(userId, authDisabled);
@@ -98,6 +99,13 @@ export function ProfileScreen() {
   const [currency, setCurrency] = useState<string>(DEFAULT_CURRENCY);
   /** الرقم الموثَّق، من الجلسة أو من ربطٍ تمّ للتوّ. */
   const [linkedPhone, setLinkedPhone] = useState<string | null>(null);
+  // ربط البريد للضيف: الخطوة الأولى بريد وكلمة مرور، الثانية الرمز.
+  const [linkEmailValue, setLinkEmailValue] = useState('');
+  const [linkPassword, setLinkPassword] = useState('');
+  const [linkCode, setLinkCode] = useState('');
+  const [linkStep, setLinkStep] = useState<'form' | 'code'>('form');
+  const [linkBusy, setLinkBusy] = useState(false);
+  const isGuest = !authDisabled && user?.is_anonymous === true;
 
   const today = useMemo(() => new Date(), []);
 
@@ -264,6 +272,35 @@ export function ProfileScreen() {
       reportError('تعذّر تسجيل الخروج', error);
     } finally {
       setSigningOut(false);
+    }
+  }
+
+  async function handleLinkEmail() {
+    if (linkBusy) return;
+    setLinkBusy(true);
+    try {
+      await linkEmail(linkEmailValue, linkPassword);
+      setLinkPassword('');
+      setLinkStep('code');
+    } catch (error) {
+      reportError('تعذّر ربط البريد', error);
+    } finally {
+      setLinkBusy(false);
+    }
+  }
+
+  async function handleConfirmLink() {
+    if (linkBusy || linkCode.trim().length === 0) return;
+    setLinkBusy(true);
+    try {
+      await confirmEmailLink(linkEmailValue, linkCode);
+      setLinkCode('');
+      setLinkStep('form');
+      notify('تم الربط', 'صار حسابك مربوطاً ببريدك بنفس دفترك. ادخل به من أي جهاز.');
+    } catch (error) {
+      reportError('تعذّر تأكيد الرمز', error);
+    } finally {
+      setLinkBusy(false);
     }
   }
 
@@ -539,6 +576,75 @@ export function ProfileScreen() {
         <Text className="text-right text-sm text-ink-soft">
           {user?.email ?? (authDisabled ? 'وضع محلي بلا حساب' : 'حساب ضيف')}
         </Text>
+
+        {isGuest ? (
+          <View className="mt-3">
+            <Text className="text-right text-sm font-sans-semibold text-ink">
+              اربط بريدك
+            </Text>
+            <Text className="mt-1 text-right text-caption text-ink-soft">
+              حسابك الآن ضيف على هذا الجهاز. اربطه ببريد وكلمة مرور لتدخل
+              بنفس الدفتر من أي جهاز.
+            </Text>
+            {linkStep === 'form' ? (
+              <>
+                <Field
+                  className="mt-3"
+                  label="البريد الإلكتروني"
+                  value={linkEmailValue}
+                  onChangeText={setLinkEmailValue}
+                  autoCapitalize="none"
+                  autoComplete="email"
+                  keyboardType="email-address"
+                  placeholder="name@example.com"
+                />
+                <Field
+                  className="mt-3"
+                  label="كلمة المرور"
+                  value={linkPassword}
+                  onChangeText={setLinkPassword}
+                  secureTextEntry
+                  autoCapitalize="none"
+                  autoComplete="new-password"
+                />
+                <Button
+                  title="أرسل رمز التأكيد"
+                  variant="outline"
+                  size="sm"
+                  onPress={() => void handleLinkEmail()}
+                  loading={linkBusy}
+                  disabled={
+                    linkEmailValue.trim().length === 0 ||
+                    linkPassword.length === 0
+                  }
+                  className="mt-3"
+                />
+              </>
+            ) : (
+              <>
+                <Text className="mt-3 text-right text-caption text-ink-soft">
+                  أرسلنا رمزاً إلى بريدك. اكتبه هنا لإكمال الربط.
+                </Text>
+                <Field
+                  className="mt-2"
+                  label="رمز التأكيد"
+                  value={linkCode}
+                  onChangeText={setLinkCode}
+                  autoCapitalize="none"
+                  keyboardType="number-pad"
+                />
+                <Button
+                  title="تأكيد الربط"
+                  size="sm"
+                  onPress={() => void handleConfirmLink()}
+                  loading={linkBusy}
+                  disabled={linkCode.trim().length === 0}
+                  className="mt-3"
+                />
+              </>
+            )}
+          </View>
+        ) : null}
 
         <PressableScale
           onPress={() => void handleAuthAction()}
