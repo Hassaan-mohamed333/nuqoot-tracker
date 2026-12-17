@@ -93,7 +93,7 @@ npm run export:web       # تصدير الويب إلى dist
 | plugins في `app.json` | `expo-splash-screen`, `expo-image-picker`, `expo-contacts`, `expo-audio`, `expo-web-browser`, `expo-font`, `expo-secure-store` |
 | الجهات | منتقي النظام (`contactPicker.ts`) دون إذن جهات الاتصال؛ `expo-contacts` يبقى في الاعتماديات |
 | الإعداد | `app.config.js` يقرأ `app.json` ويضيف `baseUrl` من `EXPO_BASE_URL`؛ أي plugin يُضاف في `app.json` |
-| الألوان الجديدة | غلاف `#FDDB01` (المهمة T07 لم تكتمل بعد) |
+| اللوحة (T07 اكتملت) | غلاف `#FDDB01`، ورق `#FBF6E9`، حبر `#1C1A17`؛ المصدر `global.css` و`src/lib/palette.ts`، وشارة الشعار تقرأ منها |
 
 قرارات مفتوحة تنتظر صاحب التطبيق (حسب الخطة): T24 حذف مناسبة عليها مصاريف، T29 حفظ «أنا» تلقائيًا، T32 الزر المركزي، T41 الدخول كضيف، T42 استضافة الويب.
 
