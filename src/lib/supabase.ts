@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   createClient,
   type SupabaseClient,
@@ -11,6 +10,7 @@ import {
   inspectSupabaseEnv,
   type SupabaseConfigIssue,
 } from '@/lib/supabaseConfig';
+import { secureAuthStorage } from '@/lib/secureStore';
 import { installWebCryptoShim } from '@/lib/webCryptoShim';
 
 // يُعاد تصديرها من هنا: بقية التطبيق تعرف وحدةً واحدة للاتصال.
@@ -174,7 +174,7 @@ const authStorage: SupportedStorage | undefined =
     ? typeof window !== 'undefined'
       ? window.localStorage
       : undefined
-    : AsyncStorage;
+    : secureAuthStorage;
 
 /**
  * العميل يكون null عندما لا تتوفر بيانات اتصال صالحة، حتى لا ينهار
