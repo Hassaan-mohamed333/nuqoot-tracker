@@ -18,6 +18,7 @@ import {
   View,
 } from 'react-native';
 
+import { useAiConsent } from '@/components/AiConsentGate';
 import { notify } from '@/lib/alerts';
 import { scanReceipt, type ReceiptScan } from '@/lib/ai';
 import { Button } from '@/components/ui';
@@ -40,6 +41,7 @@ const RECEIPT_TIPS = [
 
 export function ScanReceiptScreen() {
   const navigation = useNavigation<Navigation>();
+  const { ensureConsent, gate } = useAiConsent();
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [scan, setScan] = useState<ReceiptScan | null>(null);
   const [busy, setBusy] = useState(false);
@@ -74,7 +76,16 @@ export function ScanReceiptScreen() {
     }
   }
 
+  /** الرفض = مسار يدوي: نموذج الحركة بلا صورة تُرسَل لأي جهة. */
+  async function consentOrManual(): Promise<boolean> {
+    if (await ensureConsent()) return true;
+    notify('إدخال يدوي', 'لن يُرسَل شيء للتحليل. أكمل بيانات الحركة يدوياً.');
+    navigation.navigate('AddTransaction', undefined);
+    return false;
+  }
+
   async function capture() {
+    if (!(await consentOrManual())) return;
     const permission = await ImagePicker.requestCameraPermissionsAsync();
     if (!permission.granted) {
       notify('إذن مطلوب', 'فعّل إذن الكاميرا لتصوير الإيصالات.');
@@ -90,6 +101,7 @@ export function ScanReceiptScreen() {
   }
 
   async function pick() {
+    if (!(await consentOrManual())) return;
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       base64: true,
@@ -224,6 +236,7 @@ export function ScanReceiptScreen() {
           تُرفع الصورة عند حفظ الحركة، لا قبل ذلك.
         </Text>
       ) : null}
+      {gate}
     </ScrollView>
   );
 }

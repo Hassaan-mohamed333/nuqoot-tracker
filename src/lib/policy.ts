@@ -166,6 +166,59 @@ export async function syncPolicyAcceptance(
 }
 
 // ---------------------------------------------------------------------
+// موافقة الذكاء الاصطناعي الخارجي (Gemini): منفصلة عن سياسة الاستخدام
+// ---------------------------------------------------------------------
+
+/** رفع الرقم يعيد طلب الموافقة لمن وافق على نسخةٍ أقدم. */
+export const AI_CONSENT_STORAGE_KEY = 'nuqoot:ai_consent_v1';
+
+/** النسخة المسجَّلة في policy_versions، متمايزة عن POLICY_VERSION. */
+export const AI_CONSENT_VERSION = 'ai-consent-v1';
+
+export const AI_CONSENT_TITLE = 'إرسال إلى خدمة ذكاء اصطناعي خارجية';
+export const AI_CONSENT_BODY =
+  'لتحليل الإيصال أو فهم طلبك، ستُرسَل الصورة أو النصّ الذي تكتبه إلى خدمة ذكاء اصطناعي خارجية (Gemini من Google) للتحليل.';
+export const AI_CONSENT_DECLINE_NOTE =
+  'يمكنك الرفض وإكمال العمل يدوياً دون أن يُرسَل أي شيء.';
+export const AI_CONSENT_ACCEPT = 'أوافق على الإرسال';
+export const AI_CONSENT_DECLINE = 'لا، سأُكمل يدوياً';
+
+/** يقرأ موافقة الذكاء الاصطناعي. أي خلل أو شكل غير متوقَّع = لم يوافق. */
+export async function hasAcceptedAiConsent(store: PolicyStore): Promise<boolean> {
+  try {
+    const raw = await store.get(AI_CONSENT_STORAGE_KEY);
+    if (!raw) return false;
+    const parsed: unknown = JSON.parse(raw);
+    return (
+      typeof parsed === 'object' &&
+      parsed !== null &&
+      (parsed as { accepted?: unknown }).accepted === true &&
+      (parsed as { version?: unknown }).version === AI_CONSENT_VERSION
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** يخزّن الموافقة مع نسختها وتاريخها محلياً، ثم في policy_versions. */
+export async function acceptAiConsent(
+  store: PolicyStore,
+  now: Date = new Date(),
+  record: PolicyRecorder = recordPolicyAcceptance,
+): Promise<void> {
+  const at = now.toISOString();
+  await store.set(
+    AI_CONSENT_STORAGE_KEY,
+    JSON.stringify({ accepted: true, version: AI_CONSENT_VERSION, at }),
+  );
+  try {
+    await record(AI_CONSENT_VERSION, at);
+  } catch {
+    // فشل السيرفر لا يُسقط الموافقة المحلية.
+  }
+}
+
+// ---------------------------------------------------------------------
 // تصدير بيانات المستخدم
 // ---------------------------------------------------------------------
 

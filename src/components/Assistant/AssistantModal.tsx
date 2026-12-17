@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 
+import { useAiConsent } from '@/components/AiConsentGate';
 import { PressableScale } from '@/components/motion';
 import { Button, Card, Sheet } from '@/components/ui';
 import type { AppAssistant, AssistantMessage } from '@/hooks/useAppAssistant';
@@ -35,6 +36,7 @@ export function AssistantModal({
 }: AssistantModalProps) {
   const { messages, loading, pending, send, confirmPending, cancelPending } =
     assistant;
+  const { ensureConsent, gate } = useAiConsent();
   const [draft, setDraft] = useState('');
   const scrollRef = useRef<ScrollView>(null);
 
@@ -51,6 +53,8 @@ export function AssistantModal({
   async function handleSend() {
     const text = draft;
     if (!text.trim() || loading) return;
+    // الرفض: النصّ لا يُرسَل ويبقى في الحقل، والتطبيق يكمل يدوياً.
+    if (!(await ensureConsent())) return;
     setDraft('');
     await send(text);
   }
@@ -145,6 +149,7 @@ export function AssistantModal({
           </PressableScale>
         </View>
       </KeyboardAvoidingView>
+      {gate}
     </Sheet>
   );
 }
