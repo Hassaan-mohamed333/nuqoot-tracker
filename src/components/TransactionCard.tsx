@@ -55,7 +55,7 @@ export function TransactionCard({
             أسطر ويدفع ما تحته خارج الشاشة. */}
         <Text
           numberOfLines={1}
-          className="text-right text-base font-semibold text-ink">
+          className="text-right text-base font-sans-semibold text-ink">
           {contactName ?? (isIncoming ? 'نقوط واردة' : 'نقوط صادرة')}
         </Text>
         <Text numberOfLines={1} className="text-right text-xs text-ink-muted">
@@ -75,7 +75,7 @@ export function TransactionCard({
       <View className="items-start">
         <Text
           numberOfLines={1}
-          className={`text-base font-bold ${accent}`}>
+          className={`text-base font-mono ${accent}`}>
           {isIncoming ? '−' : '+'}
           {formatAmount(transaction.amount, transaction.currency)}
         </Text>
@@ -96,7 +96,7 @@ export function TransactionCard({
               hitSlop={8}
               className="h-8 flex-row-reverse items-center rounded-full bg-surface-raised px-3">
               <Pencil size={14} color={palette.muted} />
-              <Text className="mr-1.5 text-caption font-bold text-ink-muted">تعديل</Text>
+              <Text className="mr-1.5 text-caption font-sans-semibold text-ink-muted">تعديل</Text>
             </Pressable>
           ) : null}
           {onDelete ? (
@@ -107,7 +107,7 @@ export function TransactionCard({
               hitSlop={8}
               className="mr-2 h-8 flex-row-reverse items-center rounded-full bg-danger-soft px-3">
               <Trash2 size={14} color={palette.danger} />
-              <Text className="mr-1.5 text-caption font-bold text-danger">أرشفة</Text>
+              <Text className="mr-1.5 text-caption font-sans-semibold text-danger">أرشفة</Text>
             </Pressable>
           ) : null}
         </View>

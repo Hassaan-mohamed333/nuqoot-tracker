@@ -121,7 +121,7 @@ export function AddEventScreen() {
           placeholder="مثال: فرح أحمد"
         />
 
-        <Text className="mb-2 mt-6 text-right text-sm font-bold text-ink">
+        <Text className="mb-2 mt-6 text-right text-sm font-sans-semibold text-ink">
           النوع
         </Text>
         <View className="flex-row-reverse flex-wrap">
@@ -136,7 +136,7 @@ export function AddEventScreen() {
                   isActive ? 'bg-primary' : 'border border-line bg-surface'
                 }`}>
                 <Text
-                  className={`text-sm font-semibold ${
+                  className={`text-sm font-sans-semibold ${
                     isActive ? 'text-primary-fg' : 'text-ink-muted'
                   }`}>
                   {item.label}
@@ -154,7 +154,7 @@ export function AddEventScreen() {
           className="mt-4"
         />
 
-        <Text className="mb-2 mt-6 text-right text-sm font-bold text-ink">
+        <Text className="mb-2 mt-6 text-right text-sm font-sans-semibold text-ink">
           صاحب المناسبة (اختياري)
         </Text>
         <View className="rounded-2xl border border-line bg-surface p-2">

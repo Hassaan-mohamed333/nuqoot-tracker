@@ -242,7 +242,7 @@ export function AddTransactionScreen() {
         <Card variant="panel" animate={false}>
           <View className="flex-row-reverse items-center">
             <Split size={16} color={palette.primaryStrong} />
-            <Text className="mr-2 flex-1 text-right text-body font-bold text-ink">
+            <Text className="mr-2 flex-1 text-right text-body font-sans-semibold text-ink">
               تقسيم الفاتورة مع أفراد
             </Text>
           </View>
@@ -361,7 +361,7 @@ export function AddTransactionScreen() {
                     ) : null}
                     <Text
                       numberOfLines={1}
-                      className={`text-sm font-bold ${
+                      className={`text-sm font-sans-semibold ${
                         selected ? 'mr-1.5 text-primary-fg' : 'text-ink'
                       }`}>
                       {contact.full_name}
@@ -425,7 +425,7 @@ export function AddTransactionScreen() {
           <Card variant="secondary" animate={false}>
             <View className="flex-row-reverse items-center">
               <Users size={16} color={palette.secondary} />
-              <Text className="mr-2 text-right text-body font-bold text-ink">
+              <Text className="mr-2 text-right text-body font-sans-semibold text-ink">
                 مصروف مشترك؟
               </Text>
             </View>
@@ -511,7 +511,7 @@ function DirectionOption({
       }`}>
       {icon}
       <Text
-        className={`mt-1 text-body font-bold ${
+        className={`mt-1 text-body font-sans-semibold ${
           active ? 'text-white' : 'text-ink'
         }`}>
         {label}
@@ -542,7 +542,7 @@ function PillAction({
       activeScale={0.94}
       className="h-10 flex-row-reverse items-center rounded-full border border-accent/50 bg-accent-soft px-4">
       {icon}
-      <Text className="mr-1 text-caption font-bold text-ink">{label}</Text>
+      <Text className="mr-1 text-caption font-sans-semibold text-ink">{label}</Text>
     </PressableScale>
   );
 }

@@ -143,7 +143,7 @@ export function EventParticipantsScreen() {
   return (
     <View className="flex-1 bg-base">
       <ScrollView className="flex-1" contentContainerClassName="p-4 pb-28">
-        <Text className="mb-2 text-right text-sm font-bold text-ink">
+        <Text className="mb-2 text-right text-sm font-sans-semibold text-ink">
           من يشارك في هذه المناسبة؟
         </Text>
 
@@ -178,7 +178,7 @@ export function EventParticipantsScreen() {
           )}
         </View>
 
-        <Text className="mb-2 mt-6 text-right text-sm font-bold text-ink">
+        <Text className="mb-2 mt-6 text-right text-sm font-sans-semibold text-ink">
           أعضاء من خارج جهات الاتصال
         </Text>
         <Text className="mb-2 text-right text-caption text-ink-muted">

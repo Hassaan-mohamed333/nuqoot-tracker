@@ -68,7 +68,7 @@ export function DateField({
     return (
       <View className={className}>
         {label ? (
-          <Text className="mb-2 text-right text-sm font-bold text-ink">
+          <Text className="mb-2 text-right text-sm font-sans-semibold text-ink">
             {label}
           </Text>
         ) : null}
@@ -105,7 +105,7 @@ export function DateField({
   return (
     <View className={className}>
       {label ? (
-        <Text className="mb-2 text-right text-sm font-bold text-ink">
+        <Text className="mb-2 text-right text-sm font-sans-semibold text-ink">
           {label}
         </Text>
       ) : null}
@@ -158,7 +158,7 @@ export function DateField({
           onPress={() => setShowPicker(false)}
           accessibilityRole="button"
           className="mt-1 self-start rounded-full bg-surface-raised px-4 py-1.5">
-          <Text className="text-xs font-bold text-primary-strong">تم</Text>
+          <Text className="text-xs font-sans-semibold text-primary-strong">تم</Text>
         </Pressable>
       ) : null}
 

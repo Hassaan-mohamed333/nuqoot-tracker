@@ -138,7 +138,7 @@ export function AppLogo({
         </Text>
         <Text
           style={{ fontSize: size * 0.2 }}
-          className="-mt-0.5 text-right font-semibold text-ink-muted">
+          className="-mt-0.5 text-right font-sans-semibold text-ink-muted">
           {APP_TAGLINE}
         </Text>
       </View>

@@ -364,7 +364,7 @@ export function AddSharedExpenseScreen() {
                           className="w-24 rounded-xl border border-line bg-surface px-2 py-1.5 text-right text-body text-ink"
                         />
                       ) : included && share !== undefined ? (
-                        <Text className="text-body font-bold text-ink">
+                        <Text className="text-body font-sans-semibold text-ink">
                           {formatAmount(share, DEFAULT_CURRENCY)}
                         </Text>
                       ) : null
@@ -397,7 +397,7 @@ export function AddSharedExpenseScreen() {
       ) : (
         <FadeSlideIn index={2} className="mt-6">
           <Card variant="surface" animate={false}>
-            <Text className="text-right text-body font-bold text-ink">
+            <Text className="text-right text-body font-sans-semibold text-ink">
               لا يوجد مشاركون في هذه المناسبة بعد
             </Text>
             <Text className="mt-1 text-right text-caption text-ink-muted">

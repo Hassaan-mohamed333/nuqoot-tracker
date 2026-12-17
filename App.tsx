@@ -1,3 +1,14 @@
+import { Alexandria_700Bold } from '@expo-google-fonts/alexandria';
+import {
+  IBMPlexMono_400Regular,
+  IBMPlexMono_600SemiBold,
+} from '@expo-google-fonts/ibm-plex-mono';
+import {
+  IBMPlexSansArabic_400Regular,
+  IBMPlexSansArabic_500Medium,
+  IBMPlexSansArabic_600SemiBold,
+} from '@expo-google-fonts/ibm-plex-sans-arabic';
+import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
 import { Platform, View } from 'react-native';
@@ -16,6 +27,18 @@ import { AuthProvider } from '@/store/AuthProvider';
 export default function App() {
   // رابط الدعوة يُلتقط عند الإقلاع قبل شاشة الدخول: إعادة التحميل بعد Google تمحو الذاكرة.
   useEffect(() => startInviteCapture(), []);
+
+  const [fontsLoaded] = useFonts({
+    Alexandria_700Bold,
+    IBMPlexSansArabic_400Regular,
+    IBMPlexSansArabic_500Medium,
+    IBMPlexSansArabic_600SemiBold,
+    IBMPlexMono_400Regular,
+    IBMPlexMono_600SemiBold,
+  });
+
+  // لا شجرة تطبيق قبل الخطوط: شاشة فاضية بلون الورق، لا spinner.
+  if (!fontsLoaded) return <View className="flex-1 bg-base" />;
 
   return (
     <SafeAreaProvider>

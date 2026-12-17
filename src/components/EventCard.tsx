@@ -78,7 +78,7 @@ export function EventCard({
       className="mb-2 flex-row-reverse items-center rounded-card border border-line bg-surface p-3">
       <View
         className={`h-[60px] w-[54px] items-center justify-center rounded-2xl ${dateTone}`}>
-        <Text className={`text-xl font-bold ${dateText}`}>{day}</Text>
+        <Text className={`text-xl font-mono ${dateText}`}>{day}</Text>
         <Text className={`text-caption ${dateText}`}>{month}</Text>
       </View>
 
@@ -86,13 +86,13 @@ export function EventCard({
         <View className="flex-row-reverse items-center">
           <Text
             numberOfLines={1}
-            className="flex-shrink text-right text-base font-bold text-ink">
+            className="flex-shrink text-right text-base font-sans-semibold text-ink">
             {event.title}
           </Text>
           <View
             className={`mr-2 rounded-full px-2 py-0.5 ${EVENT_CHIP_BG[event.event_type]}`}>
             <Text
-              className={`text-caption font-semibold ${EVENT_CHIP_TEXT[event.event_type]}`}>
+              className={`text-caption font-sans-semibold ${EVENT_CHIP_TEXT[event.event_type]}`}>
               {EVENT_LABELS[event.event_type]}
             </Text>
           </View>
@@ -121,7 +121,7 @@ export function EventCard({
         ) : null}
 
         {typeof totalPaid === 'number' && totalPaid > 0 ? (
-          <Text className="mt-1 text-right text-sm font-semibold text-primary-strong">
+          <Text className="mt-1 text-right text-sm font-sans-semibold text-primary-strong">
             إجمالي النقوط: {formatAmount(totalPaid, currency)}
           </Text>
         ) : null}

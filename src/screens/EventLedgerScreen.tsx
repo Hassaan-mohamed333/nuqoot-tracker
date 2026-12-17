@@ -166,7 +166,7 @@ export function EventLedgerScreen() {
         {/* بطاقة المناسبة: نفس بطاقة الرصيد الداكنة في الرئيسية، فالدفتر
             الجماعي يُقرأ كأنه امتداد لها. */}
         <View className="rounded-3xl bg-hero p-5 shadow-card">
-          <Text numberOfLines={2} className="text-right text-display text-hero-fg">
+          <Text numberOfLines={2} className="text-right font-display text-display text-hero-fg">
             {event.title}
           </Text>
           <Text className="mt-1 text-right text-caption text-hero-fg/75">
@@ -182,13 +182,13 @@ export function EventLedgerScreen() {
               <Text
                 numberOfLines={1}
                 adjustsFontSizeToFit
-                className="text-right text-[32px] font-bold leading-[42px] text-hero-accent">
+                className="text-right text-[32px] font-mono leading-[42px] text-hero-accent">
                 {formatAmount(total, currency)}
               </Text>
             </View>
             <View className="flex-row-reverse items-center rounded-full bg-hero-fg/10 px-3 py-1.5">
               <Users size={14} color={palette.onHero} />
-              <Text className="mr-1.5 text-caption font-bold text-hero-fg">
+              <Text className="mr-1.5 text-caption font-sans-semibold text-hero-fg">
                 {participants.length} مشارك
               </Text>
             </View>
@@ -216,7 +216,7 @@ export function EventLedgerScreen() {
               activeScale={0.955}
               className="mr-2 flex-1 flex-row-reverse items-center justify-center rounded-full border border-hero-fg/25 px-4 py-2.5">
               <Users size={16} color={palette.onHero} />
-              <Text className="mr-2 text-center text-xs font-bold text-hero-fg">
+              <Text className="mr-2 text-center text-xs font-sans-semibold text-hero-fg">
                 المشاركون
               </Text>
             </PressableScale>
@@ -245,7 +245,7 @@ export function EventLedgerScreen() {
                 activeScale={0.955}
                 className="flex-1 flex-row-reverse items-center justify-center rounded-full border border-hero-fg/25 px-4 py-2.5">
                 <Users size={16} color={palette.onHero} />
-                <Text className="mr-2 text-center text-xs font-bold text-hero-fg">
+                <Text className="mr-2 text-center text-xs font-sans-semibold text-hero-fg">
                   الأعضاء والدعوة
                 </Text>
               </PressableScale>
@@ -260,7 +260,7 @@ export function EventLedgerScreen() {
                   sharingAvailable() ? 'mr-2' : ''
                 }`}>
                 <Pencil size={16} color={palette.onHero} />
-                <Text className="mr-2 text-center text-xs font-bold text-hero-fg">
+                <Text className="mr-2 text-center text-xs font-sans-semibold text-hero-fg">
                   تعديل المناسبة
                 </Text>
               </PressableScale>
@@ -306,10 +306,10 @@ export function EventLedgerScreen() {
               <View className="flex-row-reverse items-center p-3">
                 <ArrowLeftRight size={18} color={palette.primaryStrong} />
                 <Text className="mx-3 flex-1 text-right text-body text-ink">
-                  <Text className="font-bold">{settlement.fromName}</Text> يدفع لـ{' '}
-                  <Text className="font-bold">{settlement.toName}</Text>
+                  <Text className="font-sans-semibold">{settlement.fromName}</Text> يدفع لـ{' '}
+                  <Text className="font-sans-semibold">{settlement.toName}</Text>
                 </Text>
-                <Text className="text-body font-bold text-primary-strong">
+                <Text className="text-body font-sans-semibold text-primary-strong">
                   {formatAmount(settlement.amount, currency)}
                 </Text>
               </View>
@@ -329,7 +329,7 @@ export function EventLedgerScreen() {
               index={index}>
               <View className="flex-row-reverse items-center">
                 <View className="flex-1">
-                  <Text className="text-right text-body font-bold text-ink">
+                  <Text className="text-right text-body font-sans-semibold text-ink">
                     {balance.name}
                   </Text>
                   <Text className="text-right text-caption text-ink-muted">
@@ -338,7 +338,7 @@ export function EventLedgerScreen() {
                   </Text>
                 </View>
                 <Text
-                  className={`text-body font-bold ${
+                  className={`text-body font-mono ${
                     settled ? 'text-ink-muted' : positive ? 'text-credit' : 'text-debit'
                   }`}>
                   {positive ? '+' : balance.net < 0 ? '−' : ''}
@@ -377,11 +377,11 @@ export function EventLedgerScreen() {
                     <View className="h-9 w-9 items-center justify-center rounded-xl bg-secondary/15">
                       <Receipt size={16} color={palette.secondary} />
                     </View>
-                    <Text className="mr-2.5 flex-1 text-right text-body font-bold text-ink">
+                    <Text className="mr-2.5 flex-1 text-right text-body font-sans-semibold text-ink">
                       {expense.description}
                     </Text>
                   </View>
-                  <Text className="text-body font-bold text-ink">
+                  <Text className="text-body font-mono text-ink">
                     {formatAmount(expense.amount, expense.currency)}
                   </Text>
                 </View>

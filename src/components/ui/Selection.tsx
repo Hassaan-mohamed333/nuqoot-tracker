@@ -43,7 +43,7 @@ export function CheckRow({
         markColor={palette.onPrimary}
       />
       <View className="mr-3 flex-1">
-        <Text className="text-right text-body font-semibold text-ink">
+        <Text className="text-right text-body font-sans-semibold text-ink">
           {label}
         </Text>
         {caption ? (
@@ -90,7 +90,7 @@ export function RadioRow({
         {selected ? <View className="h-2.5 w-2.5 rounded-full bg-primary" /> : null}
       </View>
       <View className="mr-3 flex-1">
-        <Text className="text-right text-body font-semibold text-ink">
+        <Text className="text-right text-body font-sans-semibold text-ink">
           {label}
         </Text>
         {caption ? (
@@ -137,7 +137,7 @@ export function SegmentedControl<T extends string>({
               active ? 'bg-primary' : 'bg-transparent'
             }`}>
             <Text
-              className={`text-xs font-bold ${
+              className={`text-xs font-sans-semibold ${
                 active ? 'text-primary-fg' : 'text-ink-muted'
               }`}>
               {option.label}

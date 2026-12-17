@@ -210,7 +210,7 @@ export function EventMembersScreen() {
         </View>
       ) : null}
 
-      <Text className="mb-2 text-right text-sm font-bold text-ink">
+      <Text className="mb-2 text-right text-sm font-sans-semibold text-ink">
         الأعضاء ({members.length})
       </Text>
       <View className="rounded-2xl border border-line bg-surface p-2">
@@ -222,7 +222,7 @@ export function EventMembersScreen() {
               <View className="flex-row-reverse items-center">
                 <Avatar profileName={name} size={40} />
                 <View className="mr-3 flex-1">
-                  <Text className="text-right text-sm font-bold text-ink">
+                  <Text className="text-right text-sm font-sans-semibold text-ink">
                     {mine ? `${name} (أنت)` : name}
                   </Text>
                   <Text className="text-right text-caption text-ink-muted">
@@ -271,7 +271,7 @@ export function EventMembersScreen() {
 
       {isOwner ? (
         <>
-          <Text className="mb-2 mt-6 text-right text-sm font-bold text-ink">
+          <Text className="mb-2 mt-6 text-right text-sm font-sans-semibold text-ink">
             دعوة أعضاء
           </Text>
           <Text className="mb-3 text-right text-caption text-ink-muted">
@@ -302,7 +302,7 @@ export function EventMembersScreen() {
               </Text>
               <Text
                 selectable
-                className="mt-1 text-center text-title tracking-widest text-ink">
+                className="mt-1 text-center font-display text-title tracking-widest text-ink">
                 {formatInviteCode(inviteCode)}
               </Text>
               <Text selectable className="mt-2 text-center text-caption text-ink-muted">

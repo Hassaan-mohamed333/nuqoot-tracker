@@ -258,7 +258,7 @@ export function RootNavigator() {
         screenOptions={{
           headerTitleAlign: 'center',
           headerShadowVisible: false,
-          headerTitleStyle: { fontWeight: '700', fontSize: 17, color: palette.text },
+          headerTitleStyle: { fontFamily: 'IBMPlexSansArabic_600SemiBold', fontSize: 17, color: palette.text },
           headerStyle: { backgroundColor: palette.surface },
           headerTintColor: palette.text,
           contentStyle: { backgroundColor: palette.base },

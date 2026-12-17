@@ -61,7 +61,7 @@ class ScreenErrorBoundary extends React.Component<
     if (this.state.message !== null) {
       return (
         <View className="flex-1 items-center justify-center bg-base px-8">
-          <Text className="text-center text-sm font-semibold text-ink">
+          <Text className="text-center text-sm font-sans-semibold text-ink">
             تعذّر تحميل هذه الشاشة
           </Text>
           <Text className="mt-2 text-center text-xs text-ink-muted">

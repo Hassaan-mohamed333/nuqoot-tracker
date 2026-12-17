@@ -44,7 +44,7 @@ const button = sv({
 });
 
 const label = sv({
-  base: 'text-center font-bold',
+  base: 'text-center font-sans-semibold',
   variants: {
     variant: {
       primary: 'text-primary-fg',

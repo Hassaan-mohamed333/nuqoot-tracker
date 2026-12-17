@@ -31,7 +31,7 @@ export function NetBalanceBadge({
   return (
     <View
       className={`items-center rounded-xl border ${theme.bgClass} ${theme.borderClass} ${sizes.container}`}>
-      <Text className={`font-bold ${theme.textClass} ${sizes.amount}`}>
+      <Text className={`font-mono ${theme.textClass} ${sizes.amount}`}>
         {formatNet(summary.net, summary.currency)}
       </Text>
       {showLabel ? (

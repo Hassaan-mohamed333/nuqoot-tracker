@@ -69,7 +69,7 @@ export function Field({
   return (
     <View className={className}>
       {label ? (
-        <Text className="mb-2 text-right text-sm font-bold text-ink">
+        <Text className="mb-2 text-right text-sm font-sans-semibold text-ink">
           {label}
         </Text>
       ) : null}
@@ -101,7 +101,7 @@ export function Field({
           // حدّان متداخلان (خاصة في حقل المبلغ الكبير). الحلقة لنا وحدها.
           style={Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : undefined}
           className={`flex-1 py-3 text-right ${
-            emphasis ? 'text-xl font-bold' : 'text-base'
+            emphasis ? 'text-xl font-mono' : 'text-base'
           } ${inputClassName ?? 'text-ink'}`}
         />
       </Animated.View>

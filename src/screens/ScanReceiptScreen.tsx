@@ -122,7 +122,7 @@ export function ScanReceiptScreen() {
           accessibilityRole="button"
           className="flex-1 flex-row-reverse items-center justify-center rounded-full bg-primary py-3">
           <Camera size={18} color={palette.onPrimary} />
-          <Text className="mr-2 text-sm font-bold text-primary-fg">تصوير إيصال</Text>
+          <Text className="mr-2 text-sm font-sans-semibold text-primary-fg">تصوير إيصال</Text>
         </Pressable>
         <Pressable
           onPress={() => void pick()}
@@ -130,7 +130,7 @@ export function ScanReceiptScreen() {
           accessibilityRole="button"
           className="mr-2 flex-1 flex-row-reverse items-center justify-center rounded-full border border-line bg-surface py-3">
           <ImageIcon size={18} color={palette.primaryStrong} />
-          <Text className="mr-2 text-sm font-bold text-primary-strong">من المعرض</Text>
+          <Text className="mr-2 text-sm font-sans-semibold text-primary-strong">من المعرض</Text>
         </Pressable>
       </View>
 
@@ -179,7 +179,7 @@ export function ScanReceiptScreen() {
 
       {scan ? (
         <View className="mt-4 rounded-2xl border border-line bg-surface p-4">
-          <Text className="text-right text-sm font-bold text-ink">
+          <Text className="text-right text-sm font-sans-semibold text-ink">
             ما قرأناه
           </Text>
           <Row label="المتجر" value={scan.merchant ?? '—'} />
@@ -213,7 +213,7 @@ export function ScanReceiptScreen() {
           accessibilityRole="button"
           className="mt-3 flex-row-reverse items-center justify-center rounded-full border border-primary/50 bg-primary-soft py-3">
           <Split size={16} color={palette.primaryStrong} />
-          <Text className="mr-2 text-base font-bold text-ink">
+          <Text className="mr-2 text-base font-sans-semibold text-ink">
             تقسيم الفاتورة مع أفراد
           </Text>
         </Pressable>
@@ -232,7 +232,7 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <View className="mt-2 flex-row-reverse items-center justify-between">
       <Text className="text-right text-xs text-ink-muted">{label}</Text>
-      <Text className="flex-1 text-right text-sm font-semibold text-ink">
+      <Text className="flex-1 text-right text-sm font-sans-semibold text-ink">
         {value}
       </Text>
     </View>

@@ -156,7 +156,7 @@ export function SmartInputScreen() {
       <ScrollView className="flex-1" contentContainerClassName="p-4 pb-10">
         <View className="flex-row-reverse items-center">
           <Sparkles size={18} color={palette.primaryStrong} />
-          <Text className="mr-2 text-right text-base font-bold text-ink">
+          <Text className="mr-2 text-right text-base font-sans-semibold text-ink">
             اكتب أو تكلّم
           </Text>
         </View>
@@ -181,7 +181,7 @@ export function SmartInputScreen() {
               onPress={() => setText(example)}
               accessibilityRole="button"
               className="mb-2 ml-2 rounded-full border border-line-strong bg-surface px-3 py-2">
-              <Text className="text-caption font-semibold text-ink-muted">
+              <Text className="text-caption font-sans-semibold text-ink-muted">
                 {example}
               </Text>
             </Pressable>
@@ -235,7 +235,7 @@ export function SmartInputScreen() {
 
         {result ? (
           <View className="mt-4 rounded-2xl border border-line bg-surface p-4">
-            <Text className="text-right text-sm font-bold text-ink">
+            <Text className="text-right text-sm font-sans-semibold text-ink">
               ما فهمناه
             </Text>
 
@@ -278,7 +278,7 @@ export function SmartInputScreen() {
               onPress={applyToForm}
               accessibilityRole="button"
               className="mt-4 items-center rounded-full bg-primary py-3">
-              <Text className="text-base font-bold text-primary-fg">
+              <Text className="text-base font-sans-semibold text-primary-fg">
                 مراجعة في النموذج
               </Text>
             </Pressable>
@@ -296,7 +296,7 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <View className="mt-2 flex-row-reverse items-center justify-between">
       <Text className="text-right text-xs text-ink-muted">{label}</Text>
-      <Text className="text-right text-sm font-semibold text-ink">
+      <Text className="text-right text-sm font-sans-semibold text-ink">
         {value}
       </Text>
     </View>

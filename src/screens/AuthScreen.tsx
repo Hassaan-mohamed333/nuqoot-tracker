@@ -182,7 +182,7 @@ export function AuthScreen() {
             <View className="mt-6 rounded-card border border-accent/40 bg-accent-soft p-4">
               <View className="flex-row-reverse items-center">
                 <TriangleAlert size={18} color={palette.warning} />
-                <Text className="mr-2 flex-1 text-right text-sm font-bold text-ink">
+                <Text className="mr-2 flex-1 text-right text-sm font-sans-semibold text-ink">
                   {SUPABASE_CONFIG_MESSAGES[configIssue].title}
                 </Text>
               </View>
@@ -193,7 +193,7 @@ export function AuthScreen() {
                 onPress={continueInDemoMode}
                 accessibilityRole="button"
                 className="mt-3 flex-row-reverse items-center justify-center rounded-full bg-primary py-2.5">
-                <Text className="text-sm font-bold text-primary-fg">
+                <Text className="text-sm font-sans-semibold text-primary-fg">
                   المتابعة في الوضع التجريبي
                 </Text>
               </Pressable>
@@ -306,7 +306,7 @@ export function AuthScreen() {
               blocked ? 'opacity-40' : ''
             }`}>
             <GoogleMark />
-            <Text className="mr-2 text-base font-bold text-ink">
+            <Text className="mr-2 text-base font-sans-semibold text-ink">
               المتابعة بحساب Google
             </Text>
           </Pressable>
@@ -320,7 +320,7 @@ export function AuthScreen() {
               blocked ? 'opacity-40' : ''
             }`}>
             <UserRound size={18} color={palette.primaryStrong} />
-            <Text className="mr-2 text-base font-bold text-primary-strong">
+            <Text className="mr-2 text-base font-sans-semibold text-primary-strong">
               متابعة كضيف
             </Text>
           </Pressable>

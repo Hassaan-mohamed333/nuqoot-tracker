@@ -209,7 +209,7 @@ export function BillSplitSheet({
                   </Text>
                 </View>
               ) : selected && share ? (
-                <Text className="text-sm font-bold text-primary-strong">
+                <Text className="text-sm font-sans-semibold text-primary-strong">
                   {formatAmount(share.amount, currency)}
                 </Text>
               ) : null}
@@ -248,7 +248,7 @@ export function BillSplitSheet({
             مجموع الحصص
           </Text>
           <Text
-            className={`text-sm font-bold ${
+            className={`text-sm font-sans-semibold ${
               result.valid ? 'text-success' : 'text-danger'
             }`}>
             {formatAmount(result.total, currency)}

@@ -108,7 +108,7 @@ export function SectionTitle({
       className={`mb-2 flex-row-reverse items-center justify-between ${
         className ?? ''
       }`}>
-      <Text className="text-right text-sm font-bold text-ink">{children}</Text>
+      <Text className="text-right text-sm font-sans-semibold text-ink">{children}</Text>
       {action}
     </View>
   );

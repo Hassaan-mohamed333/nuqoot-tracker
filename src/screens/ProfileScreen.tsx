@@ -370,7 +370,7 @@ export function ProfileScreen() {
             activeScale={0.95}
             className="flex-row-reverse items-center rounded-full border border-line-strong bg-surface px-4 py-2">
             <ImagePlus size={16} color={palette.text} />
-            <Text className="mr-1.5 text-sm font-semibold text-ink">
+            <Text className="mr-1.5 text-sm font-sans-semibold text-ink">
               اختيار صورة
             </Text>
           </PressableScale>
@@ -385,7 +385,7 @@ export function ProfileScreen() {
               activeScale={0.95}
               className="mr-2 flex-row-reverse items-center rounded-full border border-line-strong bg-surface px-4 py-2">
               <Camera size={16} color={palette.text} />
-              <Text className="mr-1.5 text-sm font-semibold text-ink">التقاط</Text>
+              <Text className="mr-1.5 text-sm font-sans-semibold text-ink">التقاط</Text>
             </PressableScale>
           )}
         </View>
@@ -418,7 +418,7 @@ export function ProfileScreen() {
         className="mt-5"
       />
 
-      <Text className="mb-2 mt-5 text-right text-sm font-bold text-ink">
+      <Text className="mb-2 mt-5 text-right text-sm font-sans-semibold text-ink">
         العملة الافتراضية
       </Text>
       <SegmentedControl
@@ -437,7 +437,7 @@ export function ProfileScreen() {
         <View className="flex-row-reverse items-center justify-between">
           <View className="flex-row-reverse items-center">
             <Phone size={16} color={palette.muted} />
-            <Text className="mr-2 text-right text-sm font-bold text-ink">
+            <Text className="mr-2 text-right text-sm font-sans-semibold text-ink">
               رقم الهاتف
             </Text>
           </View>
@@ -445,7 +445,7 @@ export function ProfileScreen() {
           {verifiedPhone ? (
             <View className="flex-row-reverse items-center rounded-full bg-success/15 px-2 py-0.5">
               <ShieldCheck size={12} color={palette.success} />
-              <Text className="mr-1 text-[11px] font-bold text-success">
+              <Text className="mr-1 text-[11px] font-sans-semibold text-success">
                 موثَّق
               </Text>
             </View>
@@ -481,7 +481,7 @@ export function ProfileScreen() {
           <View className="flex-row-reverse items-center justify-between">
             <View className="flex-1 flex-row-reverse items-center">
               <Fingerprint size={16} color={palette.muted} />
-              <Text className="mr-2 text-right text-sm font-bold text-ink">
+              <Text className="mr-2 text-right text-sm font-sans-semibold text-ink">
                 قفل بالبصمة
               </Text>
             </View>
@@ -523,7 +523,7 @@ export function ProfileScreen() {
         accessibilityLabel="مراجعة سياسة الاستخدام"
         activeScale={0.985}
         className="min-h-[44px] flex-row-reverse items-center justify-between rounded-2xl border border-line bg-surface p-4">
-        <Text className="text-right text-sm font-bold text-ink">
+        <Text className="text-right text-sm font-sans-semibold text-ink">
           مراجعة سياسة الاستخدام
         </Text>
       </PressableScale>
@@ -557,7 +557,7 @@ export function ProfileScreen() {
           ) : (
             <LogOut size={16} color={palette.danger} />
           )}
-          <Text className="mr-2 text-sm font-bold text-danger">
+          <Text className="mr-2 text-sm font-sans-semibold text-danger">
             {authDisabled ? 'تسجيل الدخول' : 'تسجيل الخروج'}
           </Text>
         </PressableScale>

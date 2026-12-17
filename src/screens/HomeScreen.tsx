@@ -132,7 +132,7 @@ export function HomeScreen() {
             <View className="mr-3 flex-1">
               {/* التحية بالاسم لا بالبريد: البريد معرّف حساب لا اسم —
                   يطول فيُقصّ، ويُرى ممّن ينظر إلى الشاشة. */}
-              <Text className="text-right text-display text-ink">
+              <Text className="text-right font-display text-display text-ink">
                 {greeting({
                   profileName: profile?.full_name,
                   metadataName: user?.user_metadata?.full_name,
@@ -159,7 +159,7 @@ export function HomeScreen() {
                 className="ml-2 h-11 w-11 items-center justify-center rounded-full border border-line bg-surface">
                 <Archive size={20} color={palette.muted} />
                 <View className="absolute -right-1 -top-1 min-w-[18px] items-center rounded-full bg-primary px-1">
-                  <Text className="text-[11px] font-bold text-primary-fg">
+                  <Text className="text-[11px] font-sans-semibold text-primary-fg">
                     {archivedTransactions.length + archivedContacts.length}
                   </Text>
                 </View>
@@ -199,7 +199,7 @@ export function HomeScreen() {
 
         {!loading && contacts.length === 0 ? (
           <View className="mt-4 rounded-2xl border border-line bg-surface p-5">
-            <Text className="text-right text-base font-bold text-ink">
+            <Text className="text-right text-base font-sans-semibold text-ink">
               لنبدأ من الصفر
             </Text>
             <Text className="mt-1 text-right text-xs text-ink-muted">
@@ -211,7 +211,7 @@ export function HomeScreen() {
               accessibilityRole="button"
               className="mt-4 flex-row-reverse items-center justify-center rounded-full bg-primary py-3">
               <UserPlus size={18} color={palette.onPrimary} />
-              <Text className="mr-2 text-sm font-bold text-primary-fg">
+              <Text className="mr-2 text-sm font-sans-semibold text-primary-fg">
                 إضافة جهة اتصال
               </Text>
             </Pressable>
@@ -221,7 +221,7 @@ export function HomeScreen() {
               accessibilityRole="button"
               className="mt-2 flex-row-reverse items-center justify-center rounded-full border border-line bg-surface py-3">
               <CalendarPlus size={18} color={palette.primaryStrong} />
-              <Text className="mr-2 text-sm font-bold text-primary-strong">
+              <Text className="mr-2 text-sm font-sans-semibold text-primary-strong">
                 إضافة مناسبة
               </Text>
             </Pressable>
@@ -250,14 +250,14 @@ export function HomeScreen() {
                   color={action.main ? palette.onPrimary : palette.primaryStrong}
                 />
               </View>
-              <Text className="mt-2 text-center text-caption font-bold text-ink">
+              <Text className="mt-2 text-center text-caption font-sans-semibold text-ink">
                 {action.label}
               </Text>
             </PressableScale>
           ))}
         </View>
 
-        <Text className="mb-2 mt-6 text-right text-base font-bold text-ink">
+        <Text className="mb-2 mt-6 text-right text-base font-sans-semibold text-ink">
           مناسبات قادمة
         </Text>
         {upcomingEvents.length === 0 ? (
@@ -278,7 +278,7 @@ export function HomeScreen() {
           ))
         )}
 
-        <Text className="mb-2 mt-6 text-right text-base font-bold text-ink">
+        <Text className="mb-2 mt-6 text-right text-base font-sans-semibold text-ink">
           آخر الحركات
         </Text>
         {loading && transactions.length === 0 ? (

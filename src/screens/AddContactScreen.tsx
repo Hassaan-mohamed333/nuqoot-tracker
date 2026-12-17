@@ -147,7 +147,7 @@ export function AddContactScreen() {
                   : 'border border-line bg-surface'
               }`}>
               <Text
-                className={`text-sm font-semibold ${
+                className={`text-sm font-sans-semibold ${
                   relation === suggestion ? 'text-primary-fg' : 'text-ink-muted'
                 }`}>
                 {suggestion}

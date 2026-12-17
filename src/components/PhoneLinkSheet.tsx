@@ -103,7 +103,7 @@ export function PhoneLinkSheet({
       {state.stage === 'linked' ? (
         <View className="items-center py-4">
           <ShieldCheck size={36} color={palette.success} />
-          <Text className="mt-3 text-center text-base font-bold text-ink">
+          <Text className="mt-3 text-center text-base font-sans-semibold text-ink">
             تمّ ربط الرقم
           </Text>
           <Text className="mt-1 text-center text-sm text-ink-muted">
@@ -148,7 +148,7 @@ export function PhoneLinkSheet({
             accessibilityLabel="إعادة إرسال الرمز"
             activeScale={0.97}
             className="mt-3 items-center py-2">
-            <Text className="text-xs font-bold text-primary-strong">
+            <Text className="text-xs font-sans-semibold text-primary-strong">
               لم يصلك الرمز؟ أعد الإرسال
             </Text>
           </PressableScale>
@@ -161,7 +161,7 @@ export function PhoneLinkSheet({
             </Text>
           ) : null}
 
-          <Text className="mb-2 text-right text-sm font-bold text-ink">
+          <Text className="mb-2 text-right text-sm font-sans-semibold text-ink">
             الدولة
           </Text>
           <View className="flex-row-reverse flex-wrap">
@@ -179,7 +179,7 @@ export function PhoneLinkSheet({
                     active ? 'bg-primary' : 'border border-line bg-surface'
                   }`}>
                   <Text
-                    className={`text-xs font-bold ${
+                    className={`text-xs font-sans-semibold ${
                       active ? 'text-primary-fg' : 'text-ink-muted'
                     }`}>
                     {country.label} {country.dial}

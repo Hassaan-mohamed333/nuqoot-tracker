@@ -87,13 +87,25 @@ module.exports = {
         tile: '16px',
         sheet: '30px',
       },
+      fontFamily: {
+        // الوزن في React Native يأتي من العائلة نفسها لا من `font-weight`.
+        display: ['Alexandria_700Bold'],
+        sans: ['IBMPlexSansArabic_400Regular'],
+        'sans-medium': ['IBMPlexSansArabic_500Medium'],
+        'sans-semibold': ['IBMPlexSansArabic_600SemiBold'],
+        mono: ['IBMPlexMono_600SemiBold'],
+        'mono-regular': ['IBMPlexMono_400Regular'],
+      },
       fontSize: {
-        // المرجع يعتمد عناوين كبيرة جداً وفراغاً سخياً حولها.
-        'display-lg': ['34px', { lineHeight: '42px', fontWeight: '700' }],
-        display: ['27px', { lineHeight: '36px', fontWeight: '700' }],
-        title: ['20px', { lineHeight: '28px', fontWeight: '700' }],
-        body: ['15px', { lineHeight: '24px' }],
-        caption: ['12px', { lineHeight: '18px' }],
+        // المقياس الطباعي الواحد، ونفسه في src/lib/typography.ts. بلا fontWeight.
+        display: ['32px', { lineHeight: '44px' }],
+        title: ['20px', { lineHeight: '32px' }],
+        subtitle: ['16px', { lineHeight: '26px' }],
+        body: ['15px', { lineHeight: '26px' }],
+        label: ['13px', { lineHeight: '22px' }],
+        caption: ['12px', { lineHeight: '20px' }],
+        'amount-lg': ['28px', { lineHeight: '36px' }],
+        amount: ['15px', { lineHeight: '22px' }],
       },
       boxShadow: {
         // ظلال واسعة وخفيفة، لا حدود حادّة: هكذا تُفصل البطاقات في المرجع.

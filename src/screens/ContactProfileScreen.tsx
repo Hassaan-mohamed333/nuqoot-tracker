@@ -232,7 +232,7 @@ export function ContactProfileScreen() {
               onPress={() => void refresh()}
               accessibilityRole="button"
               className="rounded-full bg-surface px-3 py-1">
-              <Text className="text-xs font-bold text-danger">إعادة</Text>
+              <Text className="text-xs font-sans-semibold text-danger">إعادة</Text>
             </Pressable>
           </View>
         ) : data?.offline ? (
@@ -246,11 +246,11 @@ export function ContactProfileScreen() {
 
         <View className="items-center rounded-2xl border border-line bg-surface p-5">
           <View className="h-16 w-16 items-center justify-center rounded-full bg-primary/15">
-            <Text className="text-2xl font-bold text-primary-strong">
+            <Text className="text-2xl font-display text-primary-strong">
               {contact.full_name.trim().charAt(0)}
             </Text>
           </View>
-          <Text className="mt-3 text-lg font-bold text-ink">
+          <Text className="mt-3 text-lg font-display text-ink">
             {contact.full_name}
           </Text>
           <Text className="text-xs text-ink-muted">
@@ -278,7 +278,7 @@ export function ContactProfileScreen() {
               accessibilityRole="button"
               className="h-12 flex-1 flex-row-reverse items-center justify-center rounded-full border border-primary-strong/70 bg-primary">
               <Plus size={18} color={palette.onPrimary} />
-              <Text className="mr-1.5 text-sm font-bold text-primary-fg">
+              <Text className="mr-1.5 text-sm font-sans-semibold text-primary-fg">
                 إضافة حركة
               </Text>
             </Pressable>
@@ -289,7 +289,7 @@ export function ContactProfileScreen() {
               accessibilityLabel="تعديل بيانات جهة الاتصال"
               className="mr-2 h-12 flex-row-reverse items-center rounded-full border border-line-strong bg-surface px-4">
               <Pencil size={15} color={palette.text} />
-              <Text className="mr-1.5 text-sm font-semibold text-ink">تعديل</Text>
+              <Text className="mr-1.5 text-sm font-sans-semibold text-ink">تعديل</Text>
             </Pressable>
 
             <Pressable
@@ -303,7 +303,7 @@ export function ContactProfileScreen() {
 
           {isArchived ? (
             <View className="mt-3 rounded-full bg-line/60 px-3 py-1">
-              <Text className="text-caption font-semibold text-ink-muted">
+              <Text className="text-caption font-sans-semibold text-ink-muted">
                 مؤرشف — الحساب مسوّى
               </Text>
             </View>
@@ -315,7 +315,7 @@ export function ContactProfileScreen() {
             <Text className="text-right text-caption text-ink-muted">
               إجمالي دائن
             </Text>
-            <Text className="text-right text-base font-bold text-primary-strong">
+            <Text className="text-right text-base font-sans-semibold text-primary-strong">
               {formatAmount(summary.totalOut, summary.currency)}
             </Text>
           </View>
@@ -324,7 +324,7 @@ export function ContactProfileScreen() {
             <Text className="text-right text-caption text-ink-muted">
               إجمالي مدين
             </Text>
-            <Text className="text-right text-base font-bold text-danger">
+            <Text className="text-right text-base font-sans-semibold text-danger">
               {formatAmount(summary.totalIn, summary.currency)}
             </Text>
           </View>
@@ -336,7 +336,7 @@ export function ContactProfileScreen() {
           </Text>
         ) : null}
 
-        <Text className="mb-2 mt-6 text-right text-base font-bold text-ink">
+        <Text className="mb-2 mt-6 text-right text-base font-sans-semibold text-ink">
           سجل الحركات
         </Text>
 
@@ -352,7 +352,7 @@ export function ContactProfileScreen() {
                   isActive ? 'bg-primary' : 'bg-surface border border-line'
                 }`}>
                 <Text
-                  className={`text-xs font-semibold ${
+                  className={`text-xs font-sans-semibold ${
                     isActive ? 'text-primary-fg' : 'text-ink-muted'
                   }`}>
                   {item.label}
@@ -380,7 +380,7 @@ export function ContactProfileScreen() {
                 }
                 accessibilityRole="button"
                 className="mt-3 rounded-full bg-primary px-5 py-2">
-                <Text className="text-sm font-bold text-primary-fg">
+                <Text className="text-sm font-sans-semibold text-primary-fg">
                   تسجيل أول حركة
                 </Text>
               </Pressable>
@@ -402,7 +402,7 @@ export function ContactProfileScreen() {
           ))
         )}
 
-        <Text className="mb-2 mt-6 text-right text-base font-bold text-ink">
+        <Text className="mb-2 mt-6 text-right text-base font-sans-semibold text-ink">
           المناسبات المرتبطة
         </Text>
         {events.length === 0 ? (
@@ -494,7 +494,7 @@ function MenuRow({
       </View>
       <View className="mr-3 flex-1">
         <Text
-          className={`text-right text-body font-bold ${
+          className={`text-right text-body font-sans-semibold ${
             danger ? 'text-danger' : 'text-ink'
           }`}>
           {label}

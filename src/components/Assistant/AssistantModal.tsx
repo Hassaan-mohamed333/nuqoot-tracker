@@ -60,7 +60,7 @@ export function AssistantModal({
       <View className="flex-row-reverse items-center justify-between">
         <View className="flex-row-reverse items-center">
           <Sparkles size={18} color={palette.primaryStrong} />
-          <Text className="mr-2 text-right text-title text-ink">المساعد</Text>
+          <Text className="mr-2 text-right font-display text-title text-ink">المساعد</Text>
         </View>
         <PressableScale
           onPress={onClose}
@@ -88,7 +88,7 @@ export function AssistantModal({
               <Text className="text-right text-caption text-ink-muted">
                 يحتاج موافقتك قبل التنفيذ
               </Text>
-              <Text className="mt-1 text-right text-body font-bold text-ink">
+              <Text className="mt-1 text-right text-body font-sans-semibold text-ink">
                 {pending.description}
               </Text>
               <View className="mt-3 flex-row-reverse">

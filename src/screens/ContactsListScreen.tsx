@@ -119,7 +119,7 @@ export function ContactsListScreen() {
   return (
     <SafeAreaView className="flex-1 bg-base" edges={['top']}>
       <View className="flex-row-reverse items-center justify-between px-4 pt-2">
-        <Text className="text-right text-display text-ink">جهات الاتصال</Text>
+        <Text className="text-right font-display text-display text-ink">جهات الاتصال</Text>
         <IconButton
           onPress={() => navigation.navigate('AddContact')}
           accessibilityLabel="إضافة جهة اتصال"
@@ -173,13 +173,13 @@ export function ContactsListScreen() {
                 isActive ? 'bg-primary' : 'border border-line bg-surface'
               }`}>
               <Text
-                className={`text-xs font-bold ${
+                className={`text-xs font-sans-semibold ${
                   isActive ? 'text-primary-fg' : 'text-ink-muted'
                 }`}>
                 {chip.label}
               </Text>
               <Text
-                className={`text-caption font-bold ${
+                className={`text-caption font-sans-semibold ${
                   isActive ? 'text-primary-fg/70' : 'text-ink-subtle'
                 }`}>
                 {chip.count}
@@ -211,7 +211,7 @@ export function ContactsListScreen() {
           renderSectionHeader={({ section }) => (
             // خلفية مصمتة: العناوين لاصقة، فبدونها يمرّ المحتوى تحتها ظاهراً.
             <View className="bg-base py-1.5">
-              <Text className="text-right text-sm font-bold text-primary-strong">
+              <Text className="text-right text-sm font-sans-semibold text-primary-strong">
                 {section.letter}
               </Text>
             </View>
@@ -298,7 +298,7 @@ function EmptyState({ icon, title, hint, tone, action }: EmptyStateProps) {
         className={`h-14 w-14 items-center justify-center rounded-full ${TONE_RING[tone]}`}>
         {icon}
       </View>
-      <Text className="mt-3 text-center text-body font-bold text-ink">
+      <Text className="mt-3 text-center text-body font-sans-semibold text-ink">
         {title}
       </Text>
       <Text className="mt-1 text-center text-caption text-ink-muted">

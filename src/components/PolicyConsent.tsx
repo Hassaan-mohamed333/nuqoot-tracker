@@ -40,7 +40,7 @@ function PolicyText() {
       <Text className="text-right text-body text-ink-muted">{POLICY_INTRO}</Text>
       {POLICY_SECTIONS.map((section) => (
         <View key={section.title} className="mt-5">
-          <Text className="text-right text-body font-bold text-ink">
+          <Text className="text-right text-body font-sans-semibold text-ink">
             {section.title}
           </Text>
           <Text
@@ -136,7 +136,7 @@ function PolicyConsentScreen({ onAccept }: { onAccept: () => void }) {
     <View
       className="flex-1 bg-base"
       style={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }}>
-      <Text className="px-4 text-right text-title text-ink">{POLICY_TITLE}</Text>
+      <Text className="px-4 text-right font-display text-title text-ink">{POLICY_TITLE}</Text>
 
       <ScrollView
         className="mt-3 flex-1"

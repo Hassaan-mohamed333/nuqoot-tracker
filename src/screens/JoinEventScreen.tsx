@@ -64,7 +64,7 @@ export function JoinEventScreen() {
           <View className="h-16 w-16 items-center justify-center rounded-full bg-primary-soft">
             <Users size={28} color={palette.primaryStrong} />
           </View>
-          <Text className="mt-4 text-center text-title text-ink">
+          <Text className="mt-4 text-center font-display text-title text-ink">
             الانضمام إلى مناسبة
           </Text>
           <Text className="mt-1 text-center text-caption text-ink-muted">

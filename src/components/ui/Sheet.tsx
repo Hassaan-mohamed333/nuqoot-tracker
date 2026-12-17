@@ -62,7 +62,7 @@ export function Sheet({
 
           {title ? (
             <View className="mb-3 flex-row-reverse items-center justify-between">
-              <Text className="text-right text-title text-ink">{title}</Text>
+              <Text className="text-right font-display text-title text-ink">{title}</Text>
               {dismissable ? (
                 <Pressable
                   onPress={onClose}
@@ -122,7 +122,7 @@ export function Dialog({
           entering={FadeIn.duration(200).delay(40)}
           exiting={FadeOut.duration(140)}
           className="w-full rounded-card bg-surface p-5 shadow-raised">
-          <Text className="text-right text-title text-ink">{title}</Text>
+          <Text className="text-right font-display text-title text-ink">{title}</Text>
           {message ? (
             <Text className="mt-2 text-right text-body text-ink-muted">
               {message}

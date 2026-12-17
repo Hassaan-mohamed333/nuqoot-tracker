@@ -138,7 +138,7 @@ export function ArchiveScreen() {
       accessibilityLabel="العودة إلى الدفتر"
       activeScale={0.97}
       className="mt-6 items-center rounded-full border border-line bg-surface px-6 py-3">
-      <Text className="text-sm font-bold text-ink">العودة إلى الدفتر</Text>
+      <Text className="text-sm font-sans-semibold text-ink">العودة إلى الدفتر</Text>
     </PressableScale>
   );
 
@@ -149,7 +149,7 @@ export function ArchiveScreen() {
           <View className="h-20 w-20 items-center justify-center rounded-3xl bg-primary/15">
             <ArchiveRestore size={34} color={palette.primaryStrong} />
           </View>
-          <Text className="mt-4 text-center text-base font-bold text-ink">
+          <Text className="mt-4 text-center text-base font-sans-semibold text-ink">
             الأرشيف فارغ
           </Text>
           <Text className="mt-2 text-center text-sm text-ink-muted">
@@ -236,7 +236,7 @@ function ArchiveRow({
   return (
     <View className="mb-2 flex-row-reverse items-center rounded-2xl border border-line bg-surface p-3">
       <View className="min-w-0 flex-1">
-        <Text numberOfLines={1} className="text-right text-base font-semibold text-ink">
+        <Text numberOfLines={1} className="text-right text-base font-sans-semibold text-ink">
           {title}
         </Text>
         <Text numberOfLines={1} className="text-right text-xs text-ink-muted">
@@ -255,7 +255,7 @@ function ArchiveRow({
             activeScale={0.9}
             className="h-9 flex-row-reverse items-center rounded-full bg-primary/15 px-3">
             <Undo2 size={14} color={palette.primaryStrong} />
-            <Text className="mr-1 text-xs font-bold text-primary-strong">استعادة</Text>
+            <Text className="mr-1 text-xs font-sans-semibold text-primary-strong">استعادة</Text>
           </PressableScale>
 
           {/* الحذف النهائي أيقونة صغيرة منفصلة: لا يُضغط بالخطأ بجوار الاستعادة. */}

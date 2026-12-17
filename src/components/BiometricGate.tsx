@@ -28,7 +28,7 @@ export function BiometricGate({ lock }: { lock: BiometricLock }) {
 
         <View className="mt-6 flex-row-reverse items-center">
           <LockKeyhole size={18} color={palette.muted} />
-          <Text className="mr-2 text-title text-ink">{APP_NAME} مقفل</Text>
+          <Text className="mr-2 font-display text-title text-ink">{APP_NAME} مقفل</Text>
         </View>
 
         <Text className="mt-2 text-center text-sm text-ink-muted">
@@ -56,7 +56,7 @@ export function BiometricGate({ lock }: { lock: BiometricLock }) {
           ) : (
             <Fingerprint size={18} color={palette.onPrimary} />
           )}
-          <Text className="mr-2 text-sm font-bold text-primary-fg">
+          <Text className="mr-2 text-sm font-sans-semibold text-primary-fg">
             {lock.checking ? 'جارٍ التحقّق…' : 'فتح'}
           </Text>
         </PressableScale>
