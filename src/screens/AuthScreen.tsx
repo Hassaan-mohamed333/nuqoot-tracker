@@ -170,19 +170,19 @@ export function AuthScreen() {
           </View>
 
           {formError ? (
-            <View className="mt-6 flex-row-reverse items-center rounded-xl bg-debit/10 p-3">
+            <View className="gap-2 mt-6 flex-row-reverse items-center rounded-[8px] bg-debit/10 p-3">
               <TriangleAlert size={16} color={palette.debit} />
-              <Text className="mr-2 flex-1 text-right text-xs text-debit">
+              <Text className="flex-1 text-right text-xs text-debit">
                 {formError}
               </Text>
             </View>
           ) : null}
 
           {configIssue ? (
-            <View className="mt-6 rounded-card border border-cover-deep/40 bg-cover/10 p-4">
-              <View className="flex-row-reverse items-center">
+            <View className="mt-6 rounded-[8px] border border-cover-deep/40 bg-cover/10 p-4">
+              <View className="gap-2 flex-row-reverse items-center">
                 <TriangleAlert size={18} color={palette.warn} />
-                <Text className="mr-2 flex-1 text-right text-sm font-sans-semibold text-ink">
+                <Text className="flex-1 text-right text-sm font-sans-semibold text-ink">
                   {SUPABASE_CONFIG_MESSAGES[configIssue].title}
                 </Text>
               </View>
@@ -192,7 +192,7 @@ export function AuthScreen() {
               <Pressable
                 onPress={continueInDemoMode}
                 accessibilityRole="button"
-                className="mt-3 flex-row-reverse items-center justify-center rounded-full bg-cover py-2.5">
+                className="mt-3 flex-row-reverse items-center justify-center rounded-[8px] bg-cover py-3">
                 <Text className="text-sm font-sans-semibold text-cover-fg">
                   المتابعة في الوضع التجريبي
                 </Text>
@@ -204,9 +204,9 @@ export function AuthScreen() {
           ) : null}
 
           {initError ? (
-            <View className="mt-6 flex-row-reverse items-center rounded-xl bg-warn/10 p-3">
+            <View className="gap-2 mt-6 flex-row-reverse items-center rounded-[8px] bg-warn/10 p-3">
               <TriangleAlert size={16} color={palette.warn} />
-              <Text className="mr-2 flex-1 text-right text-xs text-ink-soft">
+              <Text className="flex-1 text-right text-xs text-ink-soft">
                 {initError}
               </Text>
             </View>
@@ -251,11 +251,11 @@ export function AuthScreen() {
 
           {mode === 'signUp' ? (
             <View className="mt-2">
-              <View className="flex-row-reverse" accessibilityRole="progressbar">
+              <View className="gap-1 flex-row-reverse" accessibilityRole="progressbar">
                 {[0, 1, 2, 3].map((step) => (
                   <View
                     key={step}
-                    className={`ml-1 h-1 flex-1 rounded-full ${
+                    className={`h-1 flex-1 rounded-[8px] ${
                       password.length === 0
                         ? 'bg-rule'
                         : step < strength.score
@@ -265,7 +265,7 @@ export function AuthScreen() {
                   />
                 ))}
               </View>
-              <Text className="mt-1.5 text-right text-caption leading-4 text-ink-soft">
+              <Text className="mt-2 text-right text-caption leading-4 text-ink-soft">
                 {password.length === 0
                   ? `${LIMITS.passwordMin} محارف على الأقل، وثلاثة أنواع من: حروف صغيرة، كبيرة، أرقام، رموز.`
                   : strength.ok
@@ -302,11 +302,11 @@ export function AuthScreen() {
             accessibilityRole="button"
             accessibilityLabel="تسجيل الدخول بحساب Google"
             accessibilityState={{ disabled: blocked }}
-            className={`flex-row-reverse items-center justify-center rounded-full border border-rule-strong bg-card py-3 ${
+            className={`gap-2 flex-row-reverse items-center justify-center rounded-[8px] border border-rule-strong bg-card py-3 ${
               blocked ? 'opacity-40' : ''
             }`}>
             <GoogleMark />
-            <Text className="mr-2 text-base font-sans-semibold text-ink">
+            <Text className="text-base font-sans-semibold text-ink">
               المتابعة بحساب Google
             </Text>
           </Pressable>
@@ -316,11 +316,11 @@ export function AuthScreen() {
             disabled={busy || blocked}
             accessibilityRole="button"
             accessibilityState={{ disabled: blocked }}
-            className={`mt-2 flex-row-reverse items-center justify-center rounded-full border border-rule-strong bg-card py-3 ${
+            className={`gap-2 mt-2 flex-row-reverse items-center justify-center rounded-[8px] border border-rule-strong bg-card py-3 ${
               blocked ? 'opacity-40' : ''
             }`}>
             <UserRound size={18} color={palette.ink} />
-            <Text className="mr-2 text-base font-sans-semibold text-ink">
+            <Text className="text-base font-sans-semibold text-ink">
               متابعة كضيف
             </Text>
           </Pressable>

@@ -137,7 +137,7 @@ export function ArchiveScreen() {
       accessibilityRole="button"
       accessibilityLabel="العودة إلى الدفتر"
       activeScale={0.97}
-      className="mt-6 items-center rounded-full border border-rule-strong bg-card px-6 py-3">
+      className="mt-6 items-center rounded-[8px] border border-rule-strong bg-card px-6 py-3">
       <Text className="text-sm font-sans-semibold text-ink">العودة إلى الدفتر</Text>
     </PressableScale>
   );
@@ -146,7 +146,7 @@ export function ArchiveScreen() {
     return (
       <Screen scroll={false}>
         <View className="flex-1 items-center justify-center px-6">
-          <View className="h-20 w-20 items-center justify-center rounded-3xl bg-cover/15">
+          <View className="h-20 w-20 items-center justify-center rounded-[8px] bg-cover/15">
             <ArchiveRestore size={34} color={palette.ink} />
           </View>
           <Text className="mt-4 text-center text-base font-sans-semibold text-ink">
@@ -163,7 +163,7 @@ export function ArchiveScreen() {
 
   return (
     <Screen>
-      <View className="mb-4 rounded-xl bg-warn/10 p-3">
+      <View className="mb-4 rounded-[8px] bg-warn/10 p-3">
         <Text className="text-right text-xs text-ink-soft">
           العناصر هنا خارج كل الأرصدة والإجماليات. استعدها لتعود، أو احذفها
           نهائياً — والحذف النهائي لا تراجع عنه.
@@ -234,7 +234,7 @@ function ArchiveRow({
   onPurge: () => void;
 }) {
   return (
-    <View className="mb-2 flex-row-reverse items-center rounded-2xl border border-rule-strong bg-card p-3">
+    <View className="mb-2 flex-row-reverse items-center rounded-none border border-rule-strong bg-card p-3">
       <View className="min-w-0 flex-1">
         <Text numberOfLines={1} className="text-right text-base font-sans-semibold text-ink">
           {title}
@@ -247,15 +247,15 @@ function ArchiveRow({
       {busy ? (
         <ActivityIndicator color={palette.ink} />
       ) : (
-        <View className="flex-row-reverse items-center">
+        <View className="gap-2 flex-row-reverse items-center">
           <PressableScale
             onPress={onRestore}
             accessibilityRole="button"
             accessibilityLabel={`استعادة ${title}`}
             activeScale={0.9}
-            className="h-9 flex-row-reverse items-center rounded-full bg-cover/15 px-3">
+            className="gap-1 h-9 flex-row-reverse items-center rounded-[8px] bg-cover/15 px-3">
             <Undo2 size={14} color={palette.ink} />
-            <Text className="mr-1 text-xs font-sans-semibold text-ink">استعادة</Text>
+            <Text className="text-xs font-sans-semibold text-ink">استعادة</Text>
           </PressableScale>
 
           {/* الحذف النهائي أيقونة صغيرة منفصلة: لا يُضغط بالخطأ بجوار الاستعادة. */}
@@ -264,7 +264,7 @@ function ArchiveRow({
             accessibilityRole="button"
             accessibilityLabel={`حذف ${title} نهائياً`}
             activeScale={0.9}
-            className="mr-2 h-9 w-9 items-center justify-center rounded-full bg-debit/10">
+            className="h-9 w-9 items-center justify-center rounded-full bg-debit/10">
             <Trash2 size={16} color={palette.debit} />
           </PressableScale>
         </View>

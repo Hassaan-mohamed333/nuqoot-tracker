@@ -162,7 +162,7 @@ export function BillSplitSheet({
           return (
             <View
               key={participant.key}
-              className="mb-2 flex-row-reverse items-center rounded-2xl border border-rule-strong bg-card p-3">
+              className="gap-3 mb-2 flex-row-reverse items-center rounded-none border border-rule-strong bg-card p-3">
               <PressableScale
                 onPress={() => toggle(participant.key)}
                 accessibilityRole="checkbox"
@@ -179,7 +179,7 @@ export function BillSplitSheet({
                 )}
               </PressableScale>
 
-              <Text className="mr-3 flex-1 text-right text-base text-ink">
+              <Text className="flex-1 text-right text-base text-ink">
                 {participant.name}
                 {participant.isSelf ? (
                   <Text className="text-caption text-ink-faint"> · حصّتك</Text>
@@ -190,7 +190,7 @@ export function BillSplitSheet({
               </Text>
 
               {selected && mode !== 'equal' ? (
-                <View className="w-24 flex-row-reverse items-center rounded-xl border border-rule-strong bg-recess px-2">
+                <View className="w-24 flex-row-reverse items-center rounded-field border border-rule-strong bg-recess px-2">
                   <TextInput
                     value={inputs[participant.key] ?? ''}
                     onChangeText={(text) =>
@@ -220,7 +220,7 @@ export function BillSplitSheet({
 
       {/* اسم خارج الدفتر: يُنشأ جهةَ اتصال عند الحفظ، وإلا لم تُحسب حصّته
           في رصيد أحد. */}
-      <View className="mt-1 flex-row-reverse items-center">
+      <View className="gap-2 mt-1 flex-row-reverse items-center">
         <Field
           value={guestName}
           onChangeText={setGuestName}
@@ -235,14 +235,14 @@ export function BillSplitSheet({
           accessibilityRole="button"
           accessibilityLabel="إضافة الاسم إلى القسمة"
           activeScale={0.9}
-          className={`mr-2 h-11 w-11 items-center justify-center rounded-full bg-cover ${
+          className={`h-11 w-11 items-center justify-center rounded-full bg-cover ${
             sanitizeLine(guestName).length < 2 ? 'opacity-40' : ''
           }`}>
           <Plus size={18} color={palette.onCover} />
         </PressableScale>
       </View>
 
-      <View className="mt-3 rounded-xl bg-recess p-3">
+      <View className="mt-3 rounded-[8px] bg-recess p-3">
         <View className="flex-row-reverse items-center justify-between">
           <Text className="text-right text-caption text-ink-soft">
             مجموع الحصص

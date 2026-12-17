@@ -59,7 +59,7 @@ export function EventsScreen() {
           <Text className="text-right text-2xl font-display text-ink">
             المناسبات
           </Text>
-          <View className="flex-row-reverse items-center">
+          <View className="gap-2 flex-row-reverse items-center">
             <Pressable
               onPress={() => navigation.navigate('AddEvent')}
               accessibilityRole="button"
@@ -71,13 +71,13 @@ export function EventsScreen() {
               onPress={() => navigation.navigate('JoinEvent')}
               accessibilityRole="button"
               accessibilityLabel="الانضمام إلى مناسبة بكود"
-              className="ml-2 h-11 w-11 items-center justify-center rounded-full border border-rule-strong bg-card">
+              className="h-11 w-11 items-center justify-center rounded-full border border-rule-strong bg-card">
               <Users size={20} color={palette.ink} />
             </Pressable>
           </View>
         </View>
 
-        <View className="mt-3 flex-row-reverse">
+        <View className="gap-2 mt-3 flex-row-reverse">
           {(
             [
               { key: 'upcoming', label: 'قادمة' },
@@ -90,7 +90,7 @@ export function EventsScreen() {
                 key={item.key}
                 onPress={() => setTab(item.key)}
                 accessibilityRole="button"
-                className={`ml-2 h-10 items-center justify-center rounded-full px-5 ${
+                className={`h-10 items-center justify-center rounded-[8px] px-5 ${
                   isActive ? 'bg-cover' : 'bg-card border border-rule-strong'
                 }`}>
                 <Text
@@ -139,7 +139,7 @@ export function EventsScreen() {
             <Pressable
               onPress={() => navigation.navigate('AddEvent')}
               accessibilityRole="button"
-              className="mt-4 rounded-full bg-cover px-5 py-2.5">
+              className="mt-4 rounded-[8px] bg-cover px-5 py-3">
               <Text className="text-sm font-sans-semibold text-cover-fg">إضافة مناسبة</Text>
             </Pressable>
           </View>

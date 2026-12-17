@@ -148,14 +148,14 @@ export function EventParticipantsScreen() {
         </Text>
 
         {loadError ? (
-          <View className="mb-3 rounded-2xl border border-debit/25 bg-debit/10 p-3">
+          <View className="mb-3 rounded-[8px] border border-debit/25 bg-debit/10 p-3">
             <Text className="text-right text-xs text-debit">
               تعذّر تحميل المشاركين الحاليين: {loadError}
             </Text>
           </View>
         ) : null}
 
-        <View className="rounded-2xl border border-rule-strong bg-card p-2">
+        <View className="rounded-[8px] border border-rule-strong bg-card p-2">
           <CheckRow
             label={ME_LABEL}
             checked={includeMe}
@@ -186,7 +186,7 @@ export function EventParticipantsScreen() {
           تبقى داخل هذه المناسبة ولا تدخل دفتر النقوط.
         </Text>
 
-        <View className="flex-row-reverse items-start">
+        <View className="gap-2 flex-row-reverse items-start">
           <Field
             className="flex-1"
             value={guestDraft}
@@ -200,7 +200,7 @@ export function EventParticipantsScreen() {
             disabled={guestDraft.trim().length === 0}
             accessibilityRole="button"
             accessibilityLabel="إضافة عضو"
-            className={`mr-2 h-[52px] w-[52px] items-center justify-center rounded-full ${
+            className={`h-[52px] w-[52px] items-center justify-center rounded-full ${
               guestDraft.trim().length === 0
                 ? 'bg-recess'
                 : 'border border-cover-deep/70 bg-cover'
@@ -213,11 +213,11 @@ export function EventParticipantsScreen() {
         </View>
 
         {guests.length > 0 ? (
-          <View className="mt-2 rounded-2xl border border-rule-strong bg-card p-2">
+          <View className="mt-2 rounded-[8px] border border-rule-strong bg-card p-2">
             {guests.map((name) => (
               <View
                 key={name}
-                className="mb-1 flex-row-reverse items-center justify-between rounded-xl px-3 py-2">
+                className="mb-1 flex-row-reverse items-center justify-between rounded-none px-3 py-2">
                 <Text className="text-right text-sm text-ink">{name}</Text>
                 <Pressable
                   onPress={() =>

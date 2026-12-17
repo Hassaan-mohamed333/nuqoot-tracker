@@ -205,7 +205,7 @@ export function EventMembersScreen() {
         />
       }>
       {loadError ? (
-        <View className="mb-3 rounded-2xl border border-debit/25 bg-debit/10 p-3">
+        <View className="mb-3 rounded-[8px] border border-debit/25 bg-debit/10 p-3">
           <Text className="text-right text-xs text-debit">{loadError}</Text>
         </View>
       ) : null}
@@ -213,15 +213,15 @@ export function EventMembersScreen() {
       <Text className="mb-2 text-right text-sm font-sans-semibold text-ink">
         الأعضاء ({members.length})
       </Text>
-      <View className="rounded-2xl border border-rule-strong bg-card p-2">
+      <View className="rounded-[8px] border border-rule-strong bg-card p-2">
         {members.map((member) => {
           const mine = member.user_id === userId;
           const name = member.full_name?.trim() || 'عضو';
           return (
             <View key={member.user_id} className="px-2 py-2">
-              <View className="flex-row-reverse items-center">
+              <View className="gap-3 flex-row-reverse items-center">
                 <Avatar profileName={name} size={40} />
-                <View className="mr-3 flex-1">
+                <View className="flex-1">
                   <Text className="text-right text-sm font-sans-semibold text-ink">
                     {mine ? `${name} (أنت)` : name}
                   </Text>
@@ -296,7 +296,7 @@ export function EventMembersScreen() {
           />
 
           {inviteCode && link ? (
-            <View className="mt-4 rounded-2xl border border-cover-deep/40 bg-cover/20 p-4">
+            <View className="mt-4 rounded-[8px] border border-cover-deep/40 bg-cover/20 p-4">
               <Text className="text-center text-caption text-ink-soft">
                 كود الدعوة
               </Text>

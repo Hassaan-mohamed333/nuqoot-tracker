@@ -26,9 +26,9 @@ export function BiometricGate({ lock }: { lock: BiometricLock }) {
       <View className="flex-1 items-center justify-center bg-paper px-8">
         <AppLogo size={64} variant="badge" />
 
-        <View className="mt-6 flex-row-reverse items-center">
+        <View className="gap-2 mt-6 flex-row-reverse items-center">
           <LockKeyhole size={18} color={palette.inkSoft} />
-          <Text className="mr-2 font-display text-title text-ink">{APP_NAME} مقفل</Text>
+          <Text className="font-display text-title text-ink">{APP_NAME} مقفل</Text>
         </View>
 
         <Text className="mt-2 text-center text-sm text-ink-soft">
@@ -48,7 +48,7 @@ export function BiometricGate({ lock }: { lock: BiometricLock }) {
           accessibilityLabel="فتح القفل بالبصمة"
           accessibilityState={{ disabled: lock.checking, busy: lock.checking }}
           activeScale={0.95}
-          className={`mt-8 flex-row-reverse items-center rounded-full bg-cover px-6 py-3 ${
+          className={`gap-2 mt-8 flex-row-reverse items-center rounded-[8px] bg-cover px-6 py-3 ${
             lock.checking ? 'opacity-50' : ''
           }`}>
           {lock.checking ? (
@@ -56,7 +56,7 @@ export function BiometricGate({ lock }: { lock: BiometricLock }) {
           ) : (
             <Fingerprint size={18} color={palette.onCover} />
           )}
-          <Text className="mr-2 text-sm font-sans-semibold text-cover-fg">
+          <Text className="text-sm font-sans-semibold text-cover-fg">
             {lock.checking ? 'جارٍ التحقّق…' : 'فتح'}
           </Text>
         </PressableScale>

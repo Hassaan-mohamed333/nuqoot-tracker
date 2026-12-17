@@ -122,11 +122,11 @@ export function AppLogo({
 
   return (
     <View
-      className={`flex-row-reverse items-center ${className ?? ''}`}
+      className={`gap-3 flex-row-reverse items-center ${className ?? ''}`}
       accessibilityRole="image"
       accessibilityLabel={APP_NAME}>
       {body}
-      <View className="mr-3">
+      <View>
         {/* الاسم بنص React Native لا SVG: تشكيل الحروف العربية داخل
             react-native-svg غير موثوق عبر المنصّات. */}
         {/* الاسم ثلاث كلمات لا واحدة، فنسبةُ الخطّ أصغر ممّا كانت
@@ -138,7 +138,7 @@ export function AppLogo({
         </Text>
         <Text
           style={{ fontSize: size * 0.2 }}
-          className="-mt-0.5 text-right font-sans-semibold text-ink-soft">
+          className="-mt-1 text-right font-sans-semibold text-ink-soft">
           {APP_TAGLINE}
         </Text>
       </View>

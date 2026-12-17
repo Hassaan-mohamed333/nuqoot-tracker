@@ -6,8 +6,8 @@ import { palette, type Palette } from '@/lib/palette';
 import { sv } from '@/lib/variants';
 
 const button = sv({
-  // حبّة كاملة الاستدارة: كل أزرار المرجع كذلك، بلا استثناء.
-  base: 'flex-row-reverse items-center justify-center rounded-full',
+  // الأزرار زاويتها 8؛ الحبّة الكاملة للأزرار الدائرية 44×44 فقط (IconButton).
+  base: 'flex-row-reverse items-center justify-center gap-2 rounded-[8px]',
   variants: {
     variant: {
       /*
@@ -33,8 +33,8 @@ const button = sv({
     },
     size: {
       // المرجع سخيّ في الحشوة الأفقية، فتبدو الحبّة ممتلئة لا ضيّقة.
-      sm: 'px-4 py-2.5',
-      md: 'px-5 py-3.5',
+      sm: 'px-4 py-3',
+      md: 'px-5 py-4',
       lg: 'px-6 py-4',
     },
     block: { true: 'w-full', false: 'self-start' },
@@ -138,7 +138,7 @@ export function Button({
         <ActivityIndicator color={spinnerColor} size="small" />
       ) : (
         <>
-          {icon ? <View className="ml-2">{icon}</View> : null}
+          {icon ? <View>{icon}</View> : null}
           <Text className={label({ variant: shownVariant, size })}>{title}</Text>
         </>
       )}

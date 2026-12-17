@@ -223,28 +223,28 @@ export function ContactProfileScreen() {
           <RefreshControl refreshing={loading} onRefresh={() => void refresh()} />
         }>
         {error ? (
-          <View className="mb-3 flex-row-reverse items-center rounded-xl bg-debit/10 p-3">
+          <View className="gap-2 mb-3 flex-row-reverse items-center rounded-[8px] bg-debit/10 p-3">
             <TriangleAlert size={16} color={palette.debit} />
-            <Text className="mr-2 flex-1 text-right text-xs text-debit">
+            <Text className="flex-1 text-right text-xs text-debit">
               {error}
             </Text>
             <Pressable
               onPress={() => void refresh()}
               accessibilityRole="button"
-              className="rounded-full bg-card px-3 py-1">
+              className="rounded-[8px] bg-card px-3 py-1">
               <Text className="text-xs font-sans-semibold text-debit">إعادة</Text>
             </Pressable>
           </View>
         ) : data?.offline ? (
-          <View className="mb-3 flex-row-reverse items-center rounded-xl bg-warn/10 p-3">
+          <View className="gap-2 mb-3 flex-row-reverse items-center rounded-[8px] bg-warn/10 p-3">
             <CloudOff size={16} color={palette.warn} />
-            <Text className="mr-2 flex-1 text-right text-xs text-ink-soft">
+            <Text className="flex-1 text-right text-xs text-ink-soft">
               تُعرض نسخة محفوظة على الجهاز.
             </Text>
           </View>
         ) : null}
 
-        <View className="items-center rounded-2xl border border-rule-strong bg-card p-5">
+        <View className="items-center rounded-[8px] border border-rule-strong bg-card p-5">
           <View className="h-16 w-16 items-center justify-center rounded-full bg-cover/15">
             <Text className="text-2xl font-display text-ink">
               {contact.full_name.trim().charAt(0)}
@@ -258,9 +258,9 @@ export function ContactProfileScreen() {
           </Text>
 
           {contact.phone ? (
-            <View className="mt-1 flex-row-reverse items-center">
+            <View className="gap-1 mt-1 flex-row-reverse items-center">
               <Phone size={13} color={palette.inkSoft} />
-              <Text className="mr-1 text-xs text-ink-soft">{contact.phone}</Text>
+              <Text className="text-xs text-ink-soft">{contact.phone}</Text>
             </View>
           ) : null}
 
@@ -270,15 +270,15 @@ export function ContactProfileScreen() {
 
           {/* إجراء رئيسي واحد وثانوي واحد؛ الباقي (تسوية، أرشفة، استعادة)
               في قائمة «⋯». الأزرار الحمراء بجوار الرئيسي كانت تُضغط بالخطأ. */}
-          <View className="mt-4 w-full flex-row-reverse items-center">
+          <View className="gap-2 mt-4 w-full flex-row-reverse items-center">
             <Pressable
               onPress={() =>
                 navigation.navigate('AddTransaction', { contactId: contact.id })
               }
               accessibilityRole="button"
-              className="h-12 flex-1 flex-row-reverse items-center justify-center rounded-full border border-cover-deep/70 bg-cover">
+              className="gap-2 h-12 flex-1 flex-row-reverse items-center justify-center rounded-[8px] border border-cover-deep/70 bg-cover">
               <Plus size={18} color={palette.onCover} />
-              <Text className="mr-1.5 text-sm font-sans-semibold text-cover-fg">
+              <Text className="text-sm font-sans-semibold text-cover-fg">
                 إضافة حركة
               </Text>
             </Pressable>
@@ -287,22 +287,22 @@ export function ContactProfileScreen() {
               onPress={() => setEditingContact(true)}
               accessibilityRole="button"
               accessibilityLabel="تعديل بيانات جهة الاتصال"
-              className="mr-2 h-12 flex-row-reverse items-center rounded-full border border-rule-strong bg-card px-4">
+              className="gap-2 h-12 flex-row-reverse items-center rounded-[8px] border border-rule-strong bg-card px-4">
               <Pencil size={15} color={palette.ink} />
-              <Text className="mr-1.5 text-sm font-sans-semibold text-ink">تعديل</Text>
+              <Text className="text-sm font-sans-semibold text-ink">تعديل</Text>
             </Pressable>
 
             <Pressable
               onPress={() => setMenuOpen(true)}
               accessibilityRole="button"
               accessibilityLabel="المزيد من الإجراءات"
-              className="mr-2 h-12 w-12 items-center justify-center rounded-full border border-rule-strong bg-card">
+              className="h-12 w-12 items-center justify-center rounded-full border border-rule-strong bg-card">
               <MoreHorizontal size={20} color={palette.ink} />
             </Pressable>
           </View>
 
           {isArchived ? (
-            <View className="mt-3 rounded-full bg-rule/60 px-3 py-1">
+            <View className="mt-3 rounded-[8px] bg-rule/60 px-3 py-1">
               <Text className="text-caption font-sans-semibold text-ink-soft">
                 مؤرشف — الحساب مسوّى
               </Text>
@@ -311,7 +311,7 @@ export function ContactProfileScreen() {
         </View>
 
         <View className="mt-4 flex-row-reverse">
-          <View className="flex-1 rounded-2xl border border-rule-strong bg-card p-3">
+          <View className="flex-1 rounded-[8px] border border-rule-strong bg-card p-3">
             <Text className="text-right text-caption text-ink-soft">
               إجمالي دائن
             </Text>
@@ -320,7 +320,7 @@ export function ContactProfileScreen() {
             </Text>
           </View>
           <View className="w-3" />
-          <View className="flex-1 rounded-2xl border border-rule-strong bg-card p-3">
+          <View className="flex-1 rounded-[8px] border border-rule-strong bg-card p-3">
             <Text className="text-right text-caption text-ink-soft">
               إجمالي مدين
             </Text>
@@ -340,7 +340,7 @@ export function ContactProfileScreen() {
           سجل الحركات
         </Text>
 
-        <View className="mb-3 flex-row-reverse">
+        <View className="gap-2 mb-3 flex-row-reverse">
           {FILTERS.map((item) => {
             const isActive = filter === item.key;
             return (
@@ -348,7 +348,7 @@ export function ContactProfileScreen() {
                 key={item.key}
                 onPress={() => setFilter(item.key)}
                 accessibilityRole="button"
-                className={`ml-2 h-10 items-center justify-center rounded-full px-4 ${
+                className={`h-10 items-center justify-center rounded-[8px] px-4 ${
                   isActive ? 'bg-cover' : 'bg-card border border-rule-strong'
                 }`}>
                 <Text
@@ -365,7 +365,7 @@ export function ContactProfileScreen() {
         {loading && transactions.length === 0 ? (
           <ActivityIndicator color={palette.ink} />
         ) : visibleTransactions.length === 0 ? (
-          <View className="items-center rounded-2xl border border-rule-strong bg-card p-6">
+          <View className="items-center rounded-[8px] border border-rule-strong bg-card p-6">
             <Text className="text-center text-sm text-ink-soft">
               {transactions.length === 0
                 ? 'لا توجد حركات مسجّلة مع هذا الشخص بعد.'
@@ -379,7 +379,7 @@ export function ContactProfileScreen() {
                   })
                 }
                 accessibilityRole="button"
-                className="mt-3 rounded-full bg-cover px-5 py-2">
+                className="mt-3 rounded-[8px] bg-cover px-5 py-2">
                 <Text className="text-sm font-sans-semibold text-cover-fg">
                   تسجيل أول حركة
                 </Text>
@@ -485,14 +485,14 @@ function MenuRow({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      className="flex-row-reverse items-center border-b border-rule-strong py-3">
+      className="gap-3 flex-row-reverse items-center border-b border-rule-strong py-3">
       <View
-        className={`h-11 w-11 items-center justify-center rounded-2xl ${
+        className={`h-11 w-11 items-center justify-center rounded-[8px] ${
           danger ? 'bg-debit/10' : 'bg-recess'
         }`}>
         {icon}
       </View>
-      <View className="mr-3 flex-1">
+      <View className="flex-1">
         <Text
           className={`text-right text-body font-sans-semibold ${
             danger ? 'text-debit' : 'text-ink'

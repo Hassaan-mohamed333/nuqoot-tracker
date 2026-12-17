@@ -135,13 +135,13 @@ export function AddContactScreen() {
           onChangeText={setRelation}
           placeholder="مثال: ابن العم"
         />
-        <View className="mt-2 flex-row-reverse flex-wrap">
+        <View className="gap-2 mt-2 flex-row-reverse flex-wrap">
           {RELATION_SUGGESTIONS.map((suggestion) => (
             <Pressable
               key={suggestion}
               onPress={() => setRelation(suggestion)}
               accessibilityRole="button"
-              className={`mb-2 ml-2 h-10 items-center justify-center rounded-full px-4 ${
+              className={`h-10 items-center justify-center rounded-[8px] px-4 ${
                 relation === suggestion
                   ? 'bg-cover'
                   : 'border border-rule-strong bg-card'

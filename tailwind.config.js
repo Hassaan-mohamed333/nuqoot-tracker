@@ -9,6 +9,15 @@ module.exports = {
   // لا `darkMode`: التطبيق بوضع فاتح واحد. غيابُ المفتاح يعني أن NativeWind
   // لا يولّد متغيّر `dark:` إطلاقاً، فلا يمرّ صنفٌ ليلي بالخطأ دون أن يُلاحَظ.
   theme: {
+    // الزوايا: مجموعة مغلقة (تستبدل الافتراضية لا تُمدَّد). الصفوف none،
+    // الحقول field، البطاقات والأزرار الصغيرة card (8)، الـSheet، والحبّة full.
+    borderRadius: {
+      none: '0px',
+      field: '6px',
+      card: '8px',
+      sheet: '12px',
+      full: '999px',
+    },
     extend: {
       colors: {
         // القيم الفعلية في global.css.
@@ -36,16 +45,6 @@ module.exports = {
         debit: token('debit'),
         warn: token('warn'),
       },
-      borderRadius: {
-        // أنصاف الأقطار مقيسة من المرجع: البطاقات كبيرة الاستدارة،
-        // المربّعات الصغيرة أقلّ، والأزرار حبّة كاملة.
-        xl: '16px',
-        '2xl': '20px',
-        '3xl': '28px',
-        card: '26px',
-        tile: '16px',
-        sheet: '30px',
-      },
       fontFamily: {
         // الوزن في React Native يأتي من العائلة نفسها لا من `font-weight`.
         display: ['Alexandria_700Bold'],
@@ -66,11 +65,23 @@ module.exports = {
         'amount-lg': ['28px', { lineHeight: '36px' }],
         amount: ['15px', { lineHeight: '22px' }],
       },
+      spacing: {
+        // مقياس المسافات الواحد: 4 · 8 · 12 · 16 · 20 · 24 · 32 · 40.
+        // المفاتيح هي أرقام Tailwind نفسها (gap-2 = 8)، مكتوبة صراحةً.
+        1: '4px',
+        2: '8px',
+        3: '12px',
+        4: '16px',
+        5: '20px',
+        6: '24px',
+        8: '32px',
+        10: '40px',
+      },
       boxShadow: {
-        // ظلال واسعة وخفيفة، لا حدود حادّة: هكذا تُفصل البطاقات في المرجع.
-        card: '0 10px 30px -14px rgb(16 16 20 / 0.16)',
-        raised: '0 20px 44px -20px rgb(16 16 20 / 0.26)',
+        // لا ظلّ على السطوح: الفصل بفرق اللون وحدّ 1px بلون rule-strong.
+        // الاستثناءان الوحيدان: الزرّ العائم وورقة الـSheet.
         float: '0 12px 32px -10px rgb(16 16 20 / 0.22)',
+        sheet: '0 20px 44px -20px rgb(16 16 20 / 0.26)',
       },
     },
   },

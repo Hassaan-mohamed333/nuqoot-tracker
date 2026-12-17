@@ -145,18 +145,18 @@ export function EventLedgerScreen() {
         }>
         {error ? (
           <Card variant="danger" className="mb-3" padded={false}>
-            <View className="flex-row-reverse items-center p-3">
+            <View className="gap-2 flex-row-reverse items-center p-3">
               <TriangleAlert size={16} color={palette.debit} />
-              <Text className="mr-2 flex-1 text-right text-caption text-debit">
+              <Text className="flex-1 text-right text-caption text-debit">
                 {error}
               </Text>
             </View>
           </Card>
         ) : data?.offline ? (
           <Card variant="warning" className="mb-3" padded={false}>
-            <View className="flex-row-reverse items-center p-3">
+            <View className="gap-2 flex-row-reverse items-center p-3">
               <CloudOff size={16} color={palette.warn} />
-              <Text className="mr-2 flex-1 text-right text-caption text-ink-soft">
+              <Text className="flex-1 text-right text-caption text-ink-soft">
                 تُعرض نسخة محفوظة على الجهاز.
               </Text>
             </View>
@@ -165,7 +165,7 @@ export function EventLedgerScreen() {
 
         {/* بطاقة المناسبة: نفس بطاقة الرصيد الداكنة في الرئيسية، فالدفتر
             الجماعي يُقرأ كأنه امتداد لها. */}
-        <View className="rounded-3xl bg-cover p-5 shadow-card">
+        <View className="rounded-[8px] border border-rule-strong bg-cover p-5">
           <Text numberOfLines={2} className="text-right font-display text-display text-cover-fg">
             {event.title}
           </Text>
@@ -186,15 +186,15 @@ export function EventLedgerScreen() {
                 {formatAmount(total, currency)}
               </Text>
             </View>
-            <View className="flex-row-reverse items-center rounded-full bg-cover-fg/10 px-3 py-1.5">
+            <View className="gap-2 flex-row-reverse items-center rounded-[8px] bg-cover-fg/10 px-3 py-2">
               <Users size={14} color={palette.onCover} />
-              <Text className="mr-1.5 text-caption font-sans-semibold text-cover-fg">
+              <Text className="text-caption font-sans-semibold text-cover-fg">
                 {participants.length} مشارك
               </Text>
             </View>
           </View>
 
-          <View className="mt-4 flex-row-reverse">
+          <View className="gap-2 mt-4 flex-row-reverse">
             <Button
               title="مصروف جماعي"
               size="sm"
@@ -214,9 +214,9 @@ export function EventLedgerScreen() {
               accessibilityRole="button"
               accessibilityLabel="المشاركون"
               activeScale={0.955}
-              className="mr-2 flex-1 flex-row-reverse items-center justify-center rounded-full border border-cover-fg/25 px-4 py-2.5">
+              className="gap-2 flex-1 flex-row-reverse items-center justify-center rounded-[8px] border border-cover-fg/25 px-4 py-3">
               <Users size={16} color={palette.onCover} />
-              <Text className="mr-2 text-center text-xs font-sans-semibold text-cover-fg">
+              <Text className="text-center text-xs font-sans-semibold text-cover-fg">
                 المشاركون
               </Text>
             </PressableScale>
@@ -234,7 +234,7 @@ export function EventLedgerScreen() {
             />
           ) : null}
 
-          <View className="mt-2 flex-row-reverse">
+          <View className="mt-2 flex-row-reverse gap-2">
             {sharingAvailable() ? (
               <PressableScale
                 onPress={() =>
@@ -243,9 +243,9 @@ export function EventLedgerScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="الأعضاء والدعوة"
                 activeScale={0.955}
-                className="flex-1 flex-row-reverse items-center justify-center rounded-full border border-cover-fg/25 px-4 py-2.5">
+                className="gap-2 flex-1 flex-row-reverse items-center justify-center rounded-[8px] border border-cover-fg/25 px-4 py-3">
                 <Users size={16} color={palette.onCover} />
-                <Text className="mr-2 text-center text-xs font-sans-semibold text-cover-fg">
+                <Text className="text-center text-xs font-sans-semibold text-cover-fg">
                   الأعضاء والدعوة
                 </Text>
               </PressableScale>
@@ -256,11 +256,9 @@ export function EventLedgerScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="تعديل المناسبة"
                 activeScale={0.955}
-                className={`flex-1 flex-row-reverse items-center justify-center rounded-full border border-cover-fg/25 px-4 py-2.5 ${
-                  sharingAvailable() ? 'mr-2' : ''
-                }`}>
+                className="gap-2 flex-1 flex-row-reverse items-center justify-center rounded-[8px] border border-cover-fg/25 px-4 py-3">
                 <Pencil size={16} color={palette.onCover} />
-                <Text className="mr-2 text-center text-xs font-sans-semibold text-cover-fg">
+                <Text className="text-center text-xs font-sans-semibold text-cover-fg">
                   تعديل المناسبة
                 </Text>
               </PressableScale>
@@ -347,7 +345,7 @@ export function EventLedgerScreen() {
               </View>
 
               {/* شريط الرصيد: يجعل حجم الفروق مقروءاً دون قراءة كل رقم. */}
-              <View className="mt-2.5">
+              <View className="mt-3">
                 <BalanceBar
                   ratio={maxAbsNet === 0 ? 0 : Math.abs(balance.net) / maxAbsNet}
                   color={settled ? palette.inkSoft : positive ? palette.credit : palette.debit}
@@ -373,11 +371,11 @@ export function EventLedgerScreen() {
             <FadeSlideIn key={expense.id} index={index}>
               <Card variant="surface" className="mb-2" animate={false}>
                 <View className="flex-row-reverse items-center justify-between">
-                  <View className="flex-1 flex-row-reverse items-center">
-                    <View className="h-9 w-9 items-center justify-center rounded-xl bg-ink/15">
+                  <View className="gap-3 flex-1 flex-row-reverse items-center">
+                    <View className="h-9 w-9 items-center justify-center rounded-[8px] bg-ink/15">
                       <Receipt size={16} color={palette.ink} />
                     </View>
-                    <Text className="mr-2.5 flex-1 text-right text-body font-sans-semibold text-ink">
+                    <Text className="flex-1 text-right text-body font-sans-semibold text-ink">
                       {expense.description}
                     </Text>
                   </View>
@@ -385,7 +383,7 @@ export function EventLedgerScreen() {
                     {formatAmount(expense.amount, expense.currency)}
                   </Text>
                 </View>
-                <Text className="mt-1.5 text-right text-caption text-ink-soft">
+                <Text className="mt-2 text-right text-caption text-ink-soft">
                   دفعها {payerName(expense.payer_participant_id)} ·{' '}
                   {formatDate(expense.occurred_at)} · مقسومة على{' '}
                   {expense.shares.length}

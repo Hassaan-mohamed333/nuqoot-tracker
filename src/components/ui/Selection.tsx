@@ -33,7 +33,7 @@ export function CheckRow({
       accessibilityState={{ checked, disabled }}
       accessibilityLabel={label}
       activeScale={0.985}
-      className={`mb-1 flex-row-reverse items-center rounded-tile px-3 py-2.5 ${
+      className={`gap-3 mb-1 flex-row-reverse items-center rounded-none px-3 py-3 ${
         checked ? 'bg-cover/10' : 'bg-transparent'
       } ${disabled ? 'opacity-40' : ''}`}>
       <AnimatedCheck
@@ -42,7 +42,7 @@ export function CheckRow({
         inactiveColor={palette.ruleStrong}
         markColor={palette.onCover}
       />
-      <View className="mr-3 flex-1">
+      <View className="flex-1">
         <Text className="text-right text-body font-sans-semibold text-ink">
           {label}
         </Text>
@@ -80,7 +80,7 @@ export function RadioRow({
       accessibilityState={{ selected }}
       accessibilityLabel={label}
       activeScale={0.985}
-      className={`mb-1 flex-row-reverse items-center rounded-tile px-3 py-2.5 ${
+      className={`gap-3 mb-1 flex-row-reverse items-center rounded-none px-3 py-3 ${
         selected ? 'bg-cover/10' : 'bg-transparent'
       }`}>
       <View
@@ -89,7 +89,7 @@ export function RadioRow({
         }`}>
         {selected ? <View className="h-2.5 w-2.5 rounded-full bg-cover" /> : null}
       </View>
-      <View className="mr-3 flex-1">
+      <View className="flex-1">
         <Text className="text-right text-body font-sans-semibold text-ink">
           {label}
         </Text>
@@ -120,7 +120,7 @@ export function SegmentedControl<T extends string>({
 }: SegmentedControlProps<T>) {
   return (
     <View
-      className={`flex-row-reverse rounded-full bg-recess p-1 ${
+      className={`flex-row-reverse rounded-[8px] bg-recess p-1 ${
         className ?? ''
       }`}>
       {options.map((option) => {
@@ -133,7 +133,7 @@ export function SegmentedControl<T extends string>({
             accessibilityState={{ selected: active }}
             accessibilityLabel={option.label}
             activeScale={0.97}
-            className={`flex-1 items-center rounded-full py-2.5 ${
+            className={`flex-1 items-center rounded-[8px] py-3 ${
               active ? 'bg-cover' : 'bg-transparent'
             }`}>
             <Text

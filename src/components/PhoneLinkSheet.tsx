@@ -164,7 +164,7 @@ export function PhoneLinkSheet({
           <Text className="mb-2 text-right text-sm font-sans-semibold text-ink">
             الدولة
           </Text>
-          <View className="flex-row-reverse flex-wrap">
+          <View className="gap-2 flex-row-reverse flex-wrap">
             {COUNTRY_CODES.map((country) => {
               const active = country.iso === countryIso;
               return (
@@ -175,7 +175,7 @@ export function PhoneLinkSheet({
                   accessibilityLabel={`${country.label} ${country.dial}`}
                   accessibilityState={{ selected: active }}
                   activeScale={0.95}
-                  className={`mb-2 ml-2 rounded-full px-3 py-1.5 ${
+                  className={`rounded-[8px] px-3 py-2 ${
                     active ? 'bg-cover' : 'border border-rule-strong bg-card'
                   }`}>
                   <Text

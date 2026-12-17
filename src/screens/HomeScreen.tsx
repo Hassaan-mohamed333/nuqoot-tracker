@@ -127,9 +127,9 @@ export function HomeScreen() {
           <RefreshControl refreshing={loading} onRefresh={() => void refresh()} />
         }>
         <View className="flex-row-reverse items-center justify-between">
-          <View className="flex-1 flex-row-reverse items-center">
+          <View className="gap-3 flex-1 flex-row-reverse items-center">
             <BrandLogo width={72} />
-            <View className="mr-3 flex-1">
+            <View className="flex-1">
               {/* التحية بالاسم لا بالبريد: البريد معرّف حساب لا اسم —
                   يطول فيُقصّ، ويُرى ممّن ينظر إلى الشاشة. */}
               <Text className="text-right font-display text-display text-ink">
@@ -147,7 +147,7 @@ export function HomeScreen() {
               </Text>
             </View>
           </View>
-          <View className="flex-row-reverse items-center">
+          <View className="gap-2 flex-row-reverse items-center">
             {archivedTransactions.length + archivedContacts.length > 0 ? (
               <PressableScale
                 onPress={() => navigation.navigate('Archive')}
@@ -156,9 +156,9 @@ export function HomeScreen() {
                   archivedTransactions.length + archivedContacts.length
                 } عنصر)`}
                 activeScale={0.9}
-                className="ml-2 h-11 w-11 items-center justify-center rounded-full border border-rule-strong bg-card">
+                className="h-11 w-11 items-center justify-center rounded-full border border-rule-strong bg-card">
                 <Archive size={20} color={palette.inkSoft} />
-                <View className="absolute -right-1 -top-1 min-w-[18px] items-center rounded-full bg-cover px-1">
+                <View className="absolute -right-1 -top-1 min-w-[18px] items-center rounded-[8px] bg-cover px-1">
                   <Text className="text-[11px] font-sans-semibold text-cover-fg">
                     {archivedTransactions.length + archivedContacts.length}
                   </Text>
@@ -171,7 +171,7 @@ export function HomeScreen() {
               accessibilityRole="button"
               accessibilityLabel="الملف الشخصي"
               activeScale={0.9}
-              className="ml-2 h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-rule-strong bg-cover/15">
+              className="h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-rule-strong bg-cover/15">
               {/* الحرف الأوّل بدل أيقونة عامّة حين لا صورة — أو حين
                   يفشل تحميلها: يميّز الحساب بلحظة نظر، ولا يبدو مكاناً
                   فارغاً ينتظر صورة. */}
@@ -187,9 +187,9 @@ export function HomeScreen() {
         </View>
 
         {offline ? (
-          <View className="mt-3 flex-row-reverse items-center rounded-xl bg-warn/10 p-3">
+          <View className="gap-2 mt-3 flex-row-reverse items-center rounded-[8px] bg-warn/10 p-3">
             <CloudOff size={16} color={palette.warn} />
-            <Text className="mr-2 flex-1 text-right text-xs text-ink-soft">
+            <Text className="flex-1 text-right text-xs text-ink-soft">
               {authDisabled
                 ? 'وضع محلي: البيانات محفوظة على الجهاز. اضبط مفاتيح Supabase للمزامنة.'
                 : 'تعذّر الوصول إلى الخادم. تُعرض آخر نسخة محفوظة على الجهاز.'}
@@ -198,7 +198,7 @@ export function HomeScreen() {
         ) : null}
 
         {!loading && contacts.length === 0 ? (
-          <View className="mt-4 rounded-2xl border border-rule-strong bg-card p-5">
+          <View className="mt-4 rounded-[8px] border border-rule-strong bg-card p-5">
             <Text className="text-right text-base font-sans-semibold text-ink">
               لنبدأ من الصفر
             </Text>
@@ -209,9 +209,9 @@ export function HomeScreen() {
             <Pressable
               onPress={() => navigation.navigate('AddContact')}
               accessibilityRole="button"
-              className="mt-4 flex-row-reverse items-center justify-center rounded-full bg-cover py-3">
+              className="gap-2 mt-4 flex-row-reverse items-center justify-center rounded-[8px] bg-cover py-3">
               <UserPlus size={18} color={palette.onCover} />
-              <Text className="mr-2 text-sm font-sans-semibold text-cover-fg">
+              <Text className="text-sm font-sans-semibold text-cover-fg">
                 إضافة جهة اتصال
               </Text>
             </Pressable>
@@ -219,9 +219,9 @@ export function HomeScreen() {
             <Pressable
               onPress={() => navigation.navigate('AddEvent')}
               accessibilityRole="button"
-              className="mt-2 flex-row-reverse items-center justify-center rounded-full border border-rule-strong bg-card py-3">
+              className="gap-2 mt-2 flex-row-reverse items-center justify-center rounded-[8px] border border-rule-strong bg-card py-3">
               <CalendarPlus size={18} color={palette.ink} />
-              <Text className="mr-2 text-sm font-sans-semibold text-ink">
+              <Text className="text-sm font-sans-semibold text-ink">
                 إضافة مناسبة
               </Text>
             </Pressable>
@@ -242,7 +242,7 @@ export function HomeScreen() {
               activeScale={0.94}
               className="w-[22%] items-center">
               <View
-                className={`h-14 w-14 items-center justify-center rounded-[20px] ${
+                className={`h-14 w-14 items-center justify-center rounded-[8px] ${
                   action.main ? 'bg-cover' : 'border border-rule-strong bg-card'
                 }`}>
                 <action.Icon

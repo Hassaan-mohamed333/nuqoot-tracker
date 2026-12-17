@@ -115,35 +115,35 @@ export function ScanReceiptScreen() {
 
   return (
     <ScrollView className="flex-1 bg-paper" contentContainerClassName="p-4 pb-10">
-      <View className="flex-row-reverse">
+      <View className="gap-2 flex-row-reverse">
         <Pressable
           onPress={() => void capture()}
           disabled={busy}
           accessibilityRole="button"
-          className="flex-1 flex-row-reverse items-center justify-center rounded-full bg-cover py-3">
+          className="gap-2 flex-1 flex-row-reverse items-center justify-center rounded-[8px] bg-cover py-3">
           <Camera size={18} color={palette.onCover} />
-          <Text className="mr-2 text-sm font-sans-semibold text-cover-fg">تصوير إيصال</Text>
+          <Text className="text-sm font-sans-semibold text-cover-fg">تصوير إيصال</Text>
         </Pressable>
         <Pressable
           onPress={() => void pick()}
           disabled={busy}
           accessibilityRole="button"
-          className="mr-2 flex-1 flex-row-reverse items-center justify-center rounded-full border border-rule-strong bg-card py-3">
+          className="gap-2 flex-1 flex-row-reverse items-center justify-center rounded-[8px] border border-rule-strong bg-card py-3">
           <ImageIcon size={18} color={palette.ink} />
-          <Text className="mr-2 text-sm font-sans-semibold text-ink">من المعرض</Text>
+          <Text className="text-sm font-sans-semibold text-ink">من المعرض</Text>
         </Pressable>
       </View>
 
       {imageUri ? (
         <Image
           source={{ uri: imageUri }}
-          className="mt-4 h-64 w-full rounded-2xl"
+          className="mt-4 h-64 w-full rounded-[8px]"
           resizeMode="contain"
         />
       ) : (
         // بدل صفحة فاضية: إطار مرشد وثلاث نصائح تُحسّن القراءة.
-        <View className="mt-4 items-center rounded-3xl bg-cover p-6">
-          <View className="h-52 w-44 items-center justify-center rounded-2xl border-2 border-dashed border-cover-fg">
+        <View className="mt-4 items-center rounded-[8px] bg-cover p-6">
+          <View className="h-52 w-44 items-center justify-center rounded-[8px] border-2 border-dashed border-cover-fg">
             <ScanLine size={36} color={palette.onCover} />
             <Text className="mt-3 text-center text-sm text-cover-fg">
               ضع الإيصال داخل الإطار
@@ -169,16 +169,16 @@ export function ScanReceiptScreen() {
       ) : null}
 
       {error ? (
-        <View className="mt-4 flex-row-reverse items-center rounded-xl bg-warn/10 p-3">
+        <View className="gap-2 mt-4 flex-row-reverse items-center rounded-[8px] bg-warn/10 p-3">
           <TriangleAlert size={16} color={palette.warn} />
-          <Text className="mr-2 flex-1 text-right text-xs text-ink-soft">
+          <Text className="flex-1 text-right text-xs text-ink-soft">
             {error}
           </Text>
         </View>
       ) : null}
 
       {scan ? (
-        <View className="mt-4 rounded-2xl border border-rule-strong bg-card p-4">
+        <View className="mt-4 rounded-[8px] border border-rule-strong bg-card p-4">
           <Text className="text-right text-sm font-sans-semibold text-ink">
             ما قرأناه
           </Text>
@@ -211,9 +211,9 @@ export function ScanReceiptScreen() {
         <Pressable
           onPress={() => continueToForm(true)}
           accessibilityRole="button"
-          className="mt-3 flex-row-reverse items-center justify-center rounded-full border border-cover-deep/50 bg-cover/20 py-3">
+          className="gap-2 mt-3 flex-row-reverse items-center justify-center rounded-[8px] border border-cover-deep/50 bg-cover/20 py-3">
           <Split size={16} color={palette.ink} />
-          <Text className="mr-2 text-base font-sans-semibold text-ink">
+          <Text className="text-base font-sans-semibold text-ink">
             تقسيم الفاتورة مع أفراد
           </Text>
         </Pressable>

@@ -274,9 +274,9 @@ export function AddSharedExpenseScreen() {
 
       {loadError ? (
         <Card variant="danger" className="mt-6" padded={false} animate={false}>
-          <View className="flex-row-reverse items-center p-3">
+          <View className="gap-2 flex-row-reverse items-center p-3">
             <TriangleAlert size={16} color={palette.debit} />
-            <Text className="mr-2 flex-1 text-right text-caption text-debit">
+            <Text className="flex-1 text-right text-caption text-debit">
               تعذّر تحميل المشاركين: {loadError}
             </Text>
           </View>
@@ -289,9 +289,9 @@ export function AddSharedExpenseScreen() {
           className="mt-6"
           padded={false}
           animate={false}>
-          <View className="flex-row-reverse items-center p-3">
+          <View className="gap-2 flex-row-reverse items-center p-3">
             <CloudOff size={16} color={palette.warn} />
-            <Text className="mr-2 flex-1 text-right text-caption text-ink-soft">
+            <Text className="flex-1 text-right text-caption text-ink-soft">
               نسخة محلية: تعذّر الوصول للخادم، والاختيار يجري على آخر قائمة
               مشاركين محفوظة على الجهاز.
             </Text>
@@ -361,7 +361,7 @@ export function AddSharedExpenseScreen() {
                           keyboardType="decimal-pad"
                           placeholder="0"
                           placeholderTextColor={palette.inkSoft}
-                          className="w-24 rounded-xl border border-rule-strong bg-card px-2 py-1.5 text-right text-body text-ink"
+                          className="w-24 rounded-field border border-rule-strong bg-card px-2 py-2 text-right text-body text-ink"
                         />
                       ) : included && share !== undefined ? (
                         <Text className="text-body font-sans-semibold text-ink">
@@ -383,7 +383,7 @@ export function AddSharedExpenseScreen() {
                   trackColor={palette.ruleStrong}
                 />
                 <Text
-                  className={`mt-1.5 text-right text-caption ${
+                  className={`mt-2 text-right text-caption ${
                     sharesValid ? 'text-ink-soft' : 'text-debit'
                   }`}>
                   مجموع الحصص {formatAmount(sharesTotal, DEFAULT_CURRENCY)} من{' '}

@@ -8,15 +8,15 @@ import { sv } from '@/lib/variants';
 const card = sv({
   // بلا حشوة في الأساس: لو وضعناها هنا لاجتمع `p-4` مع `p-2` القادم من
   // المستدعي، ولا يفوز الأخير في السلسلة بل ترتيبُ قواعد Tailwind.
-  base: 'rounded-card',
+  base: 'rounded-[8px]',
   variants: {
     variant: {
-      /** السطح العادي: حدّ شعري مع ظلّ خفيف، ليُفصل عن أرضية بلونه. */
-      surface: 'border border-rule-strong bg-card shadow-card',
+      /** السطح العادي: حدّ شعري بلون rule-strong، ليُفصل عن الأرضية بلا ظلّ. */
+      surface: 'border border-rule-strong bg-card',
       /** لوح غائر: أغمق قليلاً من الأرضية، لتجميع عناصر داخل الشاشة. */
       panel: 'bg-recess',
       /** مرتفع: للبطاقة التي تحمل الرقم الأهم. */
-      raised: 'border border-rule-strong bg-card shadow-raised',
+      raised: 'border border-rule-strong bg-card',
       /** زجاجي: فوق خلفية ملوّنة أو متدرّجة. */
       glass: 'border border-cover-fg/30 bg-cover-fg/12',
       outline: 'border border-rule-strong bg-transparent',

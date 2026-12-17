@@ -240,9 +240,9 @@ export function AddTransactionScreen() {
         {/* تقسيم الفاتورة: الفاتورة الواحدة تصير حركةً لكل مشارك، فتظهر
             حصّة كلٍّ في دفتره ورصيده مباشرة. */}
         <Card variant="panel" animate={false}>
-          <View className="flex-row-reverse items-center">
+          <View className="gap-2 flex-row-reverse items-center">
             <Split size={16} color={palette.ink} />
-            <Text className="mr-2 flex-1 text-right text-body font-sans-semibold text-ink">
+            <Text className="flex-1 text-right text-body font-sans-semibold text-ink">
               تقسيم الفاتورة مع أفراد
             </Text>
           </View>
@@ -340,7 +340,7 @@ export function AddTransactionScreen() {
           ) : (
             // شرائح تلتفّ على أكثر من سطر بدل قايمة طويلة بأزرار اختيار:
             // الاسم الطويل يُقطع بسطر، والمحدّد يمتلئ بالكهرماني.
-            <View className="flex-row-reverse flex-wrap p-1">
+            <View className="gap-2 flex-row-reverse flex-wrap p-1">
               {sortedContacts.map((contact) => {
                 const selected = contactId === contact.id;
                 return (
@@ -351,7 +351,7 @@ export function AddTransactionScreen() {
                     accessibilityState={{ selected }}
                     accessibilityLabel={contact.full_name}
                     activeScale={0.95}
-                    className={`mb-2 ml-2 h-11 max-w-full flex-row-reverse items-center rounded-full border px-4 ${
+                    className={`h-11 max-w-full flex-row-reverse items-center gap-2 rounded-[8px] border px-4 ${
                       selected
                         ? 'border-cover-deep/70 bg-cover'
                         : 'border-rule-strong bg-card'
@@ -362,7 +362,7 @@ export function AddTransactionScreen() {
                     <Text
                       numberOfLines={1}
                       className={`text-sm font-sans-semibold ${
-                        selected ? 'mr-1.5 text-cover-fg' : 'text-ink'
+                        selected ? 'text-cover-fg' : 'text-ink'
                       }`}>
                       {contact.full_name}
                     </Text>
@@ -423,9 +423,9 @@ export function AddTransactionScreen() {
         <FadeSlideIn index={6} className="mt-4">
           {/* مسار المصروف المشترك: بنفسجي، هوية المناسبات في التطبيق. */}
           <Card variant="secondary" animate={false}>
-            <View className="flex-row-reverse items-center">
+            <View className="gap-2 flex-row-reverse items-center">
               <Users size={16} color={palette.ink} />
-              <Text className="mr-2 text-right text-body font-sans-semibold text-ink">
+              <Text className="text-right text-body font-sans-semibold text-ink">
                 مصروف مشترك؟
               </Text>
             </View>
@@ -450,9 +450,9 @@ export function AddTransactionScreen() {
       {receiptUri ? (
         <FadeSlideIn index={7} className="mt-6">
           <Card variant="primary" animate={false} padded={false}>
-            <View className="flex-row-reverse items-center p-3">
+            <View className="gap-2 flex-row-reverse items-center p-3">
               <Paperclip size={16} color={palette.ink} />
-              <Text className="mr-2 flex-1 text-right text-caption text-ink">
+              <Text className="flex-1 text-right text-caption text-ink">
                 {isSupabaseReady()
                   ? 'إيصال مرفق — يُرفع عند الحفظ.'
                   : 'إيصال مرفق — يحتاج Supabase ليُرفع.'}
@@ -506,7 +506,7 @@ function DirectionOption({
       accessibilityState={{ selected: active }}
       accessibilityLabel={`${label} — ${hint}`}
       activeScale={0.965}
-      className={`flex-1 items-center rounded-card border p-3 ${
+      className={`flex-1 items-center rounded-[8px] border p-3 ${
         active ? activeClass : 'border-rule-strong bg-card'
       }`}>
       {icon}
@@ -540,9 +540,9 @@ function PillAction({
       accessibilityRole="button"
       accessibilityLabel={label}
       activeScale={0.94}
-      className="h-10 flex-row-reverse items-center rounded-full border border-cover-deep/50 bg-cover/10 px-4">
+      className="gap-1 h-10 flex-row-reverse items-center rounded-[8px] border border-cover-deep/50 bg-cover/10 px-4">
       {icon}
-      <Text className="mr-1 text-caption font-sans-semibold text-ink">{label}</Text>
+      <Text className="text-caption font-sans-semibold text-ink">{label}</Text>
     </PressableScale>
   );
 }

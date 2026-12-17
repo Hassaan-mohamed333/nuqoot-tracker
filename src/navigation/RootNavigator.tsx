@@ -68,7 +68,7 @@ function TabIcon({
 }) {
   return (
     <View
-      className={`items-center justify-center rounded-full px-5 py-1 ${
+      className={`items-center justify-center rounded-[8px] px-5 py-1 ${
         focused ? 'bg-cover-deep' : 'bg-transparent'
       }`}>
       {children}

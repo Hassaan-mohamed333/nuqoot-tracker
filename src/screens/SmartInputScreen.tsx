@@ -154,9 +154,9 @@ export function SmartInputScreen() {
       className="flex-1 bg-paper"
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView className="flex-1" contentContainerClassName="p-4 pb-10">
-        <View className="flex-row-reverse items-center">
+        <View className="gap-2 flex-row-reverse items-center">
           <Sparkles size={18} color={palette.ink} />
-          <Text className="mr-2 text-right text-base font-sans-semibold text-ink">
+          <Text className="text-right text-base font-sans-semibold text-ink">
             اكتب أو تكلّم
           </Text>
         </View>
@@ -174,13 +174,13 @@ export function SmartInputScreen() {
         />
 
         {/* أمثلة بنقرة واحدة: تملأ الحقل فتُظهر ما يفهمه التحليل. */}
-        <View className="mt-3 flex-row-reverse flex-wrap">
+        <View className="gap-2 mt-3 flex-row-reverse flex-wrap">
           {EXAMPLES.slice(0, 3).map((example) => (
             <Pressable
               key={example}
               onPress={() => setText(example)}
               accessibilityRole="button"
-              className="mb-2 ml-2 rounded-full border border-rule-strong bg-card px-3 py-2">
+              className="rounded-[8px] border border-rule-strong bg-card px-3 py-2">
               <Text className="text-caption font-sans-semibold text-ink-soft">
                 {example}
               </Text>
@@ -188,7 +188,7 @@ export function SmartInputScreen() {
           ))}
         </View>
 
-        <View className="mt-3 flex-row-reverse">
+        <View className="gap-2 mt-3 flex-row-reverse">
           <Button
             title="تحليل"
             onPress={() => void runParse({ text })}
@@ -207,7 +207,7 @@ export function SmartInputScreen() {
             disabled={busy}
             accessibilityRole="button"
             accessibilityLabel={recording ? 'إيقاف التسجيل' : 'تسجيل صوتي'}
-            className={`mr-2 h-14 w-14 items-center justify-center rounded-full ${
+            className={`h-14 w-14 items-center justify-center rounded-full ${
               recording ? 'bg-debit' : 'border border-rule-strong bg-card'
             }`}>
             {recording ? (
@@ -225,16 +225,16 @@ export function SmartInputScreen() {
         ) : null}
 
         {notice ? (
-          <View className="mt-4 flex-row-reverse items-center rounded-xl bg-warn/10 p-3">
+          <View className="gap-2 mt-4 flex-row-reverse items-center rounded-[8px] bg-warn/10 p-3">
             <TriangleAlert size={16} color={palette.warn} />
-            <Text className="mr-2 flex-1 text-right text-xs text-ink-soft">
+            <Text className="flex-1 text-right text-xs text-ink-soft">
               {notice}
             </Text>
           </View>
         ) : null}
 
         {result ? (
-          <View className="mt-4 rounded-2xl border border-rule-strong bg-card p-4">
+          <View className="mt-4 rounded-[8px] border border-rule-strong bg-card p-4">
             <Text className="text-right text-sm font-sans-semibold text-ink">
               ما فهمناه
             </Text>
@@ -277,7 +277,7 @@ export function SmartInputScreen() {
             <Pressable
               onPress={applyToForm}
               accessibilityRole="button"
-              className="mt-4 items-center rounded-full bg-cover py-3">
+              className="mt-4 items-center rounded-[8px] bg-cover py-3">
               <Text className="text-base font-sans-semibold text-cover-fg">
                 مراجعة في النموذج
               </Text>

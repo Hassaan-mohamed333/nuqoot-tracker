@@ -44,7 +44,7 @@ export function TransactionCard({
   const iconColor = isIncoming ? palette.debit : palette.credit;
 
   return (
-    <View className="mb-2 rounded-2xl border border-rule-strong bg-card p-3">
+    <View className="mb-2 rounded-none border border-rule-strong bg-card p-3">
     <View className="flex-row-reverse items-center">
       <View className={`h-10 w-10 items-center justify-center rounded-full ${chipBg}`}>
         <Icon size={20} color={iconColor} />
@@ -63,9 +63,9 @@ export function TransactionCard({
           {transaction.note ? ` · ${transaction.note}` : ''}
         </Text>
         {eventTitle ? (
-          <View className="mt-1 flex-row-reverse items-center">
+          <View className="gap-1 mt-1 flex-row-reverse items-center">
             <CalendarDays size={12} color={palette.inkSoft} />
-            <Text numberOfLines={1} className="mr-1 text-right text-xs text-ink-soft">
+            <Text numberOfLines={1} className="text-right text-xs text-ink-soft">
               {eventTitle}
             </Text>
           </View>
@@ -87,16 +87,16 @@ export function TransactionCard({
     </View>
 
       {onEdit || onDelete ? (
-        <View className="mt-1 flex-row-reverse items-center justify-end">
+        <View className="gap-2 mt-1 flex-row-reverse items-center justify-end">
           {onEdit ? (
             <Pressable
               onPress={onEdit}
               accessibilityRole="button"
               accessibilityLabel="تعديل الحركة"
               hitSlop={8}
-              className="h-8 flex-row-reverse items-center rounded-full bg-recess px-3">
+              className="gap-2 h-8 flex-row-reverse items-center rounded-[8px] bg-recess px-3">
               <Pencil size={14} color={palette.inkSoft} />
-              <Text className="mr-1.5 text-caption font-sans-semibold text-ink-soft">تعديل</Text>
+              <Text className="text-caption font-sans-semibold text-ink-soft">تعديل</Text>
             </Pressable>
           ) : null}
           {onDelete ? (
@@ -105,9 +105,9 @@ export function TransactionCard({
               accessibilityRole="button"
               accessibilityLabel="حذف الحركة"
               hitSlop={8}
-              className="mr-2 h-8 flex-row-reverse items-center rounded-full bg-debit/10 px-3">
+              className="gap-2 h-8 flex-row-reverse items-center rounded-[8px] bg-debit/10 px-3">
               <Trash2 size={14} color={palette.debit} />
-              <Text className="mr-1.5 text-caption font-sans-semibold text-debit">أرشفة</Text>
+              <Text className="text-caption font-sans-semibold text-debit">أرشفة</Text>
             </Pressable>
           ) : null}
         </View>

@@ -128,7 +128,7 @@ export function ContactsListScreen() {
         </IconButton>
       </View>
 
-      <View className="mx-4 mt-3 flex-row-reverse items-center rounded-full border border-rule-strong bg-card px-4">
+      <View className="mx-4 mt-3 flex-row-reverse items-center rounded-[8px] border border-rule-strong bg-card px-4">
         <Search size={16} color={palette.inkSoft} />
         <TextInput
           value={query}
@@ -136,7 +136,7 @@ export function ContactsListScreen() {
           placeholder="ابحث بالاسم أو الهاتف"
           placeholderTextColor={palette.inkFaint}
           returnKeyType="search"
-          className="mx-2 flex-1 py-2.5 text-right text-body text-ink"
+          className="mx-2 flex-1 py-3 text-right text-body text-ink"
         />
         {query.length > 0 ? (
           <Pressable
@@ -158,7 +158,7 @@ export function ContactsListScreen() {
         horizontal
         showsHorizontalScrollIndicator={false}
         className="mt-3 max-h-11 grow-0"
-        contentContainerClassName="flex-row-reverse px-4">
+        contentContainerClassName="flex-row-reverse gap-2 px-4">
         {chips.map((chip) => {
           const isActive = filter === chip.key;
           return (
@@ -169,7 +169,7 @@ export function ContactsListScreen() {
               accessibilityState={{ selected: isActive }}
               accessibilityLabel={`${chip.label}، ${chip.count}`}
               activeScale={0.94}
-              className={`ml-2 h-10 flex-row-reverse items-center gap-1.5 rounded-full px-4 ${
+              className={`h-10 flex-row-reverse items-center gap-2 rounded-[8px] px-4 ${
                 isActive ? 'bg-cover' : 'border border-rule-strong bg-card'
               }`}>
               <Text
@@ -210,7 +210,7 @@ export function ContactsListScreen() {
           onScrollToIndexFailed={() => undefined}
           renderSectionHeader={({ section }) => (
             // خلفية مصمتة: العناوين لاصقة، فبدونها يمرّ المحتوى تحتها ظاهراً.
-            <View className="bg-paper py-1.5">
+            <View className="bg-paper py-2">
               <Text className="text-right text-sm font-sans-semibold text-ink">
                 {section.letter}
               </Text>

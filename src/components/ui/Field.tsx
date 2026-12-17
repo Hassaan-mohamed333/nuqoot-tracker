@@ -84,8 +84,8 @@ export function Field({
           },
           ringStyle,
         ]}
-        className="flex-row-reverse items-center rounded-tile bg-card px-4">
-        {icon ? <View className="ml-2">{icon}</View> : null}
+        className="flex-row-reverse items-center gap-2 rounded-field bg-card px-4">
+        {icon ? <View>{icon}</View> : null}
         <TextInput
           {...rest}
           onFocus={(event) => {
@@ -107,11 +107,11 @@ export function Field({
       </Animated.View>
 
       {error ? (
-        <Text className="mt-1.5 text-right text-caption text-debit">
+        <Text className="mt-2 text-right text-caption text-debit">
           {error}
         </Text>
       ) : hint ? (
-        <Text className="mt-1.5 text-right text-caption text-ink-soft">
+        <Text className="mt-2 text-right text-caption text-ink-soft">
           {hint}
         </Text>
       ) : null}

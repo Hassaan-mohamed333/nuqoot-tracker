@@ -124,7 +124,7 @@ export function AddEventScreen() {
         <Text className="mb-2 mt-6 text-right text-sm font-sans-semibold text-ink">
           النوع
         </Text>
-        <View className="flex-row-reverse flex-wrap">
+        <View className="gap-2 flex-row-reverse flex-wrap">
           {EVENT_TYPES.map((item) => {
             const isActive = eventType === item.key;
             return (
@@ -132,7 +132,7 @@ export function AddEventScreen() {
                 key={item.key}
                 onPress={() => setEventType(item.key)}
                 accessibilityRole="button"
-                className={`mb-2 ml-2 h-10 items-center justify-center rounded-full px-4 ${
+                className={`h-10 items-center justify-center rounded-[8px] px-4 ${
                   isActive ? 'bg-cover' : 'border border-rule-strong bg-card'
                 }`}>
                 <Text
@@ -157,11 +157,11 @@ export function AddEventScreen() {
         <Text className="mb-2 mt-6 text-right text-sm font-sans-semibold text-ink">
           صاحب المناسبة (اختياري)
         </Text>
-        <View className="rounded-2xl border border-rule-strong bg-card p-2">
+        <View className="rounded-[8px] border border-rule-strong bg-card p-2">
           <Pressable
             onPress={() => setHostContactId(null)}
             accessibilityRole="button"
-            className={`mb-1 flex-row-reverse items-center justify-between rounded-xl px-3 py-2 ${
+            className={`mb-1 flex-row-reverse items-center justify-between rounded-none px-3 py-2 ${
               hostContactId === null ? 'bg-cover/10' : ''
             }`}>
             <Text className="text-right text-sm text-ink">بدون تحديد</Text>
@@ -178,7 +178,7 @@ export function AddEventScreen() {
                 key={contact.id}
                 onPress={() => setHostContactId(contact.id)}
                 accessibilityRole="button"
-                className={`mb-1 flex-row-reverse items-center justify-between rounded-xl px-3 py-2 ${
+                className={`mb-1 flex-row-reverse items-center justify-between rounded-none px-3 py-2 ${
                   hostContactId === contact.id ? 'bg-cover/10' : ''
                 }`}>
                 <Text className="text-right text-sm text-ink">

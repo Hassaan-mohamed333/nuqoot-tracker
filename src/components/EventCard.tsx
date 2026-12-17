@@ -75,22 +75,22 @@ export function EventCard({
       onPress={onPress}
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={`${event.title}، ${EVENT_LABELS[event.event_type]}، ${formatDate(event.event_date)}`}
-      className="mb-2 flex-row-reverse items-center rounded-card border border-rule-strong bg-card p-3">
+      className="mb-2 flex-row-reverse items-center rounded-none border border-rule-strong bg-card p-3">
       <View
-        className={`h-[60px] w-[54px] items-center justify-center rounded-2xl ${dateTone}`}>
+        className={`h-[60px] w-[54px] items-center justify-center rounded-[8px] ${dateTone}`}>
         <Text className={`text-xl font-mono ${dateText}`}>{day}</Text>
         <Text className={`text-caption ${dateText}`}>{month}</Text>
       </View>
 
       <View className="mx-3 min-w-0 flex-1">
-        <View className="flex-row-reverse items-center">
+        <View className="gap-2 flex-row-reverse items-center">
           <Text
             numberOfLines={1}
             className="flex-shrink text-right text-base font-sans-semibold text-ink">
             {event.title}
           </Text>
           <View
-            className={`mr-2 rounded-full px-2 py-0.5 ${EVENT_CHIP_BG[event.event_type]}`}>
+            className={`rounded-[8px] px-2 py-1 ${EVENT_CHIP_BG[event.event_type]}`}>
             <Text
               className={`text-caption font-sans-semibold ${EVENT_CHIP_TEXT[event.event_type]}`}>
               {EVENT_LABELS[event.event_type]}
@@ -99,22 +99,22 @@ export function EventCard({
         </View>
 
         {event.location ? (
-          <View className="mt-1 flex-row-reverse items-center">
+          <View className="gap-1 mt-1 flex-row-reverse items-center">
             <MapPin size={13} color={palette.inkSoft} />
             <Text
               numberOfLines={1}
-              className="mr-1 flex-1 text-right text-xs text-ink-soft">
+              className="flex-1 text-right text-xs text-ink-soft">
               {event.location}
             </Text>
           </View>
         ) : null}
 
         {hostName ? (
-          <View className="mt-1 flex-row-reverse items-center">
+          <View className="gap-1 mt-1 flex-row-reverse items-center">
             <Users size={13} color={palette.inkSoft} />
             <Text
               numberOfLines={1}
-              className="mr-1 flex-1 text-right text-xs text-ink-soft">
+              className="flex-1 text-right text-xs text-ink-soft">
               {hostName}
             </Text>
           </View>

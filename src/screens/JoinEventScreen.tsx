@@ -73,7 +73,7 @@ export function JoinEventScreen() {
         </View>
 
         {!available ? (
-          <View className="mt-6 rounded-2xl border border-rule-strong bg-card p-3">
+          <View className="mt-6 rounded-[8px] border border-rule-strong bg-card p-3">
             <Text className="text-right text-xs text-ink-soft">
               المشاركة تحتاج حساباً متصلاً. سجّل الدخول بحسابك ثم أعد المحاولة.
             </Text>

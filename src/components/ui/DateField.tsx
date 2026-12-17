@@ -74,7 +74,7 @@ export function DateField({
         ) : null}
 
         <View
-          className={`flex-row-reverse items-center rounded-tile border bg-card px-4 ${
+          className={`flex-row-reverse items-center rounded-field border bg-card px-4 ${
             error ? 'border-debit' : 'border-rule-strong'
           }`}>
           <CalendarDays size={18} color={palette.inkSoft} />
@@ -90,11 +90,11 @@ export function DateField({
         </View>
 
         {error ? (
-          <Text className="mt-1.5 text-right text-caption text-debit">
+          <Text className="mt-2 text-right text-caption text-debit">
             {error}
           </Text>
         ) : hint ? (
-          <Text className="mt-1.5 text-right text-caption text-ink-soft">
+          <Text className="mt-2 text-right text-caption text-ink-soft">
             {hint}
           </Text>
         ) : null}
@@ -115,7 +115,7 @@ export function DateField({
           onPress={isWeb ? undefined : () => setShowPicker(true)}
           accessibilityRole="button"
           accessibilityLabel={accessibilityLabel ?? label ?? 'اختيار تاريخ'}
-          className={`flex-row-reverse items-center justify-between rounded-tile border bg-card px-4 py-3 ${
+          className={`flex-row-reverse items-center justify-between rounded-field border bg-card px-4 py-3 ${
             error ? 'border-debit' : 'border-rule-strong'
           }`}>
           <Text
@@ -157,17 +157,17 @@ export function DateField({
         <Pressable
           onPress={() => setShowPicker(false)}
           accessibilityRole="button"
-          className="mt-1 self-start rounded-full bg-recess px-4 py-1.5">
+          className="mt-1 self-start rounded-[8px] bg-recess px-4 py-2">
           <Text className="text-xs font-sans-semibold text-ink">تم</Text>
         </Pressable>
       ) : null}
 
       {error ? (
-        <Text className="mt-1.5 text-right text-caption text-debit">
+        <Text className="mt-2 text-right text-caption text-debit">
           {error}
         </Text>
       ) : hint ? (
-        <Text className="mt-1.5 text-right text-caption text-ink-soft">
+        <Text className="mt-2 text-right text-caption text-ink-soft">
           {hint}
         </Text>
       ) : null}

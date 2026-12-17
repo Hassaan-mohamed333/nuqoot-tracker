@@ -4,11 +4,11 @@ import { PressableScale } from '@/components/motion';
 import { sv } from '@/lib/variants';
 
 const iconButton = sv({
-  base: 'items-center justify-center rounded-full',
+  base: 'items-center justify-center',
   variants: {
     variant: {
       /** دائرة بيضاء: أكثر أزرار المرجع شيوعاً (رجوع، تالٍ، قائمة). */
-      surface: 'bg-card shadow-card',
+      surface: 'border border-rule-strong bg-card',
       /** دائرة داكنة للإجراء الرئيسي. */
       primary: 'bg-cover',
       /** لوح غائر، للأزرار داخل بطاقة فاتحة. */
@@ -17,9 +17,9 @@ const iconButton = sv({
       ghost: 'bg-transparent',
     },
     size: {
-      sm: 'h-9 w-9',
-      md: 'h-11 w-11',
-      lg: 'h-14 w-14',
+      sm: 'h-9 w-9 rounded-[8px]',
+      md: 'h-11 w-11 rounded-full',
+      lg: 'h-14 w-14 rounded-[8px]',
     },
   },
   defaultVariants: { variant: 'surface', size: 'md' },

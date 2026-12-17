@@ -58,9 +58,9 @@ export function AssistantModal({
   return (
     <Sheet visible={visible} onClose={onClose} dismissable={!loading}>
       <View className="flex-row-reverse items-center justify-between">
-        <View className="flex-row-reverse items-center">
+        <View className="gap-2 flex-row-reverse items-center">
           <Sparkles size={18} color={palette.ink} />
-          <Text className="mr-2 text-right font-display text-title text-ink">المساعد</Text>
+          <Text className="text-right font-display text-title text-ink">المساعد</Text>
         </View>
         <PressableScale
           onPress={onClose}
@@ -91,7 +91,7 @@ export function AssistantModal({
               <Text className="mt-1 text-right text-body font-sans-semibold text-ink">
                 {pending.description}
               </Text>
-              <View className="mt-3 flex-row-reverse">
+              <View className="gap-2 mt-3 flex-row-reverse">
                 <Button
                   title="تأكيد"
                   size="sm"
@@ -103,7 +103,6 @@ export function AssistantModal({
                   variant="ghost"
                   size="sm"
                   block={false}
-                  className="mr-2"
                   onPress={cancelPending}
                 />
               </View>
@@ -111,16 +110,16 @@ export function AssistantModal({
           ) : null}
 
           {loading ? (
-            <View className="mt-3 flex-row-reverse items-center">
+            <View className="gap-2 mt-3 flex-row-reverse items-center">
               <ActivityIndicator color={palette.ink} />
-              <Text className="mr-2 text-right text-caption text-ink-soft">
+              <Text className="text-right text-caption text-ink-soft">
                 جارٍ التفكير…
               </Text>
             </View>
           ) : null}
         </ScrollView>
 
-        <View className="mt-3 flex-row-reverse items-center rounded-full border border-rule-strong bg-card px-4">
+        <View className="gap-1 mt-3 flex-row-reverse items-center rounded-[8px] border border-rule-strong bg-card px-4">
           <TextInput
             value={draft}
             onChangeText={setDraft}
@@ -139,7 +138,7 @@ export function AssistantModal({
             accessibilityLabel="إرسال"
             accessibilityState={{ disabled: loading || draft.trim().length === 0 }}
             activeScale={0.9}
-            className={`ml-1 h-9 w-9 items-center justify-center rounded-full bg-cover ${
+            className={`h-9 w-9 items-center justify-center rounded-full bg-cover ${
               loading || draft.trim().length === 0 ? 'opacity-40' : ''
             }`}>
             <Send size={16} color={palette.onCover} />
@@ -160,7 +159,7 @@ function MessageRow({ message }: { message: AssistantMessage }) {
       // في التخطيط العربي تُعرض رسائل المستخدم على اليسار والواردة على
       // اليمين حيث تبدأ القراءة — عكس الإنجليزية. `self-end` في حاوية
       // RTL هو اليسار، فالاتجاه يتبع اللغة تلقائياً بلا شرط منفصل.
-      className={`mt-2 max-w-[85%] rounded-2xl px-3 py-2 ${
+      className={`mt-2 max-w-[85%] rounded-[8px] px-3 py-2 ${
         isUser ? 'self-end bg-cover' : 'self-start bg-recess'
       }`}>
       <Text
@@ -185,7 +184,7 @@ function ActionCard({ message }: { message: AssistantMessage }) {
       animate={false}
       padded={false}
       className="mt-2">
-      <View className="flex-row-reverse items-center p-3">
+      <View className="gap-2 flex-row-reverse items-center p-3">
         {message.status === 'running' ? (
           <ActivityIndicator size="small" color={palette.ink} />
         ) : failed || cancelled ? (
@@ -193,7 +192,7 @@ function ActionCard({ message }: { message: AssistantMessage }) {
         ) : (
           <Check size={16} color={palette.credit} />
         )}
-        <Text className="mr-2 flex-1 text-right text-caption text-ink">
+        <Text className="flex-1 text-right text-caption text-ink">
           {message.text}
         </Text>
       </View>

@@ -56,9 +56,9 @@ export function Sheet({
           entering={SlideInDown.springify().damping(20).stiffness(180)}
           exiting={SlideOutDown.duration(MOTION.duration)}
           style={{ paddingBottom: insets.bottom + 16 }}
-          className="rounded-t-sheet bg-card px-4 pt-3 shadow-raised">
+          className="rounded-t-sheet border border-b-0 border-rule-strong bg-card px-4 pt-3 shadow-sheet">
           {/* مقبض السحب: إشارة بصرية أن الورقة تُغلق بالسحب للأسفل. */}
-          <View className="mb-3 h-1 w-10 self-center rounded-full bg-rule-strong" />
+          <View className="mb-3 h-1 w-10 self-center rounded-[8px] bg-rule-strong" />
 
           {title ? (
             <View className="mb-3 flex-row-reverse items-center justify-between">
@@ -121,7 +121,7 @@ export function Dialog({
         <Animated.View
           entering={FadeIn.duration(200).delay(40)}
           exiting={FadeOut.duration(140)}
-          className="w-full rounded-card bg-card p-5 shadow-raised">
+          className="w-full rounded-sheet border border-rule-strong bg-card p-5 shadow-sheet">
           <Text className="text-right font-display text-title text-ink">{title}</Text>
           {message ? (
             <Text className="mt-2 text-right text-body text-ink-soft">

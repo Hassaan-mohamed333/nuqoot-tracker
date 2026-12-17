@@ -62,7 +62,7 @@ function BootScreen({ onSkip }: { onSkip: () => void }) {
           <Pressable
             onPress={onSkip}
             accessibilityRole="button"
-            className="mt-3 rounded-2xl border border-rule-strong bg-card px-5 py-2.5">
+            className="mt-3 rounded-[8px] border border-rule-strong bg-card px-5 py-3">
             <Text className="text-sm font-sans-semibold text-ink">
               متابعة إلى شاشة الدخول
             </Text>
