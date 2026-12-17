@@ -61,6 +61,9 @@
       "expo-font",
       "expo-secure-store"
     ],
+    "extra": {
+      "privacyPolicyUrl": "https://hassaan-mohamed333.github.io/nuqoot-tracker/privacy.html"
+    },
     "experiments": {
       "baseUrl": "/nuqoot-tracker"
     }
