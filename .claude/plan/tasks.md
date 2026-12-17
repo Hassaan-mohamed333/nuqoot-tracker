@@ -209,16 +209,19 @@
 
 - المرحلة: ١ — الرموز والخطوط
 - الوكيل: `ui-implementer`
-- الملفات: `global.css`, `tailwind.config.js`, `src/lib/palette.ts`, `tests/theme.test.ts`, `src`
+- الملفات: `global.css`, `tailwind.config.js`, `src/lib/palette.ts`, `tests/theme.test.ts`, `src`, `public/manifest.json`, `App.tsx`
 - يعتمد على: T06
 - الهدف: لوحة الكراسة بدل ألوان Tailwind
 - **اختبار الخلاص:** npm test يعدّي بما فيه اختبار التباين الجديد. · grep -rn "#[0-9A-Fa-f]\{6\}" src App.tsx يرجّع بس palette.ts و brand.ts. · التطبيق بيفتح ومفيش عنصر اختفى بسبب لون مطابق للخلفية. · متغيّرش خطوط ولا زوايا ولا مسافات.
+
+٦. public/manifest.json: ضيف/حدّث theme_color = #FDDB01 (نفس cover). اللون الصح #FDDB01 مش #FACC15. App.tsx داخل نطاق الاستبدال في البند ٥.
 
 معايير القبول:
 - [ ] npm test يعدّي بما فيه اختبار التباين الجديد.
 - [ ] grep -rn "#[0-9A-Fa-f]\{6\}" src App.tsx يرجّع بس palette.ts و brand.ts.
 - [ ] التطبيق بيفتح ومفيش عنصر اختفى بسبب لون مطابق للخلفية.
 - [ ] متغيّرش خطوط ولا زوايا ولا مسافات.
+- [ ] public/manifest.json: theme_color = #FDDB01 (لون الغلاف)، واختبار ملف الويب في npm test يعدّي.
 
 <details><summary>نصّ المهمة كامل</summary>
 

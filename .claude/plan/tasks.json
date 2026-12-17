@@ -192,13 +192,15 @@
       },
       "agent": "ui-implementer",
       "goal": "لوحة الكراسة بدل ألوان Tailwind",
-      "done_test": "npm test يعدّي بما فيه اختبار التباين الجديد. · grep -rn \"#[0-9A-Fa-f]\\{6\\}\" src App.tsx يرجّع بس palette.ts و brand.ts. · التطبيق بيفتح ومفيش عنصر اختفى بسبب لون مطابق للخلفية. · متغيّرش خطوط ولا زوايا ولا مسافات.",
+      "done_test": "npm test يعدّي بما فيه اختبار التباين الجديد. · grep -rn \"#[0-9A-Fa-f]\\{6\\}\" src App.tsx يرجّع بس palette.ts و brand.ts. · التطبيق بيفتح ومفيش عنصر اختفى بسبب لون مطابق للخلفية. · متغيّرش خطوط ولا زوايا ولا مسافات. · public/manifest.json: theme_color = #FDDB01 (لون الغلاف)، واختبار ملف الويب في npm test يعدّي.",
       "files": [
         "global.css",
         "tailwind.config.js",
         "src/lib/palette.ts",
         "tests/theme.test.ts",
-        "src"
+        "src",
+        "public/manifest.json",
+        "App.tsx"
       ],
       "parallel_with": [],
       "depends_on": [
@@ -209,9 +211,10 @@
         "npm test يعدّي بما فيه اختبار التباين الجديد.",
         "grep -rn \"#[0-9A-Fa-f]\\{6\\}\" src App.tsx يرجّع بس palette.ts و brand.ts.",
         "التطبيق بيفتح ومفيش عنصر اختفى بسبب لون مطابق للخلفية.",
-        "متغيّرش خطوط ولا زوايا ولا مسافات."
+        "متغيّرش خطوط ولا زوايا ولا مسافات.",
+        "public/manifest.json: theme_color = #FDDB01 (لون الغلاف)، واختبار ملف الويب في npm test يعدّي."
       ],
-      "body": "المهمة T07: نستبدل ألوان Tailwind الافتراضية بلوحة «الكراسة الصفرا»: غلاف أصفر بلون الشعار، ورق كريمي، حبر داكن، هامش أحمر.\n\nالقيم (نفس صيغة rgb في global.css):\ncover 253 219 1 · cover-deep 232 196 0 · on-cover 28 26 23 · paper 251 246 233 · card 255 253 247 · recess 244 236 217 · rule 227 217 194 · rule-strong 205 191 159 · ink 28 26 23 · ink-soft 91 85 75 · ink-faint 110 103 92 · margin 192 57 43 · credit 31 111 74 · debit 178 58 46 · warn 168 84 27\n\n١. global.css: استبدل الرموز القديمة، وشيل primary/secondary/accent/success/danger/warning/hero/base/surface/glass/overlay بالكامل، وحدّث تعليقات الملف بالعربي.\n٢. tailwind.config.js: مجموعات cover (DEFAULT/deep/fg) · paper · card · recess · rule (DEFAULT/strong) · ink (DEFAULT/soft/faint) · margin · credit · debit · warn.\n٣. src/lib/palette.ts: نفس القيم نصّاً، مطابقة لـ global.css.\n٤. tests/theme.test.ts: أزواج التباين الجديدة (ink على paper/card/recess، ink-soft، ink-faint، credit، debit، on-cover على cover) وتفشل لو أي زوج تحت 4.5:1.\n٥. امشِ على src و App.tsx واستبدل حسب الدور: bg-base إلى bg-paper · bg-surface إلى bg-card · bg-surface-raised إلى bg-recess · border-line إلى border-rule-strong · text-ink-muted إلى text-ink-soft · text-ink-subtle إلى text-ink-faint · bg-primary+text-primary-fg إلى bg-cover+text-cover-fg · text-primary-strong إلى text-ink (الأصفر ممنوع نصّاً على الورق) · bg-hero+text-hero-fg إلى bg-cover+text-cover-fg · success إلى credit · danger إلى debit.\n\nمعايير القبول:\n- npm test يعدّي بما فيه اختبار التباين الجديد.\n- grep -rn \"#[0-9A-Fa-f]\\{6\\}\" src App.tsx يرجّع بس palette.ts و brand.ts.\n- التطبيق بيفتح ومفيش عنصر اختفى بسبب لون مطابق للخلفية.\n- متغيّرش خطوط ولا زوايا ولا مسافات."
+      "body": "المهمة T07: نستبدل ألوان Tailwind الافتراضية بلوحة «الكراسة الصفرا»: غلاف أصفر بلون الشعار، ورق كريمي، حبر داكن، هامش أحمر.\n\nالقيم (نفس صيغة rgb في global.css):\ncover 253 219 1 · cover-deep 232 196 0 · on-cover 28 26 23 · paper 251 246 233 · card 255 253 247 · recess 244 236 217 · rule 227 217 194 · rule-strong 205 191 159 · ink 28 26 23 · ink-soft 91 85 75 · ink-faint 110 103 92 · margin 192 57 43 · credit 31 111 74 · debit 178 58 46 · warn 168 84 27\n\n١. global.css: استبدل الرموز القديمة، وشيل primary/secondary/accent/success/danger/warning/hero/base/surface/glass/overlay بالكامل، وحدّث تعليقات الملف بالعربي.\n٢. tailwind.config.js: مجموعات cover (DEFAULT/deep/fg) · paper · card · recess · rule (DEFAULT/strong) · ink (DEFAULT/soft/faint) · margin · credit · debit · warn.\n٣. src/lib/palette.ts: نفس القيم نصّاً، مطابقة لـ global.css.\n٤. tests/theme.test.ts: أزواج التباين الجديدة (ink على paper/card/recess، ink-soft، ink-faint، credit، debit، on-cover على cover) وتفشل لو أي زوج تحت 4.5:1.\n٥. امشِ على src و App.tsx واستبدل حسب الدور: bg-base إلى bg-paper · bg-surface إلى bg-card · bg-surface-raised إلى bg-recess · border-line إلى border-rule-strong · text-ink-muted إلى text-ink-soft · text-ink-subtle إلى text-ink-faint · bg-primary+text-primary-fg إلى bg-cover+text-cover-fg · text-primary-strong إلى text-ink (الأصفر ممنوع نصّاً على الورق) · bg-hero+text-hero-fg إلى bg-cover+text-cover-fg · success إلى credit · danger إلى debit.\n٦. public/manifest.json: ضيف/حدّث theme_color = #FDDB01 (نفس cover). اللون الصح #FDDB01 مش #FACC15. App.tsx داخل نطاق الاستبدال في البند ٥.\n\nمعايير القبول:\n- npm test يعدّي بما فيه اختبار التباين الجديد.\n- grep -rn \"#[0-9A-Fa-f]\\{6\\}\" src App.tsx يرجّع بس palette.ts و brand.ts.\n- التطبيق بيفتح ومفيش عنصر اختفى بسبب لون مطابق للخلفية.\n- متغيّرش خطوط ولا زوايا ولا مسافات.\n- public/manifest.json: theme_color = #FDDB01 (لون الغلاف)، واختبار ملف الويب في npm test يعدّي."
     },
     {
       "id": "T08",
