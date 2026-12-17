@@ -115,10 +115,10 @@
 - يعتمد على: —
 - ينفع يتوازى مع: T02, T03
 - الهدف: شيل إذني جهات الاتصال غير المستخدمين
-- **اختبار الخلاص:** grep -c "READ_CONTACTS\|WRITE_CONTACTS" android/app/src/main/AndroidManifest.xml يرجّع صفر. · استيراد جهة اتصال بيشتغل على أندرويد. · npm run typecheck يعدّي.
+- **اختبار الخلاص:** npx expo config --json يرجّع android.blockedPermissions فيها android.permission.READ_CONTACTS و android.permission.WRITE_CONTACTS. (المشروع Expo مُدار: مفيش AndroidManifest.xml ولا مجلد android، فالفحص على app.json.) · استيراد جهة اتصال بيشتغل على أندرويد. · npm run typecheck يعدّي.
 
 معايير القبول:
-- [ ] grep -c "READ_CONTACTS\|WRITE_CONTACTS" android/app/src/main/AndroidManifest.xml يرجّع صفر.
+- [ ] npx expo config --json يرجّع android.blockedPermissions فيها android.permission.READ_CONTACTS و android.permission.WRITE_CONTACTS. (المشروع Expo مُدار: مفيش AndroidManifest.xml ولا مجلد android، فالفحص على app.json.)
 - [ ] استيراد جهة اتصال بيشتغل على أندرويد.
 - [ ] npm run typecheck يعدّي.
 
@@ -127,13 +127,13 @@
 ```
 المهمة T04: app.json بيعلن إذن جهات الاتصال، والكود بيستخدم منتقي النظام (src/lib/contactPicker.ts) ومش محتاج الإذن.
 
-١. شيل إعلان expo-contacts من plugins لو موجود، أو ضيف android.blockedPermissions: ["android.permission.READ_CONTACTS", "android.permission.WRITE_CONTACTS"].
+١. ضيف android.blockedPermissions: ["android.permission.READ_CONTACTS", "android.permission.WRITE_CONTACTS"] في app.json. متشيلش expo-contacts من package.json ولا من الكود (contactPicker.ts بيستورده).
 ٢. راجع كاميرا/صور/ميكروفون/موقع: كل إذن معلن لازم يكون مستخدم فعلاً في الكود. أي إذن مش مستخدم يتشال.
 ٣. اتأكد إن استيراد جهة اتصال لسه شغال بالمنتقي.
-٤. اعمل npx expo prebuild --platform android، افحص AndroidManifest.xml، وبعدها امسح مجلد android لو المشروع بيستخدم CNG.
+٤. متعملش prebuild ومتنشئش مجلد android: المشروع Expo مُدار. الفحص بيتم على app.json فقط.
 
 معايير القبول:
-- grep -c "READ_CONTACTS\|WRITE_CONTACTS" android/app/src/main/AndroidManifest.xml يرجّع صفر.
+- npx expo config --json يرجّع android.blockedPermissions فيها android.permission.READ_CONTACTS و android.permission.WRITE_CONTACTS. (المشروع Expo مُدار: مفيش AndroidManifest.xml ولا مجلد android، فالفحص على app.json.)
 - استيراد جهة اتصال بيشتغل على أندرويد.
 - npm run typecheck يعدّي.
 ```
