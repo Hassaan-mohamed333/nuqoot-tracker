@@ -46,7 +46,7 @@
       },
       "agent": "logic-implementer",
       "goal": "معرّف دائم قبل أول رفع، مايتغيّرش بعدها",
-      "done_test": "npx expo config --json يرجّع .android.package بالقيمة الجديدة. · grep -rn \"com.anonymous\" يرجّع صفر. · npm run typecheck يعدّي.",
+      "done_test": "npx expo config --json يرجّع .android.package بالقيمة الجديدة. · grep -rn \"com.anonymous\" --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.claude يرجّع صفر. · npm run typecheck يعدّي. · npx expo config --json يرجّع .ios.bundleIdentifier بنفس القيمة (com.hassaanmohamed.karrasa).",
       "files": [
         "app.json"
       ],
@@ -64,10 +64,11 @@
       },
       "acceptance": [
         "npx expo config --json يرجّع .android.package بالقيمة الجديدة.",
-        "grep -rn \"com.anonymous\" يرجّع صفر.",
+        "npx expo config --json يرجّع .ios.bundleIdentifier بنفس القيمة (com.hassaanmohamed.karrasa).",
+        "grep -rn \"com.anonymous\" --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.claude يرجّع صفر.",
         "npm run typecheck يعدّي."
       ],
-      "body": "المهمة T02: اسم الحزمة لسه com.anonymous.nuqoottracker، وده اسم بيتطبع على رابط المتجر للأبد.\n\nقبل التنفيذ: اطبع القيمة الحالية وقولي القيمة المقترحة، واستنى تأكيدي. لو مفيش ردّ، استخدم com.hassaanmohamed.nuqoottracker.\n\n١. غيّر android.package في app.json للقيمة المتفق عليها.\n٢. grep -rn \"com.anonymous\" على المستودع كله وصلّح أي مرجع (README، أي إعداد).\n٣. متغيّرش ios.bundleIdentifier في المهمة دي، أبل مرحلة تانية.\n\nمعايير القبول:\n- npx expo config --json يرجّع .android.package بالقيمة الجديدة.\n- grep -rn \"com.anonymous\" يرجّع صفر.\n- npm run typecheck يعدّي."
+      "body": "المهمة T02: اسم الحزمة لسه com.anonymous.nuqoottracker، وده اسم بيتطبع على رابط المتجر للأبد.\n\nقبل التنفيذ: اطبع القيمة الحالية وقولي القيمة المقترحة، واستنى تأكيدي. لو مفيش ردّ، استخدم com.hassaanmohamed.nuqoottracker.\n\n١. غيّر android.package في app.json للقيمة المتفق عليها.\n٢. grep -rn \"com.anonymous\" على المستودع كله وصلّح أي مرجع (README، أي إعداد).\n٣. ضيف ios.bundleIdentifier في app.json بنفس القيمة. اسم الحزمة نفسه على Android و iOS الاتنين (قرار المستخدم).\n\nمعايير القبول:\n- npx expo config --json يرجّع .android.package بالقيمة الجديدة.\n- grep -rn \"com.anonymous\" --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.claude يرجّع صفر.\n- npx expo config --json يرجّع .ios.bundleIdentifier بنفس القيمة (com.hassaanmohamed.karrasa).\n- npm run typecheck يعدّي."
     },
     {
       "id": "T03",

@@ -45,12 +45,13 @@
 - يعتمد على: T01
 - ينفع يتوازى مع: T03, T04
 - الهدف: معرّف دائم قبل أول رفع، مايتغيّرش بعدها
-- **اختبار الخلاص:** npx expo config --json يرجّع .android.package بالقيمة الجديدة. · grep -rn "com.anonymous" يرجّع صفر. · npm run typecheck يعدّي.
+- **اختبار الخلاص:** npx expo config --json يرجّع .android.package بالقيمة الجديدة. · grep -rn "com.anonymous" --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.claude يرجّع صفر. · npm run typecheck يعدّي.
 - **قرار محسوم:** com.hassaanmohamed.karrasa — قرار المستخدم في 17 ديسمبر 2026. القيمة الافتراضية المكتوبة في نصّ المهمة (com.hassaanmohamed.nuqoottracker) ملغية — استخدم karrasa.
 
 معايير القبول:
 - [ ] npx expo config --json يرجّع .android.package بالقيمة الجديدة.
-- [ ] grep -rn "com.anonymous" يرجّع صفر.
+- [ ] grep -rn "com.anonymous" --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.claude يرجّع صفر.
+- [ ] npx expo config --json يرجّع .ios.bundleIdentifier بنفس القيمة (com.hassaanmohamed.karrasa).
 - [ ] npm run typecheck يعدّي.
 
 <details><summary>نصّ المهمة كامل</summary>
@@ -62,11 +63,11 @@
 
 ١. غيّر android.package في app.json للقيمة المتفق عليها.
 ٢. grep -rn "com.anonymous" على المستودع كله وصلّح أي مرجع (README، أي إعداد).
-٣. متغيّرش ios.bundleIdentifier في المهمة دي، أبل مرحلة تانية.
+٣. ضيف ios.bundleIdentifier في app.json بنفس القيمة. اسم الحزمة نفسه على Android و iOS الاتنين (قرار المستخدم).
 
 معايير القبول:
 - npx expo config --json يرجّع .android.package بالقيمة الجديدة.
-- grep -rn "com.anonymous" يرجّع صفر.
+- grep -rn "com.anonymous" --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.claude يرجّع صفر.
 - npm run typecheck يعدّي.
 ```
 
