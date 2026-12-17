@@ -51,7 +51,9 @@
           "microphonePermission": "نستخدم الميكروفون لإدخال الحركات بالصوت."
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-font",
+      "expo-secure-store"
     ],
     "experiments": {
       "baseUrl": "/nuqoot-tracker"
