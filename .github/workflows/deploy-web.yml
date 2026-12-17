@@ -29,6 +29,17 @@ jobs:
 
       - run: npm run typecheck
 
+      # الاختبارات + فحص الأسرار (npm test يشغّل check-secrets أولاً).
+      # فشلها يوقف الـworkflow قبل التصدير والنشر.
+      - name: Test
+        run: npm test
+
+      # تنبيهات الاعتماديات العالية تظهر في السجل ولا توقف البناء: الباقي منها
+      # بلا نسخة مُصلَحة أو يتطلّب ترقية كاسرة (انظر SECURITY.md §الاعتماديات).
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+        continue-on-error: true
+
       # بدون المفتاحين يُبنى التطبيق في الوضع التجريبي بلا مزامنة، وينشر فوق
       # الموقع الحيّ نسخة لا تسجّل دخولاً. نفشل بدل ذلك.
       - name: Require Supabase secrets

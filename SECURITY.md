@@ -51,7 +51,22 @@
 
 ### الاعتماديات
 
-`npm audit`: ١٤ تنبيهاً متوسطاً، لا عالي ولا حرج. جذرها تنبيهان:
+`npm audit` (قياس ٢٠٢٦-١٢-١٧): **١٧ تنبيهاً — ٢ حرج، ٥ عالي، ١٠ متوسط**
+(قبلها كان مكتوباً هنا ١٤ متوسطاً؛ لم يعد صحيحاً).
+
+| الخطورة | العدد | الحزم |
+|---------|-------|-------|
+| حرج | ٢ | `cross-spawn` (٧.٠.٠–٧.١.٠)، `shell-quote` (١.٨.٤–١.١٠.٠) — كلاهما `npm audit fix` يُصلحه دون كسر، ولم يُطبَّق بعد لأنه يعدّل `package-lock.json` وهو خارج نطاق T45 |
+| عالي | ٥ | `@react-navigation/core`، `query-string`، `decode-uri-component`، `source-map-js`، `ws` |
+| متوسط | ١٠ | `@expo/fingerprint`، `expo`، `minimatch`، `css-select`، `css-what`، `react-native-svg`، `lucide-react-native`، `postcss-selector-parser`، `semver`، `terser` |
+
+الخطوة `npm audit --audit-level=high` في الـworkflow تعرض هذه التنبيهات في كل
+دفعة ولا توقف البناء (`continue-on-error`). و`.github/dependabot.yml` يفتح
+طلبات ترقية أسبوعياً لـnpm وgithub-actions.
+
+من الخمسة العالية: الثلاثة الأولى سلسلة واحدة جذرها `decode-uri-component`، ومعها `ws` و`source-map-js`؛ `npm audit` يعرض `fixAvailable` للخمسة؛ لم يُطبَّق شيء منها بعد. (ادّعاء «لا نسخة مُصلَحة» أدناه من مراجعة سابقة ويحتاج إعادة تحقّق قبل الاعتماد عليه.)
+
+تفصيل جذرين موثَّقين سابقاً:
 
 - **`decode-uri-component`** (عبر `query-string` ← `@react-navigation/core`):
   **لا توجد نسخة مُصلَحة** — النطاق المصاب `<=0.4.2` وهو أحدث ما صدر،
