@@ -17,7 +17,13 @@ import {
   type TransactionPatch,
 } from '@/lib/validateEntities';
 import { isServerRowId } from '@/lib/validation';
-import { readJson, STORAGE_KEYS, writeJson } from '@/lib/storage';
+import {
+  dropStaleServerCache,
+  markServerSync,
+  readJson,
+  STORAGE_KEYS,
+  writeJson,
+} from '@/lib/storage';
 import {
   isSupabaseKeyError,
   isSupabaseReady,
@@ -119,6 +125,9 @@ export async function fetchLedgerData(): Promise<LedgerData> {
     return loadLocal();
   }
 
+  // نسخة مرّ عليها أكثر من ٧ أيام لا تبقى نصّاً على الجهاز.
+  await dropStaleServerCache();
+
   try {
     const client = requireSupabase();
     const [contacts, events, transactions] = await Promise.all([
@@ -145,6 +154,7 @@ export async function fetchLedgerData(): Promise<LedgerData> {
       writeJson(STORAGE_KEYS.contacts, data.contacts),
       writeJson(STORAGE_KEYS.events, data.events),
       writeJson(STORAGE_KEYS.transactions, data.transactions),
+      markServerSync(),
     ]);
 
     return data;

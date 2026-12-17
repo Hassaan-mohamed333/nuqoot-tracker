@@ -15,7 +15,28 @@ export const STORAGE_KEYS = {
   sharedExpenses: 'nuqoot:shared-expenses',
   expenseShares: 'nuqoot:expense-shares',
   profile: 'nuqoot:profile',
+  /** وقت آخر مزامنة ناجحة مع السيرفر؛ يحكم انتهاء صلاحية النسخة المحلية. */
+  syncedAt: 'nuqoot:cache-synced-at',
 } as const;
+
+/** عمر النسخة المحلية المنسوخة من السيرفر قبل إسقاطها: ٧ أيام. */
+export const SERVER_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * هل النسخة المحلية منتهية؟ علامة غائبة أو معطوبة أو من المستقبل = منتهية،
+ * فالشكّ يميل إلى المسح لا إلى إبقاء بيانات مالية نصّاً على الجهاز.
+ */
+export function isCacheStale(
+  stamp: string | null,
+  now: number = Date.now(),
+  ttlMs: number = SERVER_CACHE_TTL_MS,
+): boolean {
+  if (!stamp) return true;
+  const at = Date.parse(stamp);
+  if (Number.isNaN(at)) return true;
+  const age = now - at;
+  return age < 0 || age > ttlMs;
+}
 
 /** يقرأ قيمة JSON من التخزين المحلي، ويعيد fallback عند الفشل. */
 export async function readJson<T>(key: string, fallback: T): Promise<T> {
@@ -40,6 +61,25 @@ export async function writeJson(key: string, value: unknown): Promise<void> {
 /** يمسح كل بيانات التطبيق المحلية. */
 export async function clearLocalData(): Promise<void> {
   await AsyncStorage.multiRemove(Object.values(STORAGE_KEYS));
+}
+
+/** يسجّل أن النسخة المحلية طازجة من السيرفر الآن. */
+export async function markServerSync(): Promise<void> {
+  await writeJson(STORAGE_KEYS.syncedAt, new Date().toISOString());
+}
+
+/**
+ * يُسقط النسخة المحلية المنسوخة من السيرفر إن مضى عليها أكثر من ٧ أيام.
+ *
+ * يُستدعى في وضع السيرفر فقط. الوضع المحلي (بلا Supabase) لا يمرّ من
+ * هنا أبداً، لأن النسخة هناك هي الدفتر الوحيد وليست نسخة قابلة للإعادة.
+ * وما يُسقط يُعاد جلبه من السيرفر عند أول مزامنة ناجحة.
+ */
+export async function dropStaleServerCache(): Promise<boolean> {
+  const stamp = await readJson<string | null>(STORAGE_KEYS.syncedAt, null);
+  if (!isCacheStale(stamp)) return false;
+  await clearLocalData().catch(() => undefined);
+  return true;
 }
 
 /* ------------------------------------------------------------------ */
