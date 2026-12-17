@@ -198,6 +198,21 @@ export function ProfileScreen() {
   const [linkBusy, setLinkBusy] = useState(false);
   const isGuest = !authDisabled && user?.is_anonymous === true;
 
+  // حذف الحساب: لوحة تأكيد مضمّنة في قسم الخصوصية.
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteWord, setDeleteWord] = useState('');
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteOtp, setDeleteOtp] = useState('');
+  const [deleteOtpSent, setDeleteOtpSent] = useState(false);
+  const [deleteAck, setDeleteAck] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  /** من له كلمة مرور يؤكّد بها، ومن دخل بجوجل أو هاتف يؤكّد برمز. */
+  const deleteMethod: 'guest' | 'password' | 'otp' = isGuest
+    ? 'guest'
+    : user?.identities?.some((identity) => identity.provider === 'email')
+      ? 'password'
+      : 'otp';
+
   const today = useMemo(() => new Date(), []);
 
   // `phone_confirmed_at` هو ما يثبت التوثيق: وجود الرقم وحده لا يكفي،
@@ -396,6 +411,97 @@ export function ProfileScreen() {
       setSigningOut(false);
     }
   }
+
+  function resetDeletePanel() {
+    setDeleteOpen(false);
+    setDeleteWord('');
+    setDeletePassword('');
+    setDeleteOtp('');
+    setDeleteOtpSent(false);
+    setDeleteAck(false);
+  }
+
+  /** يرسل رمز التأكيد لمن لا كلمة مرور له. */
+  async function handleSendDeleteOtp() {
+    if (deleting) return;
+    setDeleting(true);
+    try {
+      const target = user?.email
+        ? { email: user.email }
+        : user?.phone
+          ? { phone: user.phone }
+          : null;
+      if (!target) throw new Error('لا بريد ولا رقم مربوط لإرسال الرمز إليه.');
+      const { error } = await requireSupabase().auth.signInWithOtp({
+        ...target,
+        options: { shouldCreateUser: false },
+      });
+      if (error) throw error;
+      setDeleteOtpSent(true);
+    } catch (error) {
+      reportError('تعذّر إرسال الرمز', error);
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  /** رسالة الخادم الحقيقية من استجابة الدالة، لا «non-2xx» العامة. */
+  async function deleteErrorMessage(error: unknown): Promise<string> {
+    const context = (error as { context?: { json?: () => Promise<unknown> } } | null)
+      ?.context;
+    if (context && typeof context.json === 'function') {
+      try {
+        const body = (await context.json()) as { error?: string };
+        if (body?.error) return body.error;
+      } catch {
+        // ليس JSON: نسقط إلى الرسالة العامة.
+      }
+    }
+    return userMessage(error);
+  }
+
+  async function handleDeleteAccount() {
+    if (deleting) return;
+    setDeleting(true);
+    try {
+      const { data, error } = await requireSupabase().functions.invoke<{
+        deleted?: boolean;
+      }>('delete-account', {
+        body: {
+          confirmWord: deleteWord,
+          acknowledged: deleteAck,
+          password: deleteMethod === 'password' ? deletePassword : undefined,
+          otp: deleteMethod === 'otp' ? deleteOtp : undefined,
+        },
+      });
+      if (error) throw new Error(await deleteErrorMessage(error));
+      if (!data?.deleted) throw new Error('لم يتأكد حذف الحساب. أعد المحاولة.');
+    } catch (error) {
+      reportError('تعذّر حذف الحساب', error);
+      setDeleting(false);
+      return;
+    }
+
+    // الحساب ذهب من الخادم: خروج كامل ومسح كل ما على الجهاز، لا مفاتيح
+    // التطبيق المعروفة وحدها (الجلسة والقفل والموافقات كلها في هذا المخزن).
+    try {
+      await signOut();
+    } catch (error) {
+      logger.error('profile', 'تعذّر الخروج بعد حذف الحساب', error);
+    }
+    await AsyncStorage.clear().catch((error) =>
+      logger.error('profile', 'تعذّر مسح التخزين المحلي', error),
+    );
+    // `AppGate` يعرض شاشة الدخول فور اختفاء الجلسة.
+  }
+
+  const deleteReady =
+    deleteMethod === 'guest'
+      ? deleteAck
+      : deleteWord.trim() === 'حذف' &&
+        (deleteMethod === 'password'
+          ? deletePassword.length > 0
+          : deleteOtpSent && deleteOtp.trim().length > 0);
 
   /** يطرد كل الأجهزة الأخرى ويُبقي هذا الجهاز داخلاً. */
   async function handleSignOutOthers() {
@@ -736,6 +842,124 @@ export function ProfileScreen() {
           />
         </View>
       </View>
+
+      {authDisabled || !usesServerData() ? null : (
+        <View className="mt-3 rounded-[8px] border border-rule-strong bg-card p-4">
+          <Text className="text-right text-sm font-sans-semibold text-debit">
+            حذف حسابي
+          </Text>
+
+          {deleteOpen ? (
+            <View>
+              <Text className="mt-2 text-right text-caption text-ink-soft">
+                سيُحذف نهائياً: حسابك وملفك الشخصي وصورتك، وكل حركاتك وجهات
+                اتصالك ودفترك، وكل صور الإيصالات التي رفعتها، والمناسبات
+                التي لا عضو فيها غيرك. لا يمكن التراجع.
+              </Text>
+              <Text className="mt-2 text-right text-caption text-ink-soft">
+                سيبقى عند أعضاء المناسبات المشتركة الأخرى: المناسبة نفسها
+                (تنتقل ملكيتها إلى عضو آخر)، والمصروفات والحصص التي أنشأتها
+                فيها، وتظهر باسمك كاسم حرّ بلا حساب. وإيصالاتك المرفقة
+                بتلك المصروفات تُحذف معك.
+              </Text>
+
+              {deleteMethod === 'guest' ? (
+                <>
+                  <Text className="mt-2 text-right text-caption text-debit">
+                    تحذير: هذا حساب ضيف بلا بريد ولا كلمة مرور، فلا سبيل
+                    لاسترجاع الدفتر بعد حذفه.
+                  </Text>
+                  <PressableScale
+                    onPress={() => setDeleteAck((value) => !value)}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: deleteAck }}
+                    accessibilityLabel="أفهم أن الدفتر لن يُسترجع"
+                    activeScale={0.985}
+                    className="mt-3 min-h-[44px] flex-row-reverse items-center rounded-[8px] border border-rule-strong p-3">
+                    <Text className="flex-1 text-right text-sm text-ink">
+                      {deleteAck ? '✓ ' : '☐ '}أفهم أن الدفتر لن يُسترجع
+                    </Text>
+                  </PressableScale>
+                </>
+              ) : (
+                <>
+                  <Field
+                    className="mt-3"
+                    label="اكتب كلمة «حذف» للتأكيد"
+                    value={deleteWord}
+                    onChangeText={setDeleteWord}
+                    autoCapitalize="none"
+                  />
+                  {deleteMethod === 'password' ? (
+                    <Field
+                      className="mt-3"
+                      label="كلمة المرور"
+                      value={deletePassword}
+                      onChangeText={setDeletePassword}
+                      secureTextEntry
+                      autoCapitalize="none"
+                      autoComplete="current-password"
+                    />
+                  ) : (
+                    <>
+                      <Button
+                        title={deleteOtpSent ? 'أعد إرسال الرمز' : 'أرسل رمز التأكيد'}
+                        variant="outline"
+                        size="sm"
+                        onPress={() => void handleSendDeleteOtp()}
+                        loading={deleting}
+                        className="mt-3"
+                      />
+                      {deleteOtpSent ? (
+                        <Field
+                          className="mt-3"
+                          label="رمز التأكيد"
+                          value={deleteOtp}
+                          onChangeText={setDeleteOtp}
+                          autoCapitalize="none"
+                          keyboardType="number-pad"
+                        />
+                      ) : null}
+                    </>
+                  )}
+                </>
+              )}
+
+              <View className="mt-3 gap-2 flex-row-reverse">
+                <Button
+                  title="احذف حسابي نهائياً"
+                  size="sm"
+                  onPress={() => void handleDeleteAccount()}
+                  loading={deleting}
+                  disabled={!deleteReady || deleting}
+                  className="flex-1"
+                />
+                <Button
+                  title="تراجع"
+                  variant="outline"
+                  size="sm"
+                  onPress={resetDeletePanel}
+                  disabled={deleting}
+                  className="flex-1"
+                />
+              </View>
+            </View>
+          ) : (
+            <>
+              <Text className="mt-1 text-right text-caption text-ink-soft">
+                حذف الحساب وبياناته نهائياً من الخادم.
+              </Text>
+              <Button
+                title="حذف حسابي"
+                variant="outline"
+                size="sm"
+                onPress={() => setDeleteOpen(true)}
+                className="mt-3"
+              />
+            </>
+          )}
+        </View>
+      )}
 
       <PolicyReviewSheet
         visible={policySheet}
