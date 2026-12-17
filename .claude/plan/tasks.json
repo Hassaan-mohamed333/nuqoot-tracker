@@ -20,7 +20,8 @@
       "goal": "المكتبة ناقصة والبناء بيقع من غيرها",
       "done_test": "npm ls expo-splash-screen يرجّع نسخة مثبتة. · npx expo install --check يعدّي. · npm run typecheck و npm test يعدّوا.",
       "files": [
-        "package.json"
+        "package.json",
+        "package-lock.json"
       ],
       "parallel_with": [
         "T03",
