@@ -49,3 +49,7 @@ yarn-error.*
 
 # Supabase CLI local state
 supabase/.temp/
+
+# Plan runner state (changes every task; local only)
+.claude/plan/state.json
+.claude/plan/logs/
