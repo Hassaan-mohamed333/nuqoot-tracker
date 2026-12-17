@@ -81,10 +81,10 @@
 - يعتمد على: —
 - ينفع يتوازى مع: T02, T04
 - الهدف: اسم واحد في كل سطح
-- **اختبار الخلاص:** grep -rn "الصفراء" يرجّع صفر. · grep -rn "الصفرا" يرجّع app.json و public/manifest.json و public/index.html. · npm run export:web يعدّي والاسم ظاهر في dist.
+- **اختبار الخلاص:** grep -rn "الصفراء" --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=dist --exclude-dir=.claude يرجّع صفر. · grep -rn "الصفرا" يرجّع app.json و public/manifest.json و public/index.html. · npm run export:web يعدّي والاسم ظاهر في dist.
 
 معايير القبول:
-- [ ] grep -rn "الصفراء" يرجّع صفر.
+- [ ] grep -rn "الصفراء" --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=dist --exclude-dir=.claude يرجّع صفر.
 - [ ] grep -rn "الصفرا" يرجّع app.json و public/manifest.json و public/index.html.
 - [ ] npm run export:web يعدّي والاسم ظاهر في dist.
 
@@ -100,7 +100,7 @@
 ٥. شيل أي ظهور لـ«الكراسة الصفراء» بالهمزة من المستودع كله، بما فيه README و docs.
 
 معايير القبول:
-- grep -rn "الصفراء" يرجّع صفر.
+- grep -rn "الصفراء" --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=dist --exclude-dir=.claude يرجّع صفر.
 - grep -rn "الصفرا" يرجّع app.json و public/manifest.json و public/index.html.
 - npm run export:web يعدّي والاسم ظاهر في dist.
 ```

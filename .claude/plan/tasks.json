@@ -80,7 +80,7 @@
       },
       "agent": "logic-implementer",
       "goal": "اسم واحد في كل سطح",
-      "done_test": "grep -rn \"الصفراء\" يرجّع صفر. · grep -rn \"الصفرا\" يرجّع app.json و public/manifest.json و public/index.html. · npm run export:web يعدّي والاسم ظاهر في dist.",
+      "done_test": "grep -rn \"الصفراء\" --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=dist --exclude-dir=.claude يرجّع صفر. · grep -rn \"الصفرا\" يرجّع app.json و public/manifest.json و public/index.html. · npm run export:web يعدّي والاسم ظاهر في dist.",
       "files": [
         "app.json",
         "public/manifest.json",
@@ -94,11 +94,11 @@
       "depends_on": [],
       "decision": null,
       "acceptance": [
-        "grep -rn \"الصفراء\" يرجّع صفر.",
+        "grep -rn \"الصفراء\" --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=dist --exclude-dir=.claude يرجّع صفر.",
         "grep -rn \"الصفرا\" يرجّع app.json و public/manifest.json و public/index.html.",
         "npm run export:web يعدّي والاسم ظاهر في dist."
       ],
-      "body": "المهمة T03: اسم التطبيق مكتوب بصيغتين. المعتمد: «الكراسة الصفرا» بدون همزة.\n\n١. في app.json: name = \"الكراسة الصفرا\". سيب slug زي ما هو.\n٢. في public/manifest.json: name و short_name بالاسم المعتمد.\n٣. في public/index.html: <title> و apple-mobile-web-app-title و meta description.\n٤. في src/lib/brand.ts (أو أي constant فيه الاسم): وحّد الاسم.\n٥. شيل أي ظهور لـ«الكراسة الصفراء» بالهمزة من المستودع كله، بما فيه README و docs.\n\nمعايير القبول:\n- grep -rn \"الصفراء\" يرجّع صفر.\n- grep -rn \"الصفرا\" يرجّع app.json و public/manifest.json و public/index.html.\n- npm run export:web يعدّي والاسم ظاهر في dist."
+      "body": "المهمة T03: اسم التطبيق مكتوب بصيغتين. المعتمد: «الكراسة الصفرا» بدون همزة.\n\n١. في app.json: name = \"الكراسة الصفرا\". سيب slug زي ما هو.\n٢. في public/manifest.json: name و short_name بالاسم المعتمد.\n٣. في public/index.html: <title> و apple-mobile-web-app-title و meta description.\n٤. في src/lib/brand.ts (أو أي constant فيه الاسم): وحّد الاسم.\n٥. شيل أي ظهور لـ«الكراسة الصفراء» بالهمزة من المستودع كله، بما فيه README و docs.\n\nمعايير القبول:\n- grep -rn \"الصفراء\" --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=dist --exclude-dir=.claude يرجّع صفر.\n- grep -rn \"الصفرا\" يرجّع app.json و public/manifest.json و public/index.html.\n- npm run export:web يعدّي والاسم ظاهر في dist."
     },
     {
       "id": "T04",
