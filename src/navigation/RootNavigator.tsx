@@ -114,11 +114,9 @@ function TabsNavigator() {
           paddingBottom: 10,
           paddingTop: 10,
           backgroundColor: palette.card,
-          shadowColor: palette.ink,
-          shadowOpacity: 0.18,
-          shadowRadius: 24,
-          shadowOffset: { width: 0, height: 10 },
-          elevation: 12,
+          // `elevation: 0` صريحة: المكتبة تعطي الشريط ظلّاً افتراضياً على Android.
+          elevation: 0,
+          shadowOpacity: 0,
           overflow: 'hidden',
         },
         // يمنع أي تعبئة من تجاوز استدارة الشريط العائم.
