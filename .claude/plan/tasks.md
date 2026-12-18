@@ -286,7 +286,7 @@ cover 253 219 1 · cover-deep 232 196 0 · on-cover 28 26 23 · paper 251 246 23
 
 - المرحلة: ٢ — المكوّنات
 - الوكيل: `ui-implementer`
-- الملفات: `src/components/ui/`
+- الملفات: `src/components/ui/`, `src/screens/`, `src/components/`
 - يعتمد على: T08
 - الهدف: شكل واحد لكل مكوّن
 - **اختبار الخلاص:** كل الشاشات بتفتح ومفيش زرّ فقد شكله. · npm run typecheck و npm test يعدّوا. · مفيش <View className="rounded-..."> جوه src/screens بيعمل شغل Card. · متغيّرش منطق أي زرّ، الشكل بس.
@@ -296,6 +296,7 @@ cover 253 219 1 · cover-deep 232 196 0 · on-cover 28 26 23 · paper 251 246 23
 - [ ] npm run typecheck و npm test يعدّوا.
 - [ ] مفيش <View className="rounded-..."> جوه src/screens بيعمل شغل Card.
 - [ ] متغيّرش منطق أي زرّ، الشكل بس.
+- [ ] المعيار بيعدّي على src كله (مش src/screens بس)، ومفيش مكان بيعمل شغل Card بإيده فاضل، واللي اتسمح بيه متسجّل في التقرير.
 
 <details><summary>نصّ المهمة كامل</summary>
 
@@ -308,12 +309,14 @@ Field: زاوية 6 · حدّ 1px rule-strong · خلفية card · ارتفاع
 Sheet و Dialog: زاوية 12 من فوق · خلفية card · ظلّ sheet بس.
 IconButton: 44×44 · زاوية 8 · حدّ 1px rule-strong.
 Screen: خلفية paper · حشو أفقي 16 · مساحة سفلية 96 لشريط التبويب.
+امسح كل مكان بيعمل شغل Card بإيده: أي <View className="..."> فيه rounded مع border أو bg-card أو bg-recess أو حشو وبيلفّ محتوى كبطاقة، في src/screens وفي src/components (غير ui). استبدله بـ<Card> أو <Card variant="recess">. اللي مش Card فعلاً (أفاتار، شارة، شريط تقدّم، فاصل، نقطة) يفضل زي ما هو، وسجّله في تقريرك بالملف والسطر وسبب إنه مش Card. افحص كمان className الموزّع على أكتر من سطر ومتعمدش على سطر واحد بس. لازم المعيار يعدّي على الريبو كله (src بالكامل) قبل ما تبلّغ نجاح. متبلّغش نجاح وفيه حاجة فاضلة.
 
 معايير القبول:
 - كل الشاشات بتفتح ومفيش زرّ فقد شكله.
 - npm run typecheck و npm test يعدّوا.
 - مفيش <View className="rounded-..."> جوه src/screens بيعمل شغل Card.
 - متغيّرش منطق أي زرّ، الشكل بس.
+- المعيار بيعدّي على src كله (مش src/screens بس)، ومفيش مكان بيعمل شغل Card بإيده فاضل، واللي اتسمح بيه متسجّل في التقرير.
 ```
 
 </details>
@@ -1579,7 +1582,7 @@ app.json:
 
 - المرحلة: ٦ — الأمان
 - الوكيل: `security-reviewer`
-- الملفات: `src/lib/logger.ts`, `App.tsx`, `package.json`
+- الملفات: `src/lib/logger.ts`, `App.tsx`, `package.json`, `src/lib/sentry.ts`, `package-lock.json`, `app.json`, `docs/ops.md`, `docs/supabase-settings.md`, `public/privacy.html`, `.env.example`
 - يعتمد على: T37
 - ينفع يتوازى مع: T46
 - الهدف: نعرف قبل المستخدم
@@ -1598,6 +1601,7 @@ app.json:
 ١. Sentry (خطة مجانية) مع تعطيل PII: متبعتش بريد ولا هاتف ولا مبالغ، وفلتر قبل الإرسال.
 ٢. تنبيه على 429 من دوال الحافة وارتفاع استهلاك مفتاح Gemini.
 ٣. الأخطاء في التطوير ماتتبعتش.
+الملفات المسموحة اتوسّعت لكل اللي الشغل محتاجه: ملف التهيئة src/lib/sentry.ts، package-lock.json (من تثبيت الحزمة)، app.json (plugin/إعداد Sentry لو لازم)، docs/ops.md (الإعداد والتنبيهات)، public/privacy.html (إضافة Sentry كمعالج للأخطاء بلا بيانات شخصية)، و.env.example (اسم EXPO_PUBLIC_SENTRY_DSN بلا قيمة). متلمسش .env ولا أي مفتاح. الـDSN بيجي من متغيّر بيئة EXPO_PUBLIC_SENTRY_DSN، ولو مش موجود Sentry بيتعطّل بصمت. اكتب في docs/ops.md اللي لازم صاحب التطبيق يعمله بإيده (إنشاء مشروع Sentry وإضافة الـDSN).
 
 معايير القبول:
 - خطأ مقصود في الإنتاج بيوصل لـSentry بلا بيانات شخصية.
@@ -1870,7 +1874,7 @@ app.json:
 
 - المرحلة: ٧ — جاهزية Google Play
 - الوكيل: `logic-implementer`
-- الملفات: `src/components/Assistant/AssistantModal.tsx`
+- الملفات: `src/components/Assistant/AssistantModal.tsx`, `src/components/Assistant/`, `src/screens/ScanReceiptScreen.tsx`, `src/lib/aiReports.ts`, `src/lib/repository.ts`, `supabase/schema.sql`, `tests/`
 - يعتمد على: T53
 - ينفع يتوازى مع: T55
 - الهدف: زر إبلاغ عن محتوى AI
@@ -1888,6 +1892,7 @@ app.json:
 ١. زرّ «أبلغ عن ردّ غير مناسب» في نافذة المساعد ونتيجة فحص الإيصال.
 ٢. الضغط بيسجّل بلاغ (جدول صغير: user_id, surface, text_hash, created_at، بلا تخزين نصّ كامل) وبيقول للمستخدم إن البلاغ اتسجّل.
 ٣. متضيفش شات ولا ردّ آلي، مجرد تسجيل.
+الملفات المسموحة اتوسّعت لكل اللي الشغل محتاجه: واجهة المساعد وشاشة فحص الإيصال (زرّ الإبلاغ)، src/lib/aiReports.ts (دالة التسجيل)، src/lib/repository.ts لو لازم، supabase/schema.sql (جدول ai_reports بسياسة RLS تخلّي المستخدم يضيف بلاغه بس) وtests/ لاختبار الدالة. متعملش مجلد supabase/migrations ومتشغّلش أي أمر على قاعدة البيانات (لا push ولا db). كتابة الجدول في schema.sql بس، وصاحب التطبيق هو اللي يطبّقه. اكتب في تقريرك إن الجدول لسه ما اتطبّقش.
 
 معايير القبول:
 - زرّ الإبلاغ ظاهر بعد كل ردّ، والبلاغ بيتسجّل.
@@ -1932,7 +1937,7 @@ app.json:
 
 - المرحلة: ٧ — جاهزية Google Play
 - الوكيل: `store-readiness-checker`
-- الملفات: `eas.json`, `app.json`, `android/gradle.properties`
+- الملفات: `eas.json`, `app.json`, `android/gradle.properties`, `scripts/check-build-env.js`, `package.json`, `app.config.js`, `docs/ops.md`
 - يعتمد على: T02, T17
 - الهدف: بناء منضبط بمفاتيح صحيحة وtargetSdk 36
 - **اختبار الخلاص:** npx eas build --platform android --profile production بيطلع AAB. · التطبيق المثبّت بيدخل على Supabase الحقيقي مش الوضع المحلي. · targetSdk = 36 موثّق في التقرير. · npm run typecheck و npm test يعدّوا.
@@ -1942,6 +1947,7 @@ app.json:
 - [ ] التطبيق المثبّت بيدخل على Supabase الحقيقي مش الوضع المحلي.
 - [ ] targetSdk = 36 موثّق في التقرير.
 - [ ] npm run typecheck و npm test يعدّوا.
+- [ ] scripts/check-build-env.js بيفشل (exit 1) لما أي مفتاح Supabase ناقص، وبيعدّي لما الاتنين موجودين، وهو مربوط ببناء production.
 
 <details><summary>نصّ المهمة كامل</summary>
 
@@ -1953,12 +1959,14 @@ app.json:
 ٣. تأكد targetSdkVersion = 36 في android/gradle.properties بعد prebuild (إلزامي للتطبيقات الجديدة من 31 أغسطس 2026).
 ٤. ابنِ AAB للـproduction، وسجّل رقم النسخة و versionCode.
 ٥. تأكد إن الأيقونة والسبلاش من T17 هم اللي في البناء.
+ضيف فحص وقت البناء يفشّل بناء production: سكربت scripts/check-build-env.js بيقرا EXPO_PUBLIC_SUPABASE_URL و EXPO_PUBLIC_SUPABASE_ANON_KEY من البيئة، ويطلع بـexit code 1 ورسالة واضحة لو أي واحد ناقص أو فاضي. لازم يتشغّل فعلاً في أي بناء production، مش يدوي بس: اربطه في app.config.js (يرمي خطأ لما EAS_BUILD_PROFILE = production والمفاتيح ناقصة) وفي eas.json عبر hook (مثلاً eas-build-pre-install في package.json scripts). أثبت الفحص بتشغيله بدون المفاتيح والتأكد إنه بيفشل، وبالمفاتيح (قيم وهمية في سطر الأمر، مش من .env) والتأكد إنه بيعدّي. متلمسش .env ولا أي مفتاح. المشروع Expo مُدار: مفيش android/gradle.properties، فـtargetSdk بيتضبط ويتفحص عبر app.json (expo-build-properties) ومن expo config. eas login و eas init وبناء AAB فعلي بإيد صاحب التطبيق وبيتسجّلوا كفحوص يدوية.
 
 معايير القبول:
 - npx eas build --platform android --profile production بيطلع AAB.
 - التطبيق المثبّت بيدخل على Supabase الحقيقي مش الوضع المحلي.
 - targetSdk = 36 موثّق في التقرير.
 - npm run typecheck و npm test يعدّوا.
+- scripts/check-build-env.js بيفشل (exit 1) لما أي مفتاح Supabase ناقص، وبيعدّي لما الاتنين موجودين، وهو مربوط ببناء production.
 ```
 
 </details>
