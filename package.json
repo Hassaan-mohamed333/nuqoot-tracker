@@ -54,7 +54,7 @@
     "ios": "node scripts/expo.js run:ios",
     "web": "node scripts/expo.js start --web",
     "export:web": "node scripts/expo.js export --platform web",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node --max-old-space-size=4096 node_modules/typescript/bin/tsc --noEmit",
     "check:supabase": "node scripts/check-supabase.js",
     "test": "node scripts/check-secrets.js && node --import ./tests/register-alias.mjs --test \"tests/*.test.ts\"",
     "check:secrets": "node scripts/check-secrets.js",
