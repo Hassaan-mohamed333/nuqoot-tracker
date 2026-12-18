@@ -16,7 +16,7 @@ import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BalanceBar, FadeSlideIn, PressableScale, staggerDelay } from '@/components/motion';
-import { Button, Card, SectionTitle } from '@/components/ui';
+import { Amount, Button, Card, Icon, Paper, SectionTitle } from '@/components/ui';
 import { useEventLedger } from '@/hooks/useEventLedger';
 import { palette } from '@/lib/palette';
 import { notify, reportError } from '@/lib/alerts';
@@ -227,7 +227,7 @@ export function EventLedgerScreen() {
             <Button
               title="إرسال المناسبة للأعضاء"
               size="sm"
-              icon={<Send size={16} color={palette.onCover} />}
+              icon={<Icon as={Send} size={16} tone="cover-fg" />}
               onPress={() => void handleSend()}
               loading={sending}
               className="mt-2"
@@ -335,13 +335,11 @@ export function EventLedgerScreen() {
                     {formatAmount(balance.owed, currency)}
                   </Text>
                 </View>
-                <Text
-                  className={`text-body font-mono ${
-                    settled ? 'text-ink-soft' : positive ? 'text-credit' : 'text-debit'
-                  }`}>
-                  {positive ? '+' : balance.net < 0 ? '−' : ''}
-                  {formatAmount(Math.abs(balance.net), currency)}
-                </Text>
+                <Amount
+                  value={balance.net}
+                  currency={currency}
+                  tone={settled ? 'ink' : positive ? 'credit' : 'debit'}
+                />
               </View>
 
               {/* شريط الرصيد: يجعل حجم الفروق مقروءاً دون قراءة كل رقم. */}
@@ -367,30 +365,32 @@ export function EventLedgerScreen() {
             </Text>
           </Card>
         ) : (
-          expenses.map((expense, index) => (
-            <FadeSlideIn key={expense.id} index={index}>
-              <Card variant="surface" className="mb-2" animate={false}>
-                <View className="flex-row-reverse items-center justify-between">
-                  <View className="gap-3 flex-1 flex-row-reverse items-center">
-                    <View className="h-9 w-9 items-center justify-center rounded-[8px] bg-ink/15">
-                      <Receipt size={16} color={palette.ink} />
+          <Paper ruled>
+            {expenses.map((expense, index) => (
+              <FadeSlideIn key={expense.id} index={index}>
+                <View className="p-4">
+                  <View className="flex-row-reverse items-center justify-between">
+                    <View className="gap-3 flex-1 flex-row-reverse items-center">
+                      <View className="h-9 w-9 items-center justify-center rounded-[8px] bg-ink/15">
+                        <Receipt size={16} color={palette.ink} />
+                      </View>
+                      <Text className="flex-1 text-right text-body font-sans-semibold text-ink">
+                        {expense.description}
+                      </Text>
                     </View>
-                    <Text className="flex-1 text-right text-body font-sans-semibold text-ink">
-                      {expense.description}
+                    <Text className="text-body font-mono text-ink">
+                      {formatAmount(expense.amount, expense.currency)}
                     </Text>
                   </View>
-                  <Text className="text-body font-mono text-ink">
-                    {formatAmount(expense.amount, expense.currency)}
+                  <Text className="mt-2 text-right text-caption text-ink-soft">
+                    دفعها {payerName(expense.payer_participant_id)} ·{' '}
+                    {formatDate(expense.occurred_at)} · مقسومة على{' '}
+                    {expense.shares.length}
                   </Text>
                 </View>
-                <Text className="mt-2 text-right text-caption text-ink-soft">
-                  دفعها {payerName(expense.payer_participant_id)} ·{' '}
-                  {formatDate(expense.occurred_at)} · مقسومة على{' '}
-                  {expense.shares.length}
-                </Text>
-              </Card>
-            </FadeSlideIn>
-          ))
+              </FadeSlideIn>
+            ))}
+          </Paper>
         )}
       </ScrollView>
     </SafeAreaView>

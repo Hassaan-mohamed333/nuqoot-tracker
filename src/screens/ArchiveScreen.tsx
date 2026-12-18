@@ -5,7 +5,7 @@ import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
 import { PressableScale } from '@/components/motion';
-import { Card, Screen, SectionTitle } from '@/components/ui';
+import { Card, Screen, SectionTitle, Stamp } from '@/components/ui';
 import { confirmAction, reportError } from '@/lib/alerts';
 import { palette } from '@/lib/palette';
 import type { RootStackParamList } from '@/navigation/types';
@@ -183,6 +183,7 @@ export function ArchiveScreen() {
                   : 'مؤرشف'
               }
               busy={busy === contact.id}
+              stamp="مؤرشف"
               onRestore={() => void restoreContact(contact)}
               onPurge={() => void purgeContact(contact)}
             />
@@ -224,12 +225,15 @@ function ArchiveRow({
   title,
   subtitle,
   busy,
+  stamp,
   onRestore,
   onPurge,
 }: {
   title: string;
   subtitle: string;
   busy: boolean;
+  /** ختم على الصفّ. لا يُمرَّر لصفوف الحركات: عنوانها مبلغ فلا يصحّ قصّه. */
+  stamp?: string;
   onRestore: () => void;
   onPurge: () => void;
 }) {
@@ -243,6 +247,12 @@ function ArchiveRow({
           {subtitle}
         </Text>
       </View>
+
+      {stamp ? (
+        <View className="mx-2">
+          <Stamp label={stamp} tone="ink-soft" />
+        </View>
+      ) : null}
 
       {busy ? (
         <ActivityIndicator color={palette.ink} />

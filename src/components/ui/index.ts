@@ -1,7 +1,15 @@
 export { Avatar } from './Avatar';
 export { Button } from './Button';
 export type { ButtonVariant } from './Button';
-export { Card, SectionTitle } from './Card';
+export { Amount } from './Amount';
+export type { AmountTone } from './Amount';
+export { Card } from './Card';
+export { Icon } from './Icon';
+export type { IconTone } from './Icon';
+export { Paper } from './Paper';
+export { SectionTitle } from './SectionTitle';
+export { Stamp } from './Stamp';
+export type { StampTone } from './Stamp';
 export { DateField, fromDateInputValue, toDateInputValue } from './DateField';
 export type { CardVariant } from './Card';
 export { Field } from './Field';

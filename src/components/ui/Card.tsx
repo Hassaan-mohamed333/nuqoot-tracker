@@ -1,6 +1,6 @@
 import React from 'react';
 import type { ViewStyle } from 'react-native';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { FadeSlideIn, PressableScale } from '@/components/motion';
 import { sv } from '@/lib/variants';
@@ -70,25 +70,4 @@ export function Card({
   );
 
   return animate ? <FadeSlideIn index={index}>{inner}</FadeSlideIn> : inner;
-}
-
-/** عنوان قسم فوق بطاقة أو مجموعة حقول. */
-export function SectionTitle({
-  children,
-  className,
-  action,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  action?: React.ReactNode;
-}) {
-  return (
-    <View
-      className={`mb-2 flex-row-reverse items-center justify-between ${
-        className ?? ''
-      }`}>
-      <Text className="text-right text-sm font-sans-semibold text-ink">{children}</Text>
-      {action}
-    </View>
-  );
 }
