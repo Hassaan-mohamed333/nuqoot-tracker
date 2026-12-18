@@ -2,7 +2,8 @@ import React from 'react';
 import { Text, View } from 'react-native';
 
 import { PressableScale } from '@/components/motion';
-import { NetBalanceBadge } from '@/components/NetBalanceBadge';
+import { Amount } from '@/components/ui/Amount';
+import { Avatar } from '@/components/ui/Avatar';
 import type { ContactWithSummary } from '@/types';
 
 interface ContactRowProps {
@@ -10,10 +11,10 @@ interface ContactRowProps {
   onPress: () => void;
 }
 
-/** صف جهة اتصال داخل القائمة الأبجدية. */
+/** صفّ جهة اتصال داخل ورقة الحرف (`Paper ruled`)، فلا حدّ له ولا خلفية. */
 export function ContactRow({ contact, onPress }: ContactRowProps) {
-  const initial = contact.full_name.trim().charAt(0) || '؟';
   const count = contact.summary.transactionCount;
+  const { net, currency, status } = contact.summary;
 
   return (
     <PressableScale
@@ -23,28 +24,30 @@ export function ContactRow({ contact, onPress }: ContactRowProps) {
         contact.phone ?? 'بلا رقم'
       }، ${count} حركة`}
       activeScale={0.985}
-      className="mb-2 flex-row-reverse items-center rounded-none border border-rule-strong bg-card p-3">
-      <View className="h-11 w-11 items-center justify-center rounded-full bg-cover/15">
-        <Text className="text-base font-sans-semibold text-ink">{initial}</Text>
-      </View>
+      className="flex-row items-center gap-3 p-3">
+      <Avatar
+        size={32}
+        profileName={contact.full_name}
+        accessibilityLabel={contact.full_name}
+        className="bg-recess"
+      />
 
-      <View className="mx-3 min-w-0 flex-1">
+      <View className="min-w-0 flex-1">
         <Text
           numberOfLines={1}
           className="text-right text-body font-sans-semibold text-ink">
           {contact.full_name}
         </Text>
-
-        {/* نصّ واحد بقطع: الهاتف وعدد الحركات في سطرين منفصلين كان يلفّ
-            «1 حركة» على سطرين حين يضيق الصفّ بجوار الفهرس. */}
-        <Text
-          numberOfLines={1}
-          className="mt-1 text-right text-caption text-ink-soft">
-          {contact.phone ?? contact.relation ?? 'بدون رقم'} · {count} حركة
+        <Text numberOfLines={1} className="text-right text-caption text-ink-soft">
+          {contact.relation || contact.phone || 'بدون رقم'}
         </Text>
       </View>
 
-      <NetBalanceBadge summary={contact.summary} size="sm" />
+      <Amount
+        value={net}
+        currency={currency}
+        tone={status === 'settled' ? 'ink' : status}
+      />
     </PressableScale>
   );
 }

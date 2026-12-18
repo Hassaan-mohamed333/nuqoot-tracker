@@ -14,14 +14,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AlphabetIndex } from '@/components/AlphabetIndex';
 import { ContactRow } from '@/components/ContactRow';
-import { LedgerSummaryBar } from '@/components/LedgerSummaryBar';
 import { PressableScale } from '@/components/motion';
-import { Button, IconButton } from '@/components/ui';
+import { Button, IconButton, Paper } from '@/components/ui';
 import { palette } from '@/lib/palette';
 import type { RootStackParamList } from '@/navigation/types';
 import { useLedger } from '@/store/LedgerProvider';
 import type { ContactWithSummary } from '@/types';
-import { buildContactSections, INDEX_ALPHABET, summarize } from '@/utils/ledger';
+import { buildContactSections, INDEX_ALPHABET } from '@/utils/ledger';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -33,15 +32,14 @@ type Navigation = NativeStackNavigationProp<RootStackParamList>;
  */
 type ContactFilter = 'all' | 'credit' | 'debit' | 'archived';
 
-/** قائمة جهات الاتصال: بحث، مرشّحات رصيد، فهرس أبجدي، وملخّص ثابت. */
+/** قائمة جهات الاتصال: بحث، مرشّحات رصيد، وفهرس أبجدي. */
 export function ContactsListScreen() {
   const navigation = useNavigation<Navigation>();
-  const { contactsWithSummary, archivedContacts, transactions, loading, refresh } =
-    useLedger();
+  const { contactsWithSummary, archivedContacts, loading, refresh } = useLedger();
   const [filter, setFilter] = useState<ContactFilter>('all');
   const [query, setQuery] = useState('');
   const [selectedLetter, setSelectedLetter] = useState<string | null>(null);
-  const listRef = useRef<SectionList<ContactWithSummary>>(null);
+  const listRef = useRef<SectionList<ContactWithSummary[]>>(null);
 
   const showArchived = filter === 'archived';
 
@@ -75,20 +73,20 @@ export function ContactsListScreen() {
     );
   }, [source, query]);
 
-  const sections = useMemo(() => buildContactSections(filtered), [filtered]);
+  // عنصر واحد لكل حرف: صفوف الحرف كلها داخل ورقة مسطّرة واحدة.
+  const sections = useMemo(
+    () =>
+      buildContactSections(filtered).map(({ letter, data }) => ({
+        letter,
+        data: [data],
+      })),
+    [filtered],
+  );
 
   const activeLetters = useMemo(
     () => sections.map((section) => section.letter),
     [sections],
   );
-
-  /** ملخص القائمة المعروضة حالياً (يتأثر بالبحث وبالمرشّح). */
-  const visibleSummary = useMemo(() => {
-    const visibleIds = new Set(filtered.map((contact) => contact.id));
-    return summarize(
-      transactions.filter((transaction) => visibleIds.has(transaction.contact_id)),
-    );
-  }, [filtered, transactions]);
 
   const jumpToLetter = useCallback(
     (letter: string) => {
@@ -111,20 +109,19 @@ export function ContactsListScreen() {
     count: number;
   }> = [
     { key: 'all', label: 'الكل', count: contactsWithSummary.length },
-    { key: 'credit', label: 'لك عندهم', count: creditCount },
-    { key: 'debit', label: 'عليك لهم', count: debitCount },
+    { key: 'credit', label: 'لك', count: creditCount },
+    { key: 'debit', label: 'عليك', count: debitCount },
     { key: 'archived', label: 'المؤرشفة', count: archivedContacts.length },
   ];
 
   return (
     <SafeAreaView className="flex-1 bg-paper" edges={['top']}>
-      <View className="flex-row-reverse items-center justify-between px-4 pt-2">
-        <Text className="text-right font-display text-display text-ink">جهات الاتصال</Text>
+      <View className="flex-row items-center justify-between px-4 pt-2">
+        <Text className="text-right font-display text-display text-ink">الجهات</Text>
         <IconButton
           onPress={() => navigation.navigate('AddContact')}
-          accessibilityLabel="إضافة جهة اتصال"
-          variant="primary">
-          <Plus size={20} color={palette.onCover} />
+          accessibilityLabel="إضافة جهة اتصال">
+          <Plus size={20} color={palette.ink} />
         </IconButton>
       </View>
 
@@ -149,16 +146,12 @@ export function ContactsListScreen() {
         ) : null}
       </View>
 
-      <View className="mt-3 px-4">
-        <LedgerSummaryBar summary={visibleSummary} variant="compact" />
-      </View>
-
       {/* أفقي قابل للتمرير: أربع شرائح لا تتّسع لها الشاشات الضيّقة. */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         className="mt-3 max-h-11 grow-0"
-        contentContainerClassName="flex-row-reverse gap-2 px-4">
+        contentContainerClassName="flex-row gap-2 px-4">
         {chips.map((chip) => {
           const isActive = filter === chip.key;
           return (
@@ -169,19 +162,16 @@ export function ContactsListScreen() {
               accessibilityState={{ selected: isActive }}
               accessibilityLabel={`${chip.label}، ${chip.count}`}
               activeScale={0.94}
-              className={`h-10 flex-row-reverse items-center gap-2 rounded-[8px] px-4 ${
-                isActive ? 'bg-cover' : 'border border-rule-strong bg-card'
+              className={`h-11 flex-row items-center gap-2 rounded-none border-b-2 px-3 ${
+                isActive ? 'border-cover' : 'border-transparent'
               }`}>
               <Text
                 className={`text-xs font-sans-semibold ${
-                  isActive ? 'text-cover-fg' : 'text-ink-soft'
+                  isActive ? 'text-ink' : 'text-ink-soft'
                 }`}>
                 {chip.label}
               </Text>
-              <Text
-                className={`text-caption font-sans-semibold ${
-                  isActive ? 'text-cover-fg/70' : 'text-ink-faint'
-                }`}>
+              <Text className="text-caption font-sans-semibold text-ink-faint">
                 {chip.count}
               </Text>
             </PressableScale>
@@ -202,7 +192,7 @@ export function ContactsListScreen() {
           className="flex-1"
           contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 140 }}
           sections={sections}
-          keyExtractor={(item) => item.id}
+          keyExtractor={(rows) => rows[0].id}
           refreshing={loading}
           onRefresh={() => void refresh()}
           stickySectionHeadersEnabled
@@ -210,19 +200,24 @@ export function ContactsListScreen() {
           onScrollToIndexFailed={() => undefined}
           renderSectionHeader={({ section }) => (
             // خلفية مصمتة: العناوين لاصقة، فبدونها يمرّ المحتوى تحتها ظاهراً.
-            <View className="bg-paper py-2">
-              <Text className="text-right text-sm font-sans-semibold text-ink">
+            <View className="border-b border-rule-strong bg-paper py-2">
+              <Text className="text-right font-display text-label text-ink-soft">
                 {section.letter}
               </Text>
             </View>
           )}
           renderItem={({ item }) => (
-            <ContactRow
-              contact={item}
-              onPress={() =>
-                navigation.navigate('ContactProfile', { contactId: item.id })
-              }
-            />
+            <Paper ruled className="my-2">
+              {item.map((contact) => (
+                <ContactRow
+                  key={contact.id}
+                  contact={contact}
+                  onPress={() =>
+                    navigation.navigate('ContactProfile', { contactId: contact.id })
+                  }
+                />
+              ))}
+            </Paper>
           )}
           ListEmptyComponent={
             query.trim() ? (
