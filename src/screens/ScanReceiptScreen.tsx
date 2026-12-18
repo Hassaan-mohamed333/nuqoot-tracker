@@ -19,6 +19,7 @@ import {
 } from 'react-native';
 
 import { useAiConsent } from '@/components/AiConsentGate';
+import { ReportAiButton } from '@/components/Assistant/ReportAiButton';
 import { notify } from '@/lib/alerts';
 import { scanReceipt, type ReceiptScan } from '@/lib/ai';
 import { Button, Card } from '@/components/ui';
@@ -205,6 +206,7 @@ export function ScanReceiptScreen() {
           />
           <Row label="التاريخ" value={scan.date ? formatDate(scan.date) : '—'} />
           <Row label="الوصف" value={scan.summary ?? '—'} />
+          <ReportAiButton surface="receipt_scan" text={JSON.stringify(scan)} />
         </Card>
       ) : null}
 

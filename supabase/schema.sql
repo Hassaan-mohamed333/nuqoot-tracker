@@ -1285,3 +1285,23 @@ drop trigger if exists users_transfer_events on auth.users;
 create trigger users_transfer_events
   before delete on auth.users
   for each row execute function public.transfer_events_before_user_delete();
+
+-- =====================================================================
+-- بلاغات محتوى الذكاء الاصطناعي (شرط Google Play)
+-- =====================================================================
+-- لا يُخزَّن نصّ الردّ، بل بصمته (SHA-256): قد يحمل أسماء ومبالغ.
+create table if not exists public.ai_reports (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  surface text not null check (surface in ('assistant', 'receipt_scan')),
+  text_hash text not null check (text_hash ~ '^[0-9a-f]{64}$'),
+  created_at timestamptz not null default now()
+);
+
+alter table public.ai_reports enable row level security;
+
+-- إضافة فقط: المستخدم يرسل بلاغه، ولا يقرأ بلاغاً ولا يعدّله ولا يحذفه.
+-- صاحب التطبيق يقرأ من لوحة Supabase.
+drop policy if exists "ai_reports_insert_own" on public.ai_reports;
+create policy "ai_reports_insert_own" on public.ai_reports
+  for insert to authenticated with check (auth.uid() = user_id);

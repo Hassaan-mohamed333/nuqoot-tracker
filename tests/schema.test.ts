@@ -70,6 +70,11 @@ function isMembershipPolicy(name: string): boolean {
 /** جداول بلا أي وصول من العميل: RLS مفعّل وبلا سياسات، والدخول بالدوال فقط. */
 const NO_CLIENT_ACCESS = ['event_invites'];
 
+/** جداول يضيف إليها العميل صفّه ولا يقرؤه: سياسة insert واحدة بلا using. */
+const INSERT_ONLY: Record<string, string> = {
+  ai_reports: 'ai_reports_insert_own',
+};
+
 describe('أمن الصفوف في المخطط', () => {
   test('كل جدول يفعّل RLS', () => {
     for (const table of declaredTables()) {
@@ -89,6 +94,14 @@ describe('أمن الصفوف في المخطط', () => {
           own.length,
           0,
           `الجدول ${table} للدوال فقط ولا يجوز أن تكون له سياسات عميل`,
+        );
+        continue;
+      }
+      if (INSERT_ONLY[table]) {
+        assert.deepEqual(
+          own.map((policy) => policy.name),
+          [INSERT_ONLY[table]],
+          `الجدول ${table} للإضافة فقط`,
         );
         continue;
       }
@@ -128,6 +141,15 @@ describe('أمن الصفوف في المخطط', () => {
             `السياسة ${name} بلا with check — يمكن الكتابة لمناسبة غيرك`,
           );
         }
+        continue;
+      }
+
+      if (Object.values(INSERT_ONLY).includes(name)) {
+        assert.equal(command, 'insert', `السياسة ${name} ليست للإضافة فقط`);
+        assert.ok(
+          flat.includes('with check (auth.uid() = user_id)'),
+          `السياسة ${name} لا تتحقّق من المالك عند الكتابة`,
+        );
         continue;
       }
 

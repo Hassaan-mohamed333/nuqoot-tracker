@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 
 import { useAiConsent } from '@/components/AiConsentGate';
+import { ReportAiButton } from '@/components/Assistant/ReportAiButton';
 import { PressableScale } from '@/components/motion';
 import { Button, Card, Sheet } from '@/components/ui';
 import type { AppAssistant, AssistantMessage } from '@/hooks/useAppAssistant';
@@ -84,7 +85,16 @@ export function AssistantModal({
           contentContainerClassName="pb-2"
           keyboardShouldPersistTaps="handled">
           {messages.map((message) => (
-            <MessageRow key={message.id} message={message} />
+            <React.Fragment key={message.id}>
+              <MessageRow message={message} />
+              {/* بعد كل ردّ، لا بعد كلام المستخدم ولا الترحيب الثابت ولا
+                  فعلٍ ما زال يُنفَّذ. */}
+              {message.role !== 'user' &&
+              message.id !== 'greeting' &&
+              message.status !== 'running' ? (
+                <ReportAiButton surface="assistant" text={message.text} />
+              ) : null}
+            </React.Fragment>
           ))}
 
           {pending ? (

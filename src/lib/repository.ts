@@ -1,5 +1,6 @@
 import * as Crypto from 'expo-crypto';
 
+import { recordAiReport, type AiReportSurface } from '@/lib/aiReports';
 import { extensionForMime, readLocalFile } from '@/lib/files';
 import { logStepFailure, logSupabaseFailure } from '@/lib/supabaseError';
 import {
@@ -1498,4 +1499,24 @@ export async function createSplitBill(
   }
 
   return created;
+}
+
+/** بلاغ عن ردّ ذكاء اصطناعي غير مناسب. يُخزَّن بصمة النصّ لا النصّ. */
+export async function reportAiResponse(
+  surface: AiReportSurface,
+  text: string,
+): Promise<void> {
+  await recordAiReport(surface, text, {
+    canWrite: usesServerData(),
+    hash: (value) =>
+      Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, value),
+    insert: async (row) => {
+      // بلا `.select()`: سياسة الجدول تسمح بالإضافة وحدها لا بالقراءة.
+      const { error } = await requireSupabase().from('ai_reports').insert(row);
+      if (error) {
+        logSupabaseFailure('تسجيل البلاغ', error);
+        throw error;
+      }
+    },
+  });
 }
