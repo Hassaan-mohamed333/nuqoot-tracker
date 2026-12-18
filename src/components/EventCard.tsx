@@ -30,7 +30,7 @@ const EVENT_LABELS: Record<EventType, string> = {
 };
 
 /**
- * بطاقة مناسبة: الاسم وسطر التاريخ والمكان، وعلى الشمال المبلغ وختم الحالة.
+ * بطاقة مناسبة: الاسم، وشيب النوع مع سطر التاريخ والمكان، وعلى الشمال المبلغ وختم الحالة.
  *
  * الاسم والسطر مقطوعان بسطر واحد، فارتفاع البطاقات واحد مهما طال النصّ.
  */
@@ -94,9 +94,18 @@ export function EventCard({
               className="text-right text-subtitle font-sans-semibold text-ink">
               {event.title}
             </Text>
-            <Text numberOfLines={1} className="text-right text-caption text-ink-faint">
-              {[formatDate(event.event_date), event.location].filter(Boolean).join(' · ')}
-            </Text>
+            <View className="flex-row items-center gap-2">
+              <View className="shrink-0 rounded-field border border-rule-strong bg-recess px-2">
+                <Text className="text-caption text-ink-soft">
+                  {EVENT_LABELS[event.event_type]}
+                </Text>
+              </View>
+              <Text
+                numberOfLines={1}
+                className="min-w-0 flex-1 text-right text-caption text-ink-faint">
+                {[formatDate(event.event_date), event.location].filter(Boolean).join(' · ')}
+              </Text>
+            </View>
           </View>
 
           <View className="shrink-0 items-end gap-1">
