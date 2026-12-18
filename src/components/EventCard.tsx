@@ -1,10 +1,11 @@
-import { CalendarDays, MapPin, Users } from 'lucide-react-native';
+import { CalendarDays } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { Amount } from '@/components/ui/Amount';
 import { Icon } from '@/components/ui/Icon';
-import { palette } from '@/lib/palette';
+import { Paper } from '@/components/ui/Paper';
+import { Stamp } from '@/components/ui/Stamp';
 import type { Event, EventType } from '@/types';
 import { formatDate } from '@/utils/ledger';
 
@@ -28,39 +29,10 @@ const EVENT_LABELS: Record<EventType, string> = {
   other: 'مناسبة',
 };
 
-const EVENT_CHIP_BG: Record<EventType, string> = {
-  wedding: 'bg-rose-100',
-  engagement: 'bg-purple-100',
-  newborn: 'bg-sky-100',
-  graduation: 'bg-warn/10',
-  funeral: 'bg-slate-200',
-  other: 'bg-rule/40',
-};
-
-const EVENT_CHIP_TEXT: Record<EventType, string> = {
-  wedding: 'text-rose-700',
-  engagement: 'text-purple-700',
-  newborn: 'text-sky-700',
-  graduation: 'text-ink-soft',
-  funeral: 'text-slate-700',
-  other: 'text-ink',
-};
-
-/** اليوم والشهر لصندوق التاريخ. فارغان إن كان التاريخ غير صالح. */
-function dateParts(isoDate: string): { day: string; month: string } {
-  const date = new Date(isoDate);
-  if (Number.isNaN(date.getTime())) return { day: '—', month: '' };
-  return {
-    day: new Intl.DateTimeFormat('ar-EG', { day: 'numeric' }).format(date),
-    month: new Intl.DateTimeFormat('ar-EG', { month: 'short' }).format(date),
-  };
-}
-
 /**
- * بطاقة مناسبة: صندوق تاريخ كبير، العنوان بسطر واحد، ثم المكان والمضيف.
+ * بطاقة مناسبة: الاسم وسطر التاريخ والمكان، وعلى الشمال المبلغ وختم الحالة.
  *
- * الصندوق يجعل الفرز الزمني مقروءاً بنظرة، والعنوان والمكان مقطوعان
- * بسطر واحد حتى لا يمدّ نصٌّ طويل البطاقة.
+ * الاسم والسطر مقطوعان بسطر واحد، فارتفاع البطاقات واحد مهما طال النصّ.
  */
 export function EventCard({
   event,
@@ -71,9 +43,6 @@ export function EventCard({
   row = false,
 }: EventCardProps) {
   const isUpcoming = new Date(event.event_date).getTime() > Date.now();
-  const { day, month } = dateParts(event.event_date);
-  const dateTone = isUpcoming ? 'bg-cover/15' : 'bg-recess';
-  const dateText = isUpcoming ? 'text-ink' : 'text-ink-soft';
 
   if (row) {
     const details = [
@@ -116,60 +85,28 @@ export function EventCard({
       onPress={onPress}
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={`${event.title}، ${EVENT_LABELS[event.event_type]}، ${formatDate(event.event_date)}`}
-      className="gap-3 mb-2 flex-row-reverse items-center rounded-none border border-rule-strong bg-card p-3">
-      <View
-        className={`h-[60px] w-[54px] items-center justify-center rounded-[8px] ${dateTone}`}>
-        <Text className={`text-xl font-mono ${dateText}`}>{day}</Text>
-        <Text className={`text-caption ${dateText}`}>{month}</Text>
-      </View>
-
-      <View className="min-w-0 flex-1">
-        <View className="gap-2 flex-row-reverse items-center">
-          <Text
-            numberOfLines={1}
-            className="flex-shrink text-right text-base font-sans-semibold text-ink">
-            {event.title}
-          </Text>
-          <View
-            className={`rounded-[8px] px-2 py-1 ${EVENT_CHIP_BG[event.event_type]}`}>
+      className="mb-2">
+      <Paper>
+        <View className="min-h-[72px] flex-row items-center gap-3 p-3">
+          <View className="min-w-0 flex-1">
             <Text
-              className={`text-caption font-sans-semibold ${EVENT_CHIP_TEXT[event.event_type]}`}>
-              {EVENT_LABELS[event.event_type]}
+              numberOfLines={1}
+              className="text-right text-subtitle font-sans-semibold text-ink">
+              {event.title}
             </Text>
+            <Text numberOfLines={1} className="text-right text-caption text-ink-faint">
+              {[formatDate(event.event_date), event.location].filter(Boolean).join(' · ')}
+            </Text>
+          </View>
+
+          <View className="shrink-0 items-end gap-1">
+            {typeof totalPaid === 'number' && totalPaid > 0 ? (
+              <Amount value={totalPaid} currency={currency} />
+            ) : null}
+            <Stamp label={isUpcoming ? 'قادمة' : 'سابقة'} />
           </View>
         </View>
-
-        {event.location ? (
-          <View className="gap-1 mt-1 flex-row-reverse items-center">
-            <MapPin size={13} color={palette.inkSoft} />
-            <Text
-              numberOfLines={1}
-              className="flex-1 text-right text-xs text-ink-soft">
-              {event.location}
-            </Text>
-          </View>
-        ) : null}
-
-        {hostName ? (
-          <View className="gap-1 mt-1 flex-row-reverse items-center">
-            <Users size={13} color={palette.inkSoft} />
-            <Text
-              numberOfLines={1}
-              className="flex-1 text-right text-xs text-ink-soft">
-              {hostName}
-            </Text>
-          </View>
-        ) : null}
-
-        {typeof totalPaid === 'number' && totalPaid > 0 ? (
-          <View className="gap-2 mt-1 flex-row-reverse items-center">
-            <Text className="text-right text-sm font-sans-semibold text-ink">
-              إجمالي النقوط:
-            </Text>
-            <Amount value={totalPaid} currency={currency} />
-          </View>
-        ) : null}
-      </View>
+      </Paper>
     </Pressable>
   );
 }

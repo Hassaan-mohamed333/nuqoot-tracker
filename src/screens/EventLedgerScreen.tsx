@@ -2,12 +2,10 @@ import type { RouteProp } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
-  ArrowLeftRight,
   CloudOff,
   Pencil,
   Plus,
   Send,
-  Receipt,
   TriangleAlert,
   Users,
 } from 'lucide-react-native';
@@ -15,7 +13,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BalanceBar, FadeSlideIn, PressableScale, staggerDelay } from '@/components/motion';
+import { BalanceBar, FadeSlideIn, staggerDelay } from '@/components/motion';
 import { Amount, Button, Card, Icon, Paper, SectionTitle } from '@/components/ui';
 import { useEventLedger } from '@/hooks/useEventLedger';
 import { palette } from '@/lib/palette';
@@ -163,108 +161,91 @@ export function EventLedgerScreen() {
           </Card>
         ) : null}
 
-        {/* بطاقة المناسبة: نفس بطاقة الرصيد الداكنة في الرئيسية، فالدفتر
-            الجماعي يُقرأ كأنه امتداد لها. */}
-        <Card variant="cover" animate={false}>
-          <Text numberOfLines={2} className="text-right font-display text-display text-cover-fg">
-            {event.title}
-          </Text>
-          <Text className="mt-1 text-right text-caption text-cover-fg/75">
-            {formatDate(event.event_date)}
-            {event.location ? ` · ${event.location}` : ''}
-          </Text>
+        {/* رأس الدفتر على الورق مباشرة: العنوان ثم المجاميع في سطر واحد. */}
+        <Text numberOfLines={2} className="text-right font-display text-display text-ink">
+          {event.title}
+        </Text>
+        <Text numberOfLines={1} className="text-right text-caption text-ink-faint">
+          {formatDate(event.event_date)}
+          {event.location ? ` · ${event.location}` : ''}
+        </Text>
 
-          <View className="mt-4 flex-row-reverse items-end justify-between">
-            <View className="flex-1">
-              <Text className="text-right text-caption text-cover-fg/75">
-                إجمالي المصروف
-              </Text>
-              <Text
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                className="text-right text-[32px] font-mono leading-[42px] text-cover-fg">
-                {formatAmount(total, currency)}
-              </Text>
-            </View>
-            <Card variant="recess" animate={false} className="gap-2 flex-row-reverse items-center">
-              <Users size={14} color={palette.onCover} />
-              <Text className="text-caption font-sans-semibold text-cover-fg">
-                {participants.length} مشارك
-              </Text>
-            </Card>
-          </View>
+        <View className="mt-3 flex-row items-center gap-2 border-y border-rule-strong py-2">
+          <Text numberOfLines={1} className="shrink text-caption text-ink-soft">
+            إجمالي المصروف
+          </Text>
+          <Amount value={total} currency={currency} />
+          <Text className="text-caption text-ink-faint">·</Text>
+          <Text numberOfLines={1} className="text-caption text-ink-soft">
+            <Text className="font-mono tabular-nums">{participants.length}</Text> مشارك
+          </Text>
+        </View>
 
-          <View className="gap-2 mt-4 flex-row-reverse">
+        <View className="mt-4 flex-row gap-2">
+          <Button
+            title="مصروف جماعي"
+            size="sm"
+            block={false}
+            disabled={noParticipants || !canEdit}
+            onPress={() =>
+              navigation.navigate('AddSharedExpense', { eventId: event.id })
+            }
+            icon={<Icon as={Plus} size={16} tone="cover-fg" />}
+            className="flex-1"
+          />
+          {canEdit ? (
             <Button
-              title="مصروف جماعي"
+              title="المشاركون"
+              variant="outline"
               size="sm"
               block={false}
-              disabled={noParticipants || !canEdit}
-              onPress={() =>
-                navigation.navigate('AddSharedExpense', { eventId: event.id })
-              }
-              icon={<Plus size={16} color={palette.onCover} />}
-              className="flex-1"
-            />
-            {canEdit ? (
-            <PressableScale
               onPress={() =>
                 navigation.navigate('EventParticipants', { eventId: event.id })
               }
-              accessibilityRole="button"
-              accessibilityLabel="المشاركون"
-              activeScale={0.955}
-              className="gap-2 flex-1 flex-row-reverse items-center justify-center rounded-[8px] border border-cover-fg/25 px-4 py-3">
-              <Users size={16} color={palette.onCover} />
-              <Text className="text-center text-xs font-sans-semibold text-cover-fg">
-                المشاركون
-              </Text>
-            </PressableScale>
-            ) : null}
-          </View>
-
-          {canInvite ? (
-            <Button
-              title="إرسال المناسبة للأعضاء"
-              size="sm"
-              icon={<Icon as={Send} size={16} tone="cover-fg" />}
-              onPress={() => void handleSend()}
-              loading={sending}
-              className="mt-2"
+              icon={<Icon as={Users} size={16} />}
+              className="flex-1"
             />
           ) : null}
+        </View>
 
-          <View className="mt-2 flex-row-reverse gap-2">
-            {sharingAvailable() ? (
-              <PressableScale
-                onPress={() =>
-                  navigation.navigate('EventMembers', { eventId: event.id })
-                }
-                accessibilityRole="button"
-                accessibilityLabel="الأعضاء والدعوة"
-                activeScale={0.955}
-                className="gap-2 flex-1 flex-row-reverse items-center justify-center rounded-[8px] border border-cover-fg/25 px-4 py-3">
-                <Users size={16} color={palette.onCover} />
-                <Text className="text-center text-xs font-sans-semibold text-cover-fg">
-                  الأعضاء والدعوة
-                </Text>
-              </PressableScale>
-            ) : null}
-            {canManage ? (
-              <PressableScale
-                onPress={() => navigation.navigate('AddEvent', { eventId: event.id })}
-                accessibilityRole="button"
-                accessibilityLabel="تعديل المناسبة"
-                activeScale={0.955}
-                className="gap-2 flex-1 flex-row-reverse items-center justify-center rounded-[8px] border border-cover-fg/25 px-4 py-3">
-                <Pencil size={16} color={palette.onCover} />
-                <Text className="text-center text-xs font-sans-semibold text-cover-fg">
-                  تعديل المناسبة
-                </Text>
-              </PressableScale>
-            ) : null}
-          </View>
-        </Card>
+        {canInvite ? (
+          <Button
+            title="إرسال المناسبة للأعضاء"
+            variant="outline"
+            size="sm"
+            icon={<Icon as={Send} size={16} />}
+            onPress={() => void handleSend()}
+            loading={sending}
+            className="mt-2"
+          />
+        ) : null}
+
+        <View className="mt-2 flex-row gap-2">
+          {sharingAvailable() ? (
+            <Button
+              title="الأعضاء والدعوة"
+              variant="outline"
+              size="sm"
+              block={false}
+              onPress={() =>
+                navigation.navigate('EventMembers', { eventId: event.id })
+              }
+              icon={<Icon as={Users} size={16} />}
+              className="flex-1"
+            />
+          ) : null}
+          {canManage ? (
+            <Button
+              title="تعديل المناسبة"
+              variant="outline"
+              size="sm"
+              block={false}
+              onPress={() => navigation.navigate('AddEvent', { eventId: event.id })}
+              icon={<Icon as={Pencil} size={16} />}
+              className="flex-1"
+            />
+          ) : null}
+        </View>
 
         {noParticipants && canEdit ? (
           <Card variant="surface" className="mt-4 items-center" index={1}>
@@ -294,66 +275,69 @@ export function EventLedgerScreen() {
             </Text>
           </Card>
         ) : (
-          settlements.map((settlement, index) => (
-            <Card
-              key={`${settlement.fromName}-${settlement.toName}-${index}`}
-              variant="surface"
-              className="mb-2"
-              padded={false}
-              index={index + 2}>
-              <View className="flex-row-reverse items-center p-3">
-                <ArrowLeftRight size={18} color={palette.ink} />
-                <Text className="mx-3 flex-1 text-right text-body text-ink">
-                  <Text className="font-sans-semibold">{settlement.fromName}</Text> يدفع لـ{' '}
-                  <Text className="font-sans-semibold">{settlement.toName}</Text>
-                </Text>
-                <Text className="text-body font-sans-semibold text-ink">
-                  {formatAmount(settlement.amount, currency)}
-                </Text>
-              </View>
-            </Card>
-          ))
+          <Paper ruled>
+            {settlements.map((settlement, index) => (
+              <FadeSlideIn
+                key={`${settlement.fromName}-${settlement.toName}-${index}`}
+                index={index}>
+                <View className="flex-row items-center gap-3 p-3">
+                  <View className="min-w-0 flex-1">
+                    {/* سطران: قطع السطر الواحد يخفي اسم المستلم. */}
+                    <Text numberOfLines={2} className="text-right text-body text-ink">
+                      <Text className="font-sans-semibold">{settlement.fromName}</Text> يدفع لـ{' '}
+                      <Text className="font-sans-semibold">{settlement.toName}</Text>
+                    </Text>
+                  </View>
+                  <Amount value={settlement.amount} currency={currency} />
+                </View>
+              </FadeSlideIn>
+            ))}
+          </Paper>
         )}
 
         <SectionTitle className="mb-2 mt-6">أرصدة المشاركين</SectionTitle>
-        {balances.map((balance, index) => {
-          const positive = balance.net > 0;
-          const settled = balance.net === 0;
-          return (
-            <Card
-              key={balance.participantId}
-              variant="surface"
-              className="mb-2"
-              index={index}>
-              <View className="flex-row-reverse items-center">
-                <View className="flex-1">
-                  <Text className="text-right text-body font-sans-semibold text-ink">
-                    {balance.name}
-                  </Text>
-                  <Text className="text-right text-caption text-ink-soft">
-                    دفع {formatAmount(balance.paid, currency)} · عليه{' '}
-                    {formatAmount(balance.owed, currency)}
-                  </Text>
-                </View>
-                <Amount
-                  value={balance.net}
-                  currency={currency}
-                  tone={settled ? 'ink' : positive ? 'credit' : 'debit'}
-                />
-              </View>
+        {balances.length > 0 ? (
+          <Paper ruled>
+            {balances.map((balance, index) => {
+              const positive = balance.net > 0;
+              const settled = balance.net === 0;
+              return (
+                <FadeSlideIn key={balance.participantId} index={index}>
+                  <View className="p-3">
+                    <View className="flex-row items-center gap-3">
+                      <View className="min-w-0 flex-1">
+                        <Text
+                          numberOfLines={1}
+                          className="text-right text-body font-sans-semibold text-ink">
+                          {balance.name}
+                        </Text>
+                        <Text numberOfLines={1} className="text-right text-caption text-ink-soft">
+                          دفع {formatAmount(balance.paid, currency)} · عليه{' '}
+                          {formatAmount(balance.owed, currency)}
+                        </Text>
+                      </View>
+                      <Amount
+                        value={balance.net}
+                        currency={currency}
+                        tone={settled ? 'ink' : positive ? 'credit' : 'debit'}
+                      />
+                    </View>
 
-              {/* شريط الرصيد: يجعل حجم الفروق مقروءاً دون قراءة كل رقم. */}
-              <View className="mt-3">
-                <BalanceBar
-                  ratio={maxAbsNet === 0 ? 0 : Math.abs(balance.net) / maxAbsNet}
-                  color={settled ? palette.inkSoft : positive ? palette.credit : palette.debit}
-                  trackColor={palette.ruleStrong}
-                  delay={staggerDelay(index)}
-                />
-              </View>
-            </Card>
-          );
-        })}
+                    {/* شريط الرصيد: يجعل حجم الفروق مقروءاً دون قراءة كل رقم. */}
+                    <View className="mt-2">
+                      <BalanceBar
+                        ratio={maxAbsNet === 0 ? 0 : Math.abs(balance.net) / maxAbsNet}
+                        color={settled ? palette.inkSoft : positive ? palette.credit : palette.debit}
+                        trackColor={palette.ruleStrong}
+                        delay={staggerDelay(index)}
+                      />
+                    </View>
+                  </View>
+                </FadeSlideIn>
+              );
+            })}
+          </Paper>
+        ) : null}
 
         <SectionTitle className="mb-2 mt-6">المصاريف</SectionTitle>
         {loading && expenses.length === 0 ? (
@@ -368,21 +352,18 @@ export function EventLedgerScreen() {
           <Paper ruled>
             {expenses.map((expense, index) => (
               <FadeSlideIn key={expense.id} index={index}>
-                <View className="p-4">
-                  <View className="flex-row-reverse items-center justify-between">
-                    <View className="gap-3 flex-1 flex-row-reverse items-center">
-                      <View className="h-9 w-9 items-center justify-center rounded-[8px] bg-ink/15">
-                        <Receipt size={16} color={palette.ink} />
-                      </View>
-                      <Text className="flex-1 text-right text-body font-sans-semibold text-ink">
+                <View className="p-3">
+                  <View className="flex-row items-center gap-3">
+                    <View className="min-w-0 flex-1">
+                      <Text
+                        numberOfLines={1}
+                        className="text-right text-body font-sans-semibold text-ink">
                         {expense.description}
                       </Text>
                     </View>
-                    <Text className="text-body font-mono text-ink">
-                      {formatAmount(expense.amount, expense.currency)}
-                    </Text>
+                    <Amount value={expense.amount} currency={expense.currency} />
                   </View>
-                  <Text className="mt-2 text-right text-caption text-ink-soft">
+                  <Text numberOfLines={1} className="text-right text-caption text-ink-soft">
                     دفعها {payerName(expense.payer_participant_id)} ·{' '}
                     {formatDate(expense.occurred_at)} · مقسومة على{' '}
                     {expense.shares.length}

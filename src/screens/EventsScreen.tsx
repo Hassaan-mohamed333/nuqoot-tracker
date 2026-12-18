@@ -6,6 +6,7 @@ import { FlatList, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EventCard } from '@/components/EventCard';
+import { Button, IconButton } from '@/components/ui';
 import { palette } from '@/lib/palette';
 import type { RootStackParamList } from '@/navigation/types';
 import { useLedger } from '@/store/LedgerProvider';
@@ -55,29 +56,26 @@ export function EventsScreen() {
   return (
     <SafeAreaView className="flex-1 bg-paper" edges={['top']}>
       <View className="px-4 pt-2">
-        <View className="flex-row-reverse items-center justify-between">
-          <Text className="text-right text-2xl font-display text-ink">
+        <View className="flex-row items-center justify-between gap-3">
+          <Text className="text-right font-display text-display text-ink">
             المناسبات
           </Text>
-          <View className="gap-2 flex-row-reverse items-center">
-            <Pressable
+          <View className="flex-row items-center gap-2">
+            <IconButton
+              variant="primary"
               onPress={() => navigation.navigate('AddEvent')}
-              accessibilityRole="button"
-              accessibilityLabel="إضافة مناسبة"
-              className="h-11 w-11 items-center justify-center rounded-full bg-cover">
+              accessibilityLabel="إضافة مناسبة">
               <Plus size={20} color={palette.onCover} />
-            </Pressable>
-            <Pressable
+            </IconButton>
+            <IconButton
               onPress={() => navigation.navigate('JoinEvent')}
-              accessibilityRole="button"
-              accessibilityLabel="الانضمام إلى مناسبة بكود"
-              className="h-11 w-11 items-center justify-center rounded-full border border-rule-strong bg-card">
+              accessibilityLabel="الانضمام إلى مناسبة بكود">
               <Users size={20} color={palette.ink} />
-            </Pressable>
+            </IconButton>
           </View>
         </View>
 
-        <View className="gap-2 mt-3 flex-row-reverse">
+        <View className="mt-3 flex-row gap-4">
           {(
             [
               { key: 'upcoming', label: 'قادمة' },
@@ -89,13 +87,14 @@ export function EventsScreen() {
               <Pressable
                 key={item.key}
                 onPress={() => setTab(item.key)}
-                accessibilityRole="button"
-                className={`h-10 items-center justify-center rounded-[8px] px-5 ${
-                  isActive ? 'bg-cover' : 'bg-card border border-rule-strong'
+                accessibilityRole="tab"
+                accessibilityState={{ selected: isActive }}
+                className={`h-11 min-w-[44px] items-center justify-center rounded-none border-b-2 ${
+                  isActive ? 'border-cover' : 'border-transparent'
                 }`}>
                 <Text
-                  className={`text-xs font-sans-semibold ${
-                    isActive ? 'text-cover-fg' : 'text-ink-soft'
+                  className={`text-label font-sans-semibold ${
+                    isActive ? 'text-ink' : 'text-ink-faint'
                   }`}>
                   {item.label}
                 </Text>
@@ -128,7 +127,7 @@ export function EventsScreen() {
         )}
         ListEmptyComponent={
           <View className="mt-10 items-center">
-            <View className="h-14 w-14 items-center justify-center rounded-full bg-cover/15">
+            <View className="h-14 w-14 items-center justify-center rounded-full bg-recess">
               <CalendarPlus size={26} color={palette.ink} />
             </View>
             <Text className="mt-3 text-center text-sm font-sans-semibold text-ink">
@@ -136,12 +135,14 @@ export function EventsScreen() {
                 ? 'لا توجد مناسبات قادمة.'
                 : 'لا توجد مناسبات سابقة.'}
             </Text>
-            <Pressable
+            <Button
+              title="إضافة مناسبة"
+              variant="outline"
+              size="sm"
+              block={false}
+              className="mt-4 self-center"
               onPress={() => navigation.navigate('AddEvent')}
-              accessibilityRole="button"
-              className="mt-4 rounded-[8px] bg-cover px-5 py-3">
-              <Text className="text-sm font-sans-semibold text-cover-fg">إضافة مناسبة</Text>
-            </Pressable>
+            />
           </View>
         }
       />
