@@ -325,7 +325,7 @@ Screen: خلفية paper · حشو أفقي 16 · مساحة سفلية 96 لش�
 
 - المرحلة: ٢ — المكوّنات
 - الوكيل: `ui-implementer`
-- الملفات: `src/components/ui/`, `src/components/ui/index.ts`
+- الملفات: `src/components/ui/`, `src/components/ui/index.ts`, `src/screens/`
 - يعتمد على: T09
 - الهدف: خمسة مكوّنات تمنع التراكب وتوحّد الأرقام
 - **اختبار الخلاص:** كل مكوّن له مثال استخدام في شاشة واحدة على الأقل. · npm run typecheck يعدّي. · الأيقونة مش بتتضغط والنصّ العربي الطويل جنبها في زرّ. · متستعملهمش في كل الشاشات، ده شغل المهام الجاية.
@@ -347,6 +347,7 @@ Screen: خلفية paper · حشو أفقي 16 · مساحة سفلية 96 لش�
 ٤. src/components/ui/Stamp.tsx: وسم مُدوّر ‎-9°‎ · حدّ 1.5px · زاوية 4 · font-display 11 · شفافية 85% · tone = debit (مدفوع) / credit (مستلم) / ink-soft (مؤرشف).
 ٥. src/components/ui/SectionTitle.tsx: عنوان font-display 20 بلون ink وبعده سطر 1px rule-strong بيمتدّ لآخر السطر.
 ٦. سجّل الخمسة في src/components/ui/index.ts.
+الملفات المسموحة اتوسّعت لتشمل src/screens/ عشان كل مكوّن (Icon وAmount وPaper وStamp وSectionTitle) يبقى له مثال استخدام حقيقي في شاشة واحدة على الأقل، من غير تغيير أي منطق. شكل SectionTitle الجديد معتمد من صاحب التطبيق، فتغيّر شكل العناوين في الشاشات مقصود.
 
 معايير القبول:
 - كل مكوّن له مثال استخدام في شاشة واحدة على الأقل.
@@ -1582,7 +1583,7 @@ app.json:
 
 - المرحلة: ٦ — الأمان
 - الوكيل: `security-reviewer`
-- الملفات: `src/lib/logger.ts`, `App.tsx`, `package.json`, `src/lib/sentry.ts`, `package-lock.json`, `app.json`, `docs/ops.md`, `docs/supabase-settings.md`, `public/privacy.html`, `.env.example`
+- الملفات: `src/lib/logger.ts`, `App.tsx`, `package.json`, `src/lib/sentry.ts`, `package-lock.json`, `app.json`, `docs/ops.md`, `docs/supabase-settings.md`, `public/privacy.html`, `.env.example`, `public/index.html`, `.github/workflows/deploy-web.yml`
 - يعتمد على: T37
 - ينفع يتوازى مع: T46
 - الهدف: نعرف قبل المستخدم
@@ -1602,6 +1603,7 @@ app.json:
 ٢. تنبيه على 429 من دوال الحافة وارتفاع استهلاك مفتاح Gemini.
 ٣. الأخطاء في التطوير ماتتبعتش.
 الملفات المسموحة اتوسّعت لكل اللي الشغل محتاجه: ملف التهيئة src/lib/sentry.ts، package-lock.json (من تثبيت الحزمة)، app.json (plugin/إعداد Sentry لو لازم)، docs/ops.md (الإعداد والتنبيهات)، public/privacy.html (إضافة Sentry كمعالج للأخطاء بلا بيانات شخصية)، و.env.example (اسم EXPO_PUBLIC_SENTRY_DSN بلا قيمة). متلمسش .env ولا أي مفتاح. الـDSN بيجي من متغيّر بيئة EXPO_PUBLIC_SENTRY_DSN، ولو مش موجود Sentry بيتعطّل بصمت. اكتب في docs/ops.md اللي لازم صاحب التطبيق يعمله بإيده (إنشاء مشروع Sentry وإضافة الـDSN).
+الملفات المسموحة اتوسّعت: public/index.html (إضافة نطاق Sentry في connect-src) و.github/workflows/deploy-web.yml (تمرير EXPO_PUBLIC_SENTRY_DSN من Secrets). المهمة blocked لحد ما صاحب التطبيق يدّي الـDSN.
 
 معايير القبول:
 - خطأ مقصود في الإنتاج بيوصل لـSentry بلا بيانات شخصية.

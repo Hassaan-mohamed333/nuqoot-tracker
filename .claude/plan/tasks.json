@@ -288,7 +288,8 @@
       "done_test": "كل مكوّن له مثال استخدام في شاشة واحدة على الأقل. · npm run typecheck يعدّي. · الأيقونة مش بتتضغط والنصّ العربي الطويل جنبها في زرّ. · متستعملهمش في كل الشاشات، ده شغل المهام الجاية.",
       "files": [
         "src/components/ui/",
-        "src/components/ui/index.ts"
+        "src/components/ui/index.ts",
+        "src/screens/"
       ],
       "parallel_with": [],
       "depends_on": [
@@ -301,7 +302,7 @@
         "الأيقونة مش بتتضغط والنصّ العربي الطويل جنبها في زرّ.",
         "متستعملهمش في كل الشاشات، ده شغل المهام الجاية."
       ],
-      "body": "المهمة T10: خمسة مكوّنات صغيرة تمنع التراكب وتوحّد الأرقام وتعمل شكل الدفتر.\n\n١. src/components/ui/Icon.tsx: <Icon as={Plus} size={20} tone=\"ink\" /> · tone = ink/ink-soft/ink-faint/cover-fg/credit/debit/margin · بيرسم حاوية width/height = size بـ shrink-0 items-center justify-center جواها أيقونة lucide بـ strokeWidth 1.75 · المقاسات المسموحة 16 و20 و24 بس، أي مقاس تاني تحذير في وضع التطوير.\n٢. src/components/ui/Amount.tsx: <Amount value={-500} currency=\"ج.م\" tone=\"debit\" size=\"md\" /> · Text بخط font-mono مع writingDirection:'ltr' و fontVariant:['tabular-nums'] · الإشارة (− أو +) والعملة بحجم أصغر · tone = ink/credit/debit/cover-fg. أي مبلغ في التطبيق يعدّي من هنا، وممنوع formatAmount جوه Text مباشرة بعد كده.\n٣. src/components/ui/Paper.tsx: خلفية card · حدّ 1px rule-strong · زاوية 8 · حشو 0 · خاصية ruled بترسم خطّ الهامش الأحمر (2px بلون margin على يمين الحاوية بارتفاع كامل) وسطر متقطّع بين الصفوف · خاصية inkPlate للوح الحبر المزحوم.\n٤. src/components/ui/Stamp.tsx: وسم مُدوّر ‎-9°‎ · حدّ 1.5px · زاوية 4 · font-display 11 · شفافية 85% · tone = debit (مدفوع) / credit (مستلم) / ink-soft (مؤرشف).\n٥. src/components/ui/SectionTitle.tsx: عنوان font-display 20 بلون ink وبعده سطر 1px rule-strong بيمتدّ لآخر السطر.\n٦. سجّل الخمسة في src/components/ui/index.ts.\n\nمعايير القبول:\n- كل مكوّن له مثال استخدام في شاشة واحدة على الأقل.\n- npm run typecheck يعدّي.\n- الأيقونة مش بتتضغط والنصّ العربي الطويل جنبها في زرّ.\n- متستعملهمش في كل الشاشات، ده شغل المهام الجاية."
+      "body": "المهمة T10: خمسة مكوّنات صغيرة تمنع التراكب وتوحّد الأرقام وتعمل شكل الدفتر.\n\n١. src/components/ui/Icon.tsx: <Icon as={Plus} size={20} tone=\"ink\" /> · tone = ink/ink-soft/ink-faint/cover-fg/credit/debit/margin · بيرسم حاوية width/height = size بـ shrink-0 items-center justify-center جواها أيقونة lucide بـ strokeWidth 1.75 · المقاسات المسموحة 16 و20 و24 بس، أي مقاس تاني تحذير في وضع التطوير.\n٢. src/components/ui/Amount.tsx: <Amount value={-500} currency=\"ج.م\" tone=\"debit\" size=\"md\" /> · Text بخط font-mono مع writingDirection:'ltr' و fontVariant:['tabular-nums'] · الإشارة (− أو +) والعملة بحجم أصغر · tone = ink/credit/debit/cover-fg. أي مبلغ في التطبيق يعدّي من هنا، وممنوع formatAmount جوه Text مباشرة بعد كده.\n٣. src/components/ui/Paper.tsx: خلفية card · حدّ 1px rule-strong · زاوية 8 · حشو 0 · خاصية ruled بترسم خطّ الهامش الأحمر (2px بلون margin على يمين الحاوية بارتفاع كامل) وسطر متقطّع بين الصفوف · خاصية inkPlate للوح الحبر المزحوم.\n٤. src/components/ui/Stamp.tsx: وسم مُدوّر ‎-9°‎ · حدّ 1.5px · زاوية 4 · font-display 11 · شفافية 85% · tone = debit (مدفوع) / credit (مستلم) / ink-soft (مؤرشف).\n٥. src/components/ui/SectionTitle.tsx: عنوان font-display 20 بلون ink وبعده سطر 1px rule-strong بيمتدّ لآخر السطر.\n٦. سجّل الخمسة في src/components/ui/index.ts.\nالملفات المسموحة اتوسّعت لتشمل src/screens/ عشان كل مكوّن (Icon وAmount وPaper وStamp وSectionTitle) يبقى له مثال استخدام حقيقي في شاشة واحدة على الأقل، من غير تغيير أي منطق. شكل SectionTitle الجديد معتمد من صاحب التطبيق، فتغيّر شكل العناوين في الشاشات مقصود.\n\nمعايير القبول:\n- كل مكوّن له مثال استخدام في شاشة واحدة على الأقل.\n- npm run typecheck يعدّي.\n- الأيقونة مش بتتضغط والنصّ العربي الطويل جنبها في زرّ.\n- متستعملهمش في كل الشاشات، ده شغل المهام الجاية."
     },
     {
       "id": "T11",
@@ -1427,7 +1428,9 @@
         "docs/ops.md",
         "docs/supabase-settings.md",
         "public/privacy.html",
-        ".env.example"
+        ".env.example",
+        "public/index.html",
+        ".github/workflows/deploy-web.yml"
       ],
       "parallel_with": [
         "T46"
@@ -1441,7 +1444,7 @@
         "الإعداد مكتوب في docs/supabase-settings.md أو docs/ops.md.",
         "npm run typecheck يعدّي."
       ],
-      "body": "المهمة T47: مفيش مراقبة أخطاء ولا تنبيه على موجة فشل أو استهلاك غير طبيعي.\n\n١. Sentry (خطة مجانية) مع تعطيل PII: متبعتش بريد ولا هاتف ولا مبالغ، وفلتر قبل الإرسال.\n٢. تنبيه على 429 من دوال الحافة وارتفاع استهلاك مفتاح Gemini.\n٣. الأخطاء في التطوير ماتتبعتش.\nالملفات المسموحة اتوسّعت لكل اللي الشغل محتاجه: ملف التهيئة src/lib/sentry.ts، package-lock.json (من تثبيت الحزمة)، app.json (plugin/إعداد Sentry لو لازم)، docs/ops.md (الإعداد والتنبيهات)، public/privacy.html (إضافة Sentry كمعالج للأخطاء بلا بيانات شخصية)، و.env.example (اسم EXPO_PUBLIC_SENTRY_DSN بلا قيمة). متلمسش .env ولا أي مفتاح. الـDSN بيجي من متغيّر بيئة EXPO_PUBLIC_SENTRY_DSN، ولو مش موجود Sentry بيتعطّل بصمت. اكتب في docs/ops.md اللي لازم صاحب التطبيق يعمله بإيده (إنشاء مشروع Sentry وإضافة الـDSN).\n\nمعايير القبول:\n- خطأ مقصود في الإنتاج بيوصل لـSentry بلا بيانات شخصية.\n- الإعداد مكتوب في docs/supabase-settings.md أو docs/ops.md.\n- npm run typecheck يعدّي."
+      "body": "المهمة T47: مفيش مراقبة أخطاء ولا تنبيه على موجة فشل أو استهلاك غير طبيعي.\n\n١. Sentry (خطة مجانية) مع تعطيل PII: متبعتش بريد ولا هاتف ولا مبالغ، وفلتر قبل الإرسال.\n٢. تنبيه على 429 من دوال الحافة وارتفاع استهلاك مفتاح Gemini.\n٣. الأخطاء في التطوير ماتتبعتش.\nالملفات المسموحة اتوسّعت لكل اللي الشغل محتاجه: ملف التهيئة src/lib/sentry.ts، package-lock.json (من تثبيت الحزمة)، app.json (plugin/إعداد Sentry لو لازم)، docs/ops.md (الإعداد والتنبيهات)، public/privacy.html (إضافة Sentry كمعالج للأخطاء بلا بيانات شخصية)، و.env.example (اسم EXPO_PUBLIC_SENTRY_DSN بلا قيمة). متلمسش .env ولا أي مفتاح. الـDSN بيجي من متغيّر بيئة EXPO_PUBLIC_SENTRY_DSN، ولو مش موجود Sentry بيتعطّل بصمت. اكتب في docs/ops.md اللي لازم صاحب التطبيق يعمله بإيده (إنشاء مشروع Sentry وإضافة الـDSN).\nالملفات المسموحة اتوسّعت: public/index.html (إضافة نطاق Sentry في connect-src) و.github/workflows/deploy-web.yml (تمرير EXPO_PUBLIC_SENTRY_DSN من Secrets). المهمة blocked لحد ما صاحب التطبيق يدّي الـDSN.\n\nمعايير القبول:\n- خطأ مقصود في الإنتاج بيوصل لـSentry بلا بيانات شخصية.\n- الإعداد مكتوب في docs/supabase-settings.md أو docs/ops.md.\n- npm run typecheck يعدّي."
     },
     {
       "id": "T48",
