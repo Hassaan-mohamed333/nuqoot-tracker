@@ -42,7 +42,7 @@ import { formatPhone } from '@/lib/phoneAuth';
 import { useLock } from '@/store/LockProvider';
 import { DEFAULT_CURRENCY } from '@/utils/ledger';
 import { confirmAction, notify, reportError } from '@/lib/alerts';
-import { fromDateInputValue, toDateInputValue } from '@/components/ui';
+import { Card, fromDateInputValue, toDateInputValue } from '@/components/ui';
 import { palette } from '@/lib/palette';
 import {
   fetchUserProfile,
@@ -630,12 +630,12 @@ export function ProfileScreen() {
         />
       }>
       {authDisabled ? (
-        <View className="gap-2 mb-4 flex-row-reverse items-center rounded-[8px] bg-warn/10 p-3">
+        <Card variant="recess" animate={false} className="gap-2 mb-4 flex-row-reverse items-center">
           <CloudOff size={16} color={palette.warn} />
           <Text className="flex-1 text-right text-xs text-ink-soft">
             وضع محلي: بياناتك محفوظة على هذا الجهاز ولا تُرفع الصورة إلى الخادم.
           </Text>
-        </View>
+        </Card>
       ) : null}
 
       <View className="items-center">
@@ -726,7 +726,7 @@ export function ProfileScreen() {
       <SectionTitle className="mt-8">الأمان</SectionTitle>
 
       {/* ---- رقم الهاتف ---- */}
-      <View className="rounded-[8px] border border-rule-strong bg-card p-4">
+      <Card animate={false}>
         <View className="flex-row-reverse items-center justify-between">
           <View className="gap-2 flex-row-reverse items-center">
             <Phone size={16} color={palette.inkSoft} />
@@ -766,11 +766,11 @@ export function ProfileScreen() {
             يحتاج تسجيل الدخول واتصالاً بالخادم.
           </Text>
         )}
-      </View>
+      </Card>
 
       {/* ---- القفل الحيوي ---- */}
       {lock ? (
-        <View className="mt-3 rounded-[8px] border border-rule-strong bg-card p-4">
+        <Card animate={false} className="mt-3">
           <View className="flex-row-reverse items-center justify-between">
             <View className="gap-2 flex-1 flex-row-reverse items-center">
               <Fingerprint size={16} color={palette.inkSoft} />
@@ -805,7 +805,7 @@ export function ProfileScreen() {
               {lock.lastError}
             </Text>
           ) : null}
-        </View>
+        </Card>
       ) : null}
 
       <SectionTitle className="mt-8">الخصوصية</SectionTitle>
@@ -836,7 +836,7 @@ export function ProfileScreen() {
         </Text>
       </PressableScale>
 
-      <View className="mt-3 rounded-[8px] border border-rule-strong bg-card p-4">
+      <Card animate={false} className="mt-3">
         <Text className="text-right text-sm font-sans-semibold text-ink">
           تصدير بياناتي
         </Text>
@@ -861,10 +861,10 @@ export function ProfileScreen() {
             className="flex-1"
           />
         </View>
-      </View>
+      </Card>
 
       {authDisabled || !usesServerData() ? null : (
-        <View className="mt-3 rounded-[8px] border border-rule-strong bg-card p-4">
+        <Card animate={false} className="mt-3">
           <Text className="text-right text-sm font-sans-semibold text-debit">
             حذف حسابي
           </Text>
@@ -978,7 +978,7 @@ export function ProfileScreen() {
               />
             </>
           )}
-        </View>
+        </Card>
       )}
 
       <PolicyReviewSheet
@@ -988,7 +988,7 @@ export function ProfileScreen() {
 
       <SectionTitle className="mt-8">الحساب</SectionTitle>
 
-      <View className="rounded-[8px] border border-rule-strong bg-card p-4">
+      <Card animate={false}>
         <Text className="text-right text-sm text-ink-soft">
           {user?.email ?? (authDisabled ? 'وضع محلي بلا حساب' : 'حساب ضيف')}
         </Text>
@@ -1094,7 +1094,7 @@ export function ProfileScreen() {
             {authDisabled ? 'تسجيل الدخول' : 'تسجيل الخروج'}
           </Text>
         </PressableScale>
-      </View>
+      </Card>
 
       <PhoneLinkSheet
         visible={phoneSheet}

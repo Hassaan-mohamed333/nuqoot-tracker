@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 
-import { Avatar, Button, SegmentedControl } from '@/components/ui';
+import { Avatar, Button, Card, SegmentedControl } from '@/components/ui';
 import { confirmAction, notify, reportError } from '@/lib/alerts';
 import { inviteBaseUrl } from '@/lib/appLinks';
 import { palette } from '@/lib/palette';
@@ -205,15 +205,15 @@ export function EventMembersScreen() {
         />
       }>
       {loadError ? (
-        <View className="mb-3 rounded-[8px] border border-debit/25 bg-debit/10 p-3">
+        <Card variant="recess" animate={false} className="mb-3">
           <Text className="text-right text-xs text-debit">{loadError}</Text>
-        </View>
+        </Card>
       ) : null}
 
       <Text className="mb-2 text-right text-sm font-sans-semibold text-ink">
         الأعضاء ({members.length})
       </Text>
-      <View className="rounded-[8px] border border-rule-strong bg-card p-2">
+      <Card padded={false} animate={false} className="p-2">
         {members.map((member) => {
           const mine = member.user_id === userId;
           const name = member.full_name?.trim() || 'عضو';
@@ -254,7 +254,7 @@ export function EventMembersScreen() {
             </View>
           );
         })}
-      </View>
+      </Card>
 
       {!isOwner && role ? (
         <Button
@@ -296,7 +296,7 @@ export function EventMembersScreen() {
           />
 
           {inviteCode && link ? (
-            <View className="mt-4 rounded-[8px] border border-cover-deep/40 bg-cover/20 p-4">
+            <Card variant="recess" animate={false} className="mt-4">
               <Text className="text-center text-caption text-ink-soft">
                 كود الدعوة
               </Text>
@@ -328,7 +328,7 @@ export function EventMembersScreen() {
               <Text className="mt-3 text-center text-[11px] text-ink-faint">
                 لا يُعرض الكود مرة أخرى بعد إغلاق هذه الشاشة.
               </Text>
-            </View>
+            </Card>
           ) : null}
 
           <Button

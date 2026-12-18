@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 
 import { PressableScale } from '@/components/motion';
-import { Button, Field, SegmentedControl, Sheet } from '@/components/ui';
+import { Button, Card, Field, SegmentedControl, Sheet } from '@/components/ui';
 import {
   SPLIT_MODES,
   billableShares,
@@ -242,7 +242,7 @@ export function BillSplitSheet({
         </PressableScale>
       </View>
 
-      <View className="mt-3 rounded-[8px] bg-recess p-3">
+      <Card variant="recess" animate={false} className="mt-3">
         <View className="flex-row-reverse items-center justify-between">
           <Text className="text-right text-caption text-ink-soft">
             مجموع الحصص
@@ -274,7 +274,7 @@ export function BillSplitSheet({
             ستُسجَّل {billable.length} حركة، واحدة لكل مشارك.
           </Text>
         )}
-      </View>
+      </Card>
 
       <View className="mt-4 flex-row-reverse">
         <Button

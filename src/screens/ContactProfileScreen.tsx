@@ -30,7 +30,7 @@ import { NetBalanceBadge } from '@/components/NetBalanceBadge';
 import { TransactionCard } from '@/components/TransactionCard';
 import { TransactionEditSheet } from '@/components/TransactionEditSheet';
 import { useContactLedger } from '@/hooks/useContactLedger';
-import { Sheet } from '@/components/ui';
+import { Card, Sheet } from '@/components/ui';
 import { palette } from '@/lib/palette';
 import type { RootStackParamList } from '@/navigation/types';
 import { useLedger } from '@/store/LedgerProvider';
@@ -223,7 +223,7 @@ export function ContactProfileScreen() {
           <RefreshControl refreshing={loading} onRefresh={() => void refresh()} />
         }>
         {error ? (
-          <View className="gap-2 mb-3 flex-row-reverse items-center rounded-[8px] bg-debit/10 p-3">
+          <Card variant="recess" animate={false} className="gap-2 mb-3 flex-row-reverse items-center">
             <TriangleAlert size={16} color={palette.debit} />
             <Text className="flex-1 text-right text-xs text-debit">
               {error}
@@ -234,17 +234,17 @@ export function ContactProfileScreen() {
               className="rounded-[8px] bg-card px-3 py-1">
               <Text className="text-xs font-sans-semibold text-debit">إعادة</Text>
             </Pressable>
-          </View>
+          </Card>
         ) : data?.offline ? (
-          <View className="gap-2 mb-3 flex-row-reverse items-center rounded-[8px] bg-warn/10 p-3">
+          <Card variant="recess" animate={false} className="gap-2 mb-3 flex-row-reverse items-center">
             <CloudOff size={16} color={palette.warn} />
             <Text className="flex-1 text-right text-xs text-ink-soft">
               تُعرض نسخة محفوظة على الجهاز.
             </Text>
-          </View>
+          </Card>
         ) : null}
 
-        <View className="items-center rounded-[8px] border border-rule-strong bg-card p-5">
+        <Card animate={false} className="items-center">
           <View className="h-16 w-16 items-center justify-center rounded-full bg-cover/15">
             <Text className="text-2xl font-display text-ink">
               {contact.full_name.trim().charAt(0)}
@@ -308,26 +308,26 @@ export function ContactProfileScreen() {
               </Text>
             </View>
           ) : null}
-        </View>
+        </Card>
 
         <View className="mt-4 flex-row-reverse">
-          <View className="flex-1 rounded-[8px] border border-rule-strong bg-card p-3">
+          <Card animate={false} className="flex-1">
             <Text className="text-right text-caption text-ink-soft">
               إجمالي دائن
             </Text>
             <Text className="text-right text-base font-sans-semibold text-ink">
               {formatAmount(summary.totalOut, summary.currency)}
             </Text>
-          </View>
+          </Card>
           <View className="w-3" />
-          <View className="flex-1 rounded-[8px] border border-rule-strong bg-card p-3">
+          <Card animate={false} className="flex-1">
             <Text className="text-right text-caption text-ink-soft">
               إجمالي مدين
             </Text>
             <Text className="text-right text-base font-sans-semibold text-debit">
               {formatAmount(summary.totalIn, summary.currency)}
             </Text>
-          </View>
+          </Card>
         </View>
 
         {contact.notes ? (
@@ -365,7 +365,7 @@ export function ContactProfileScreen() {
         {loading && transactions.length === 0 ? (
           <ActivityIndicator color={palette.ink} />
         ) : visibleTransactions.length === 0 ? (
-          <View className="items-center rounded-[8px] border border-rule-strong bg-card p-6">
+          <Card animate={false} className="items-center">
             <Text className="text-center text-sm text-ink-soft">
               {transactions.length === 0
                 ? 'لا توجد حركات مسجّلة مع هذا الشخص بعد.'
@@ -385,7 +385,7 @@ export function ContactProfileScreen() {
                 </Text>
               </Pressable>
             ) : null}
-          </View>
+          </Card>
         ) : (
           visibleTransactions.map((transaction) => (
             <TransactionCard

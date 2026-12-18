@@ -22,7 +22,7 @@ import Svg, { Path } from 'react-native-svg';
 import { BrandLogo } from '@/components/brand/BrandLogo';
 import { notify, reportError } from '@/lib/alerts';
 import { APP_NAME } from '@/lib/brand';
-import { Button, Field, SegmentedControl } from '@/components/ui';
+import { Button, Card, Field, SegmentedControl } from '@/components/ui';
 import { GOOGLE_LOGO, palette } from '@/lib/palette';
 import { SUPABASE_CONFIG_MESSAGES } from '@/lib/supabase';
 import { userMessage } from '@/lib/supabaseError';
@@ -61,12 +61,12 @@ function RecoveryShell({
             </Text>
           </View>
           {error ? (
-            <View className="gap-2 mt-6 flex-row-reverse items-center rounded-[8px] bg-debit/10 p-3">
+            <Card variant="recess" animate={false} className="gap-2 mt-6 flex-row-reverse items-center">
               <TriangleAlert size={16} color={palette.debit} />
               <Text className="flex-1 text-right text-xs text-debit">
                 {error}
               </Text>
-            </View>
+            </Card>
           ) : null}
           {children}
         </ScrollView>
@@ -355,16 +355,16 @@ export function AuthScreen() {
           </View>
 
           {formError ? (
-            <View className="gap-2 mt-6 flex-row-reverse items-center rounded-[8px] bg-debit/10 p-3">
+            <Card variant="recess" animate={false} className="gap-2 mt-6 flex-row-reverse items-center">
               <TriangleAlert size={16} color={palette.debit} />
               <Text className="flex-1 text-right text-xs text-debit">
                 {formError}
               </Text>
-            </View>
+            </Card>
           ) : null}
 
           {configIssue ? (
-            <View className="mt-6 rounded-[8px] border border-cover-deep/40 bg-cover/10 p-4">
+            <Card variant="recess" animate={false} className="mt-6">
               <View className="gap-2 flex-row-reverse items-center">
                 <TriangleAlert size={18} color={palette.warn} />
                 <Text className="flex-1 text-right text-sm font-sans-semibold text-ink">
@@ -385,16 +385,16 @@ export function AuthScreen() {
               <Text className="mt-2 text-center text-caption text-ink-faint">
                 الوضع التجريبي يحفظ كل شيء على هذا الجهاز فقط، بلا مزامنة.
               </Text>
-            </View>
+            </Card>
           ) : null}
 
           {initError ? (
-            <View className="gap-2 mt-6 flex-row-reverse items-center rounded-[8px] bg-warn/10 p-3">
+            <Card variant="recess" animate={false} className="gap-2 mt-6 flex-row-reverse items-center">
               <TriangleAlert size={16} color={palette.warn} />
               <Text className="flex-1 text-right text-xs text-ink-soft">
                 {initError}
               </Text>
-            </View>
+            </Card>
           ) : null}
 
           <SegmentedControl

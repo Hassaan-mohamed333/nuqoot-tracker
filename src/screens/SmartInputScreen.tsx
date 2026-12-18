@@ -22,7 +22,7 @@ import {
 import { notify, reportError } from '@/lib/alerts';
 import { smartParse } from '@/lib/ai';
 import { readLocalFile } from '@/lib/files';
-import { Button, Field } from '@/components/ui';
+import { Button, Card, Field } from '@/components/ui';
 import { palette } from '@/lib/palette';
 import type { RootStackParamList } from '@/navigation/types';
 import { useLedger } from '@/store/LedgerProvider';
@@ -225,16 +225,16 @@ export function SmartInputScreen() {
         ) : null}
 
         {notice ? (
-          <View className="gap-2 mt-4 flex-row-reverse items-center rounded-[8px] bg-warn/10 p-3">
+          <Card variant="recess" animate={false} className="gap-2 mt-4 flex-row-reverse items-center">
             <TriangleAlert size={16} color={palette.warn} />
             <Text className="flex-1 text-right text-xs text-ink-soft">
               {notice}
             </Text>
-          </View>
+          </Card>
         ) : null}
 
         {result ? (
-          <View className="mt-4 rounded-[8px] border border-rule-strong bg-card p-4">
+          <Card animate={false} className="mt-4">
             <Text className="text-right text-sm font-sans-semibold text-ink">
               ما فهمناه
             </Text>
@@ -285,7 +285,7 @@ export function SmartInputScreen() {
             <Text className="mt-2 text-center text-caption text-ink-soft">
               لا يُحفظ شيء قبل مراجعتك.
             </Text>
-          </View>
+          </Card>
         ) : null}
       </ScrollView>
     </KeyboardAvoidingView>

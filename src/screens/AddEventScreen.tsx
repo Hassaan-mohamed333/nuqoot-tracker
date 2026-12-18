@@ -14,7 +14,7 @@ import {
   View,
 } from 'react-native';
 
-import { Button, DateField, Field } from '@/components/ui';
+import { Button, Card, DateField, Field } from '@/components/ui';
 import { reportError } from '@/lib/alerts';
 import { palette } from '@/lib/palette';
 import type { RootStackParamList } from '@/navigation/types';
@@ -157,7 +157,7 @@ export function AddEventScreen() {
         <Text className="mb-2 mt-6 text-right text-sm font-sans-semibold text-ink">
           صاحب المناسبة (اختياري)
         </Text>
-        <View className="rounded-[8px] border border-rule-strong bg-card p-2">
+        <Card padded={false} animate={false} className="p-2">
           <Pressable
             onPress={() => setHostContactId(null)}
             accessibilityRole="button"
@@ -190,7 +190,7 @@ export function AddEventScreen() {
               </Pressable>
             ))
           )}
-        </View>
+        </Card>
 
         <Field
           className="mt-6"

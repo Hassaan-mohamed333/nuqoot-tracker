@@ -88,7 +88,7 @@ export function AssistantModal({
           ))}
 
           {pending ? (
-            <Card variant="accent" animate={false} className="mt-3">
+            <Card variant="recess" animate={false} className="mt-3">
               <Text className="text-right text-caption text-ink-soft">
                 يحتاج موافقتك قبل التنفيذ
               </Text>
@@ -181,11 +181,10 @@ function MessageRow({ message }: { message: AssistantMessage }) {
 function ActionCard({ message }: { message: AssistantMessage }) {
   const failed = message.status === 'failed';
   const cancelled = message.status === 'cancelled';
-  const done = message.status === 'done';
 
   return (
     <Card
-      variant={failed ? 'danger' : done ? 'success' : 'panel'}
+      variant="recess"
       animate={false}
       padded={false}
       className="mt-2">

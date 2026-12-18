@@ -21,7 +21,7 @@ import {
 import { useAiConsent } from '@/components/AiConsentGate';
 import { notify } from '@/lib/alerts';
 import { scanReceipt, type ReceiptScan } from '@/lib/ai';
-import { Button } from '@/components/ui';
+import { Button, Card } from '@/components/ui';
 import { palette } from '@/lib/palette';
 import type { RootStackParamList } from '@/navigation/types';
 import { formatAmount, formatDate } from '@/utils/ledger';
@@ -154,7 +154,7 @@ export function ScanReceiptScreen() {
         />
       ) : (
         // بدل صفحة فاضية: إطار مرشد وثلاث نصائح تُحسّن القراءة.
-        <View className="mt-4 items-center rounded-[8px] bg-cover p-6">
+        <Card variant="cover" animate={false} className="mt-4 items-center">
           <View className="h-52 w-44 items-center justify-center rounded-[8px] border-2 border-dashed border-cover-fg">
             <ScanLine size={36} color={palette.onCover} />
             <Text className="mt-3 text-center text-sm text-cover-fg">
@@ -170,7 +170,7 @@ export function ScanReceiptScreen() {
               </Text>
             ))}
           </View>
-        </View>
+        </Card>
       )}
 
       {busy ? (
@@ -181,16 +181,16 @@ export function ScanReceiptScreen() {
       ) : null}
 
       {error ? (
-        <View className="gap-2 mt-4 flex-row-reverse items-center rounded-[8px] bg-warn/10 p-3">
+        <Card variant="recess" animate={false} className="gap-2 mt-4 flex-row-reverse items-center">
           <TriangleAlert size={16} color={palette.warn} />
           <Text className="flex-1 text-right text-xs text-ink-soft">
             {error}
           </Text>
-        </View>
+        </Card>
       ) : null}
 
       {scan ? (
-        <View className="mt-4 rounded-[8px] border border-rule-strong bg-card p-4">
+        <Card animate={false} className="mt-4">
           <Text className="text-right text-sm font-sans-semibold text-ink">
             ما قرأناه
           </Text>
@@ -205,7 +205,7 @@ export function ScanReceiptScreen() {
           />
           <Row label="التاريخ" value={scan.date ? formatDate(scan.date) : '—'} />
           <Row label="الوصف" value={scan.summary ?? '—'} />
-        </View>
+        </Card>
       ) : null}
 
       {imageUri && !busy ? (

@@ -121,7 +121,7 @@ export function Dialog({
         <Animated.View
           entering={FadeIn.duration(200).delay(40)}
           exiting={FadeOut.duration(140)}
-          className="w-full rounded-sheet border border-rule-strong bg-card p-5 shadow-sheet">
+          className="w-full rounded-t-sheet border border-rule-strong bg-card p-5 shadow-sheet">
           <Text className="text-right font-display text-title text-ink">{title}</Text>
           {message ? (
             <Text className="mt-2 text-right text-body text-ink-soft">

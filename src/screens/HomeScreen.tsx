@@ -21,7 +21,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BrandLogo } from '@/components/brand/BrandLogo';
-import { Avatar } from '@/components/ui';
+import { Avatar, Card } from '@/components/ui';
 import { PressableScale } from '@/components/motion';
 import { confirmAction, reportError } from '@/lib/alerts';
 import { EventCard } from '@/components/EventCard';
@@ -187,18 +187,18 @@ export function HomeScreen() {
         </View>
 
         {offline ? (
-          <View className="gap-2 mt-3 flex-row-reverse items-center rounded-[8px] bg-warn/10 p-3">
+          <Card variant="recess" animate={false} className="gap-2 mt-3 flex-row-reverse items-center">
             <CloudOff size={16} color={palette.warn} />
             <Text className="flex-1 text-right text-xs text-ink-soft">
               {authDisabled
                 ? 'وضع محلي: البيانات محفوظة على الجهاز. اضبط مفاتيح Supabase للمزامنة.'
                 : 'تعذّر الوصول إلى الخادم. تُعرض آخر نسخة محفوظة على الجهاز.'}
             </Text>
-          </View>
+          </Card>
         ) : null}
 
         {!loading && contacts.length === 0 ? (
-          <View className="mt-4 rounded-[8px] border border-rule-strong bg-card p-5">
+          <Card animate={false} className="mt-4">
             <Text className="text-right text-base font-sans-semibold text-ink">
               لنبدأ من الصفر
             </Text>
@@ -225,7 +225,7 @@ export function HomeScreen() {
                 إضافة مناسبة
               </Text>
             </Pressable>
-          </View>
+          </Card>
         ) : null}
 
         <View className="mt-4">

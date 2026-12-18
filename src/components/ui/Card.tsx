@@ -11,40 +11,19 @@ const card = sv({
   base: 'rounded-[8px]',
   variants: {
     variant: {
-      /** السطح العادي: حدّ شعري بلون rule-strong، ليُفصل عن الأرضية بلا ظلّ. */
+      /** السطح العادي: حدّ 1px بلون rule-strong، ليُفصل عن الأرضية بلا ظلّ. */
       surface: 'border border-rule-strong bg-card',
-      /** لوح غائر: أغمق قليلاً من الأرضية، لتجميع عناصر داخل الشاشة. */
-      panel: 'bg-recess',
-      /** مرتفع: للبطاقة التي تحمل الرقم الأهم. */
-      raised: 'border border-rule-strong bg-card',
-      /** زجاجي: فوق خلفية ملوّنة أو متدرّجة. */
-      glass: 'border border-cover-fg/30 bg-cover-fg/12',
-      outline: 'border border-rule-strong bg-transparent',
-      primary: 'border border-cover-deep/25 bg-cover/10',
-      secondary: 'border border-ink/25 bg-ink/10',
-      success: 'border border-credit/25 bg-credit/10',
-      danger: 'border border-debit/25 bg-debit/10',
-      warning: 'border border-warn/30 bg-warn/10',
-      /** حاوية بلمسة ذهبية: ملخّصات وأرصدة مبرَزة. */
-      accent: 'border border-cover-deep/40 bg-cover/10',
+      /** بلوك غائر: لتجميع عناصر داخل الشاشة، وللتنبيهات. */
+      recess: 'border border-rule-strong bg-recess',
+      /** بطاقة الغلاف الأصفر: للرصيد وما في حكمه (DESIGN.md، القاعدة ٤). */
+      cover: 'border border-rule-strong bg-cover',
     },
     padded: { true: 'p-4', false: '' },
   },
   defaultVariants: { variant: 'surface', padded: true },
 });
 
-export type CardVariant =
-  | 'surface'
-  | 'panel'
-  | 'raised'
-  | 'glass'
-  | 'outline'
-  | 'primary'
-  | 'secondary'
-  | 'success'
-  | 'danger'
-  | 'warning'
-  | 'accent';
+export type CardVariant = 'surface' | 'recess' | 'cover';
 
 interface CardProps {
   children: React.ReactNode;
@@ -60,7 +39,7 @@ interface CardProps {
   accessibilityLabel?: string;
 }
 
-/** الحاوية الأساسية للمحتوى: حدّ رفيع، زوايا كبيرة، ودخول متتابع. */
+/** الحاوية الأساسية للمحتوى: حدّ رفيع، زاوية 8، ودخول متتابع. */
 export function Card({
   children,
   variant = 'surface',

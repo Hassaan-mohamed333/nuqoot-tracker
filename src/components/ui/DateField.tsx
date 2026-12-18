@@ -52,9 +52,17 @@ export function DateField({
   className,
 }: DateFieldProps) {
   const [showPicker, setShowPicker] = useState(false);
+  const [focused, setFocused] = useState(false);
   const isWeb = Platform.OS === 'web';
 
   const display = value ? formatGregorian(value) : placeholder;
+
+  // نفس إطار `Field`.
+  const frame = error
+    ? 'border-2 border-debit px-[15px]'
+    : focused || showPicker
+      ? 'border-2 border-ink px-[15px]'
+      : 'border border-rule-strong px-4';
 
   /*
    * الويب: الحقل الأصلي ظاهراً لا شفافاً.
@@ -74,9 +82,9 @@ export function DateField({
         ) : null}
 
         <View
-          className={`flex-row-reverse items-center rounded-field border bg-card px-4 ${
-            error ? 'border-debit' : 'border-rule-strong'
-          }`}>
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          className={`h-[48px] flex-row-reverse items-center rounded-field bg-card ${frame}`}>
           <CalendarDays size={18} color={palette.inkSoft} />
           <View className="flex-1">
             <WebDateInput
@@ -115,9 +123,8 @@ export function DateField({
           onPress={isWeb ? undefined : () => setShowPicker(true)}
           accessibilityRole="button"
           accessibilityLabel={accessibilityLabel ?? label ?? 'اختيار تاريخ'}
-          className={`flex-row-reverse items-center justify-between rounded-field border bg-card px-4 py-3 ${
-            error ? 'border-debit' : 'border-rule-strong'
-          }`}>
+          accessibilityHint={error ?? undefined}
+          className={`h-[48px] flex-row-reverse items-center justify-between rounded-field bg-card ${frame}`}>
           <Text
             className={`text-right text-base ${
               value ? 'text-ink' : 'text-ink-faint'
@@ -214,12 +221,12 @@ function WebDateInput({
     },
     style: {
       width: '100%',
-      minHeight: 48,
+      height: 44,
       boxSizing: 'border-box',
       border: 'none',
       outline: 'none',
       background: 'transparent',
-      padding: '12px 8px',
+      padding: '0 8px',
       margin: 0,
       color: palette.ink,
       font: 'inherit',

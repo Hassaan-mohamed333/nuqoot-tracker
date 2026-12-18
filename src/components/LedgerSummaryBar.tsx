@@ -2,6 +2,7 @@ import { Scale, TrendingDown, TrendingUp } from 'lucide-react-native';
 import React from 'react';
 import { Text, View } from 'react-native';
 
+import { Card } from '@/components/ui';
 import { palette } from '@/lib/palette';
 import type { LedgerSummary } from '@/types';
 import { describeNet, formatAmount, formatNet, getStatusTheme } from '@/utils/ledger';
@@ -58,7 +59,7 @@ export function LedgerSummaryBar({
   }
 
   return (
-    <View className="overflow-hidden rounded-[8px] border border-rule-strong bg-cover p-5">
+    <Card variant="cover" animate={false} className="overflow-hidden">
       <Text className="text-right text-caption text-cover-fg/75">صافي رصيدك</Text>
       <Text
         className="mt-1 text-right text-[34px] font-mono leading-[44px] text-cover-fg"
@@ -78,20 +79,20 @@ export function LedgerSummaryBar({
       </View>
 
       <View className="mt-4 flex-row-reverse">
-        <View className="flex-1 rounded-[8px] bg-cover-fg/10 px-3 py-3">
+        <Card variant="recess" animate={false} className="flex-1">
           <Text className="text-right text-caption text-cover-fg/75">دفعت</Text>
           <Text className="text-right text-base font-mono text-cover-fg">
             {formatAmount(summary.totalOut, summary.currency)}
           </Text>
-        </View>
+        </Card>
         <View className="w-2.5" />
-        <View className="flex-1 rounded-[8px] bg-cover-fg/10 px-3 py-3">
+        <Card variant="recess" animate={false} className="flex-1">
           <Text className="text-right text-caption text-cover-fg/75">استلمت</Text>
           <Text className="text-right text-base font-mono text-cover-fg">
             {formatAmount(summary.totalIn, summary.currency)}
           </Text>
-        </View>
+        </Card>
       </View>
-    </View>
+    </Card>
   );
 }

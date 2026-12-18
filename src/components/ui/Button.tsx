@@ -3,44 +3,25 @@ import { ActivityIndicator, Text, View } from 'react-native';
 
 import { PressableScale } from '@/components/motion';
 import { palette, type Palette } from '@/lib/palette';
-import { sv } from '@/lib/variants';
+import { cx, sv } from '@/lib/variants';
 
 const button = sv({
-  // الأزرار زاويتها 8؛ الحبّة الكاملة للأزرار الدائرية 44×44 فقط (IconButton).
-  base: 'flex-row-reverse items-center justify-center gap-2 rounded-[8px]',
+  // الأزرار زاويتها 8. الارتفاع حدٌّ أدنى حتى لا يُقصّ عنوانٌ التفّ على سطرين.
+  base: 'flex-row-reverse items-center justify-center gap-2 rounded-[8px] py-2',
   variants: {
     variant: {
-      /*
-       * حدٌّ كهرماني داكن حول التعبئة الساطعة.
-       *
-       * الأصفر فوق الورق تباينه دون ‎1.5:1‎ — دون ‎3:1‎ التي يطلبها
-       * WCAG 1.4.11 لحدود عناصر الواجهة. فالزرّ الأصفر على بطاقة بيضاء
-       * لا حافّةَ له تُرى، وشكلُه هو الزرّ. والحدّ يردّ الحافّة بلا أن
-       * يُعتم اللون الذي اختير للهوية.
-       */
-      primary: 'border border-cover-deep/70 bg-cover',
-      secondary: 'bg-ink',
-      success: 'bg-credit',
-      danger: 'bg-debit',
+      /** تعبئة الغلاف بحدّ حبر، وتحتها لوح حبر مزحوم (يُرسم في المكوّن). */
+      primary: 'border border-ink bg-cover',
       outline: 'border border-rule-strong bg-transparent',
-      /** حبّة فاتحة فوق صورة أو سطح ملوّن، كأزرار المرجع الدائرية. */
-      contrast: 'bg-card',
-      // لمسة زجاجية: تعبئة شبه شفّافة فوق السطح مع حدّ فاتح.
-      glass: 'border border-cover-fg/40 bg-cover-fg/15',
       ghost: 'bg-transparent',
-      /** حالة التعطيل: رمادي ورقي. الشفافية وحدها لا تظهر على الويب. */
-      muted: 'border border-rule-strong bg-recess',
     },
     size: {
-      // المرجع سخيّ في الحشوة الأفقية، فتبدو الحبّة ممتلئة لا ضيّقة.
-      sm: 'px-4 py-3',
-      md: 'px-5 py-4',
-      lg: 'px-6 py-4',
+      sm: 'min-h-[44px] px-4',
+      md: 'min-h-[48px] px-5',
+      lg: 'min-h-[56px] px-6',
     },
-    block: { true: 'w-full', false: 'self-start' },
-    disabled: { true: 'opacity-40', false: '' },
   },
-  defaultVariants: { variant: 'primary', size: 'md', block: true },
+  defaultVariants: { variant: 'primary', size: 'md' },
 });
 
 const label = sv({
@@ -48,30 +29,15 @@ const label = sv({
   variants: {
     variant: {
       primary: 'text-cover-fg',
-      secondary: 'text-paper',
-      success: 'text-white',
-      danger: 'text-white',
       outline: 'text-ink',
-      contrast: 'text-ink',
-      glass: 'text-ink',
-      ghost: 'text-ink',
-      muted: 'text-ink-soft',
+      ghost: 'text-ink-soft',
     },
     size: { sm: 'text-xs', md: 'text-sm', lg: 'text-base' },
   },
   defaultVariants: { variant: 'primary', size: 'md' },
 });
 
-export type ButtonVariant =
-  | 'primary'
-  | 'secondary'
-  | 'success'
-  | 'danger'
-  | 'outline'
-  | 'contrast'
-  | 'glass'
-  | 'ghost'
-  | 'muted';
+export type ButtonVariant = 'primary' | 'outline' | 'ghost';
 
 interface ButtonProps {
   title: string;
@@ -110,49 +76,55 @@ export function Button({
   disabledReason,
 }: ButtonProps) {
   const inactive = disabled || loading;
-  // المعطّل (لا الجاري تحميله) يُرى رمادياً: الكهرماني الساطع يوحي بأنه يعمل.
+  // المعطّل (لا الجاري تحميله) يفقد التعبئة واللوح: الأصفر الساطع يوحي بأنه يعمل.
   const shownVariant: ButtonVariant =
-    disabled && !loading && variant === 'primary' ? 'muted' : variant;
+    disabled && !loading && variant === 'primary' ? 'outline' : variant;
 
   // لون المؤشّر يتبع لون النص، وإلا اختفى فوق التعبئة.
-  const spinnerColor = SPINNER_TONE[variant](palette);
+  const spinnerColor = SPINNER_TONE[shownVariant](palette);
 
   const showReason = disabled && !loading && Boolean(disabledReason);
 
+  const layout = block ? 'w-full' : 'self-start';
+
   const pressable = (
-    <PressableScale
-      onPress={inactive ? undefined : onPress}
-      disabled={inactive}
-      accessibilityRole="button"
-      accessibilityState={{ disabled: inactive, busy: loading }}
-      accessibilityLabel={accessibilityLabel ?? title}
-      activeScale={size === 'lg' ? 0.975 : 0.955}
-      className={button({
-        variant: shownVariant,
-        size,
-        block,
-        disabled: inactive,
-        className,
-      })}>
-      {loading ? (
-        <ActivityIndicator color={spinnerColor} size="small" />
-      ) : (
-        <>
-          {icon ? <View>{icon}</View> : null}
-          <Text className={label({ variant: shownVariant, size })}>{title}</Text>
-        </>
-      )}
-    </PressableScale>
+    <View>
+      {/* لوح الحبر: مزحوم 2px تحت و2px يمين، عنصرٌ مصمت لا ظلّ. */}
+      {shownVariant === 'primary' ? (
+        <View
+          pointerEvents="none"
+          style={{ position: 'absolute', top: 2, bottom: -2, left: 2, right: -2 }}
+          className="rounded-[8px] bg-ink"
+        />
+      ) : null}
+      <PressableScale
+        onPress={inactive ? undefined : onPress}
+        disabled={inactive}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: inactive, busy: loading }}
+        accessibilityLabel={accessibilityLabel ?? title}
+        activeScale={size === 'lg' ? 0.975 : 0.955}
+        className={button({ variant: shownVariant, size })}>
+        {loading ? (
+          <ActivityIndicator color={spinnerColor} size="small" />
+        ) : (
+          <>
+            {icon ? <View className="w-6 items-center">{icon}</View> : null}
+            <Text className={label({ variant: shownVariant, size })}>{title}</Text>
+          </>
+        )}
+      </PressableScale>
+    </View>
   );
 
-  if (!showReason) return pressable;
-
   return (
-    <View className={block ? 'w-full' : 'self-start'}>
-      {pressable}
-      <Text className="mt-2 text-center text-caption text-ink-soft">
-        {disabledReason}
-      </Text>
+    <View className={cx(layout, className)}>
+      <View className={inactive ? 'opacity-40' : ''}>{pressable}</View>
+      {showReason ? (
+        <Text className="mt-2 text-center text-caption text-ink-soft">
+          {disabledReason}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -160,12 +132,6 @@ export function Button({
 /** لون مؤشّر التحميل لكل نغمة، مطابقاً للون النص في `label` أعلاه. */
 const SPINNER_TONE: Record<ButtonVariant, (palette: Palette) => string> = {
   primary: (palette) => palette.onCover,
-  secondary: (palette) => palette.paper,
-  success: (palette) => palette.card,
-  danger: (palette) => palette.card,
   outline: (palette) => palette.ink,
-  contrast: (palette) => palette.ink,
-  glass: (palette) => palette.ink,
-  ghost: (palette) => palette.ink,
-  muted: (palette) => palette.inkFaint,
+  ghost: (palette) => palette.inkSoft,
 };

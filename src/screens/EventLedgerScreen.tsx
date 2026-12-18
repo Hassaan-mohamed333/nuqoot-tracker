@@ -144,7 +144,7 @@ export function EventLedgerScreen() {
           />
         }>
         {error ? (
-          <Card variant="danger" className="mb-3" padded={false}>
+          <Card variant="recess" className="mb-3" padded={false}>
             <View className="gap-2 flex-row-reverse items-center p-3">
               <TriangleAlert size={16} color={palette.debit} />
               <Text className="flex-1 text-right text-caption text-debit">
@@ -153,7 +153,7 @@ export function EventLedgerScreen() {
             </View>
           </Card>
         ) : data?.offline ? (
-          <Card variant="warning" className="mb-3" padded={false}>
+          <Card variant="recess" className="mb-3" padded={false}>
             <View className="gap-2 flex-row-reverse items-center p-3">
               <CloudOff size={16} color={palette.warn} />
               <Text className="flex-1 text-right text-caption text-ink-soft">
@@ -165,7 +165,7 @@ export function EventLedgerScreen() {
 
         {/* بطاقة المناسبة: نفس بطاقة الرصيد الداكنة في الرئيسية، فالدفتر
             الجماعي يُقرأ كأنه امتداد لها. */}
-        <View className="rounded-[8px] border border-rule-strong bg-cover p-5">
+        <Card variant="cover" animate={false}>
           <Text numberOfLines={2} className="text-right font-display text-display text-cover-fg">
             {event.title}
           </Text>
@@ -186,12 +186,12 @@ export function EventLedgerScreen() {
                 {formatAmount(total, currency)}
               </Text>
             </View>
-            <View className="gap-2 flex-row-reverse items-center rounded-[8px] bg-cover-fg/10 px-3 py-2">
+            <Card variant="recess" animate={false} className="gap-2 flex-row-reverse items-center">
               <Users size={14} color={palette.onCover} />
               <Text className="text-caption font-sans-semibold text-cover-fg">
                 {participants.length} مشارك
               </Text>
-            </View>
+            </Card>
           </View>
 
           <View className="gap-2 mt-4 flex-row-reverse">
@@ -264,7 +264,7 @@ export function EventLedgerScreen() {
               </PressableScale>
             ) : null}
           </View>
-        </View>
+        </Card>
 
         {noParticipants && canEdit ? (
           <Card variant="surface" className="mt-4 items-center" index={1}>
@@ -361,7 +361,7 @@ export function EventLedgerScreen() {
         {loading && expenses.length === 0 ? (
           <ActivityIndicator color={palette.ink} />
         ) : expenses.length === 0 ? (
-          <Card variant="outline" index={0}>
+          <Card variant="recess" index={0}>
             <Text className="text-center text-body text-ink-soft">
               لم تُسجَّل مصاريف بعد.
             </Text>

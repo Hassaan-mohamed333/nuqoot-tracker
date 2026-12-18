@@ -5,7 +5,7 @@ import { Users } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 
-import { Button, Field } from '@/components/ui';
+import { Button, Card, Field } from '@/components/ui';
 import { palette } from '@/lib/palette';
 import { InviteError, joinEvent, sharingAvailable } from '@/lib/sharedEvents';
 import { logStepFailure, userMessage } from '@/lib/supabaseError';
@@ -73,11 +73,11 @@ export function JoinEventScreen() {
         </View>
 
         {!available ? (
-          <View className="mt-6 rounded-[8px] border border-rule-strong bg-card p-3">
+          <Card animate={false} className="mt-6">
             <Text className="text-right text-xs text-ink-soft">
               المشاركة تحتاج حساباً متصلاً. سجّل الدخول بحسابك ثم أعد المحاولة.
             </Text>
-          </View>
+          </Card>
         ) : null}
 
         <Field

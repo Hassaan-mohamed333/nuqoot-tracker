@@ -4,25 +4,15 @@ import { PressableScale } from '@/components/motion';
 import { sv } from '@/lib/variants';
 
 const iconButton = sv({
-  base: 'items-center justify-center',
+  base: 'h-[44px] w-[44px] items-center justify-center rounded-[8px] border border-rule-strong',
   variants: {
     variant: {
-      /** دائرة بيضاء: أكثر أزرار المرجع شيوعاً (رجوع، تالٍ، قائمة). */
-      surface: 'border border-rule-strong bg-card',
-      /** دائرة داكنة للإجراء الرئيسي. */
+      surface: 'bg-card',
+      /** للإجراء الرئيسي. */
       primary: 'bg-cover',
-      /** لوح غائر، للأزرار داخل بطاقة فاتحة. */
-      panel: 'bg-recess',
-      secondary: 'bg-ink',
-      ghost: 'bg-transparent',
-    },
-    size: {
-      sm: 'h-9 w-9 rounded-[8px]',
-      md: 'h-11 w-11 rounded-full',
-      lg: 'h-14 w-14 rounded-[8px]',
     },
   },
-  defaultVariants: { variant: 'surface', size: 'md' },
+  defaultVariants: { variant: 'surface' },
 });
 
 interface IconButtonProps {
@@ -30,24 +20,21 @@ interface IconButtonProps {
   children: React.ReactNode;
   onPress?: () => void;
   accessibilityLabel: string;
-  variant?: 'surface' | 'primary' | 'panel' | 'secondary' | 'ghost';
-  size?: 'sm' | 'md' | 'lg';
+  variant?: 'surface' | 'primary';
   disabled?: boolean;
   className?: string;
 }
 
 /**
- * زرّ أيقونة دائري.
+ * زرّ أيقونة: مربّع 44×44 بزاوية 8.
  *
- * شكل متكرّر في المرجع: دائرة مصمتة تحمل أيقونة وحدها، فوق صورة أو داخل
- * شريط. جُمّع هنا حتى لا يُعاد بناء نفس الدائرة في كل شاشة بقياس مختلف.
+ * جُمّع هنا حتى لا يُعاد بناؤه في كل شاشة بقياس مختلف.
  */
 export function IconButton({
   children,
   onPress,
   accessibilityLabel,
   variant = 'surface',
-  size = 'md',
   disabled = false,
   className,
 }: IconButtonProps) {
@@ -61,7 +48,6 @@ export function IconButton({
       activeScale={0.9}
       className={iconButton({
         variant,
-        size,
         className: disabled ? `opacity-40 ${className ?? ''}` : className,
       })}>
       {children}

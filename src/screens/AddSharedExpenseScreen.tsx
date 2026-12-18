@@ -273,7 +273,7 @@ export function AddSharedExpenseScreen() {
       </FadeSlideIn>
 
       {loadError ? (
-        <Card variant="danger" className="mt-6" padded={false} animate={false}>
+        <Card variant="recess" className="mt-6" padded={false} animate={false}>
           <View className="gap-2 flex-row-reverse items-center p-3">
             <TriangleAlert size={16} color={palette.debit} />
             <Text className="flex-1 text-right text-caption text-debit">
@@ -285,7 +285,7 @@ export function AddSharedExpenseScreen() {
 
       {offline ? (
         <Card
-          variant="warning"
+          variant="recess"
           className="mt-6"
           padded={false}
           animate={false}>
@@ -304,7 +304,7 @@ export function AddSharedExpenseScreen() {
           <FadeSlideIn index={2} className="mt-6">
             <SectionTitle>من دفع؟</SectionTitle>
             <Card
-              variant="panel"
+              variant="recess"
               padded={false}
               animate={false}
               className="p-2">
@@ -334,7 +334,7 @@ export function AddSharedExpenseScreen() {
           <FadeSlideIn index={4} className="mt-6">
             <SectionTitle>على من تُقسم؟</SectionTitle>
             <Card
-              variant="panel"
+              variant="recess"
               padded={false}
               animate={false}
               className="p-2">

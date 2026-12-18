@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 
 import { reportError } from '@/lib/alerts';
-import { Button, CheckRow, Field } from '@/components/ui';
+import { Button, Card, CheckRow, Field } from '@/components/ui';
 import { palette } from '@/lib/palette';
 import { fetchEventLedger, setEventParticipants } from '@/lib/repository';
 import { logStepFailure, userMessage } from '@/lib/supabaseError';
@@ -148,14 +148,14 @@ export function EventParticipantsScreen() {
         </Text>
 
         {loadError ? (
-          <View className="mb-3 rounded-[8px] border border-debit/25 bg-debit/10 p-3">
+          <Card variant="recess" animate={false} className="mb-3">
             <Text className="text-right text-xs text-debit">
               تعذّر تحميل المشاركين الحاليين: {loadError}
             </Text>
-          </View>
+          </Card>
         ) : null}
 
-        <View className="rounded-[8px] border border-rule-strong bg-card p-2">
+        <Card padded={false} animate={false} className="p-2">
           <CheckRow
             label={ME_LABEL}
             checked={includeMe}
@@ -176,7 +176,7 @@ export function EventParticipantsScreen() {
               />
             ))
           )}
-        </View>
+        </Card>
 
         <Text className="mb-2 mt-6 text-right text-sm font-sans-semibold text-ink">
           أعضاء من خارج جهات الاتصال
@@ -213,7 +213,7 @@ export function EventParticipantsScreen() {
         </View>
 
         {guests.length > 0 ? (
-          <View className="mt-2 rounded-[8px] border border-rule-strong bg-card p-2">
+          <Card padded={false} animate={false} className="p-2 mt-2">
             {guests.map((name) => (
               <View
                 key={name}
@@ -230,7 +230,7 @@ export function EventParticipantsScreen() {
                 </Pressable>
               </View>
             ))}
-          </View>
+          </Card>
         ) : null}
 
         <Text className="mt-4 text-right text-caption text-ink-soft">

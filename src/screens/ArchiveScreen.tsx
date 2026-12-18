@@ -5,7 +5,7 @@ import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
 import { PressableScale } from '@/components/motion';
-import { SectionTitle, Screen } from '@/components/ui';
+import { Card, Screen, SectionTitle } from '@/components/ui';
 import { confirmAction, reportError } from '@/lib/alerts';
 import { palette } from '@/lib/palette';
 import type { RootStackParamList } from '@/navigation/types';
@@ -163,12 +163,12 @@ export function ArchiveScreen() {
 
   return (
     <Screen>
-      <View className="mb-4 rounded-[8px] bg-warn/10 p-3">
+      <Card variant="recess" animate={false} className="mb-4">
         <Text className="text-right text-xs text-ink-soft">
           العناصر هنا خارج كل الأرصدة والإجماليات. استعدها لتعود، أو احذفها
           نهائياً — والحذف النهائي لا تراجع عنه.
         </Text>
-      </View>
+      </Card>
 
       {archivedContacts.length > 0 ? (
         <>

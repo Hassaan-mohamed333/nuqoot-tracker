@@ -31,13 +31,13 @@ export function Screen({
     <ScrollView
       className="flex-1"
       keyboardShouldPersistTaps="handled"
-      contentContainerClassName={`p-4 ${footer ? 'pb-32' : 'pb-10'} ${
+      contentContainerClassName={`px-4 pt-4 ${footer ? 'pb-32' : 'pb-[96px]'} ${
         contentClassName ?? ''
       }`}>
       {children}
     </ScrollView>
   ) : (
-    <View className={`flex-1 p-4 ${contentClassName ?? ''}`}>{children}</View>
+    <View className={`flex-1 px-4 pt-4 pb-[96px] ${contentClassName ?? ''}`}>{children}</View>
   );
 
   return (

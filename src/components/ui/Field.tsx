@@ -1,15 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { TextInputProps } from 'react-native';
 import { Platform, Text, TextInput, View } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
 
-import { MOTION } from '@/components/motion';
-// يسجّل مكوّنات Reanimated لدى NativeWind (أثر جانبي مقصود).
-import '@/components/motion/animated';
 import { palette } from '@/lib/palette';
 
 interface FieldProps extends Omit<TextInputProps, 'className' | 'style'> {
@@ -33,10 +25,8 @@ interface FieldProps extends Omit<TextInputProps, 'className' | 'style'> {
 }
 
 /**
- * حقل نصّي معنون، بحلقة تركيز متحرّكة وحالة خطأ.
- *
- * لون الحدّ يُحرَّك بـ Reanimated لا بتبديل الأصناف، حتى يبقى الانتقال
- * سلساً بدل قفزة لونية عند كل ضغطة.
+ * حقل نصّي معنون: ارتفاع 48، وحدّ 1px يصير 2px حبراً عند التركيز و2px
+ * بلون debit عند الخطأ. ينقص الحشو 1px مع سماكة الحدّ فلا يقفز المحتوى.
  */
 export function Field({
   label,
@@ -50,21 +40,14 @@ export function Field({
   onBlur,
   ...rest
 }: FieldProps) {
-  const focus = useSharedValue(0);
+  const [focused, setFocused] = useState(false);
+  const multiline = Boolean(rest.multiline);
 
-  const ringStyle = useAnimatedStyle(() => ({
-    borderColor: withTiming(
-      error
-        ? palette.debit
-        : focus.value > 0.5
-          ? palette.ink
-          : palette.ruleStrong,
-      { duration: 160, easing: MOTION.easing },
-    ),
-    // هالة خفيفة حول الحقل النشط بدل تغيير سماكة الحدّ (تغيّر السماكة
-    // يعيد حساب التخطيط ويجعل المحتوى يقفز).
-    shadowOpacity: withTiming(focus.value * 0.18, { duration: 160 }),
-  }));
+  const frame = error
+    ? 'border-2 border-debit px-[15px]'
+    : focused
+      ? 'border-2 border-ink px-[15px]'
+      : 'border border-rule-strong px-4';
 
   return (
     <View className={className}>
@@ -74,37 +57,31 @@ export function Field({
         </Text>
       ) : null}
 
-      <Animated.View
-        style={[
-          {
-            borderWidth: 1,
-            shadowColor: error ? palette.debit : palette.cover,
-            shadowRadius: 10,
-            shadowOffset: { width: 0, height: 2 },
-          },
-          ringStyle,
-        ]}
-        className="flex-row-reverse items-center gap-2 rounded-field bg-card px-4">
+      <View
+        className={`flex-row-reverse items-center gap-2 rounded-field bg-card ${
+          multiline ? 'min-h-[48px]' : 'h-[48px]'
+        } ${frame}`}>
         {icon ? <View>{icon}</View> : null}
         <TextInput
           {...rest}
+          accessibilityHint={error ?? rest.accessibilityHint}
           onFocus={(event) => {
-            focus.value = 1;
+            setFocused(true);
             onFocus?.(event);
           }}
           onBlur={(event) => {
-            focus.value = 0;
+            setFocused(false);
             onBlur?.(event);
           }}
           placeholderTextColor={palette.inkFaint}
           // الويب يرسم إطار تركيز افتراضياً داخل الإطار الذي نرسمه، فيظهر
-          // حدّان متداخلان (خاصة في حقل المبلغ الكبير). الحلقة لنا وحدها.
+          // حدّان متداخلان (خاصة في حقل المبلغ الكبير). الإطار لنا وحدنا.
           style={Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : undefined}
-          className={`flex-1 py-3 text-right ${
+          className={`flex-1 text-right ${multiline ? 'py-3' : 'self-stretch py-0'} ${
             emphasis ? 'text-xl font-mono' : 'text-base'
           } ${inputClassName ?? 'text-ink'}`}
         />
-      </Animated.View>
+      </View>
 
       {error ? (
         <Text className="mt-2 text-right text-caption text-debit">

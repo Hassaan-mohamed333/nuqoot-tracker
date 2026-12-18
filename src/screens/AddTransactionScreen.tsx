@@ -239,7 +239,7 @@ export function AddTransactionScreen() {
       <FadeSlideIn index={2} className="mt-6">
         {/* تقسيم الفاتورة: الفاتورة الواحدة تصير حركةً لكل مشارك، فتظهر
             حصّة كلٍّ في دفتره ورصيده مباشرة. */}
-        <Card variant="panel" animate={false}>
+        <Card variant="recess" animate={false}>
           <View className="gap-2 flex-row-reverse items-center">
             <Split size={16} color={palette.ink} />
             <Text className="flex-1 text-right text-body font-sans-semibold text-ink">
@@ -316,7 +316,7 @@ export function AddTransactionScreen() {
           جهة الاتصال
         </SectionTitle>
 
-        <Card variant="panel" padded={false} animate={false} className="p-2">
+        <Card variant="recess" padded={false} animate={false} className="p-2">
           {sortedContacts.length === 0 ? (
             <View className="items-center p-4">
               <Text className="text-center text-body text-ink">
@@ -392,7 +392,7 @@ export function AddTransactionScreen() {
           المناسبة (اختياري)
         </SectionTitle>
 
-        <Card variant="panel" padded={false} animate={false} className="p-2">
+        <Card variant="recess" padded={false} animate={false} className="p-2">
           <RadioRow
             label="بدون مناسبة"
             selected={eventId === null}
@@ -422,7 +422,7 @@ export function AddTransactionScreen() {
       {eventId && !activeSplit ? (
         <FadeSlideIn index={6} className="mt-4">
           {/* مسار المصروف المشترك: بنفسجي، هوية المناسبات في التطبيق. */}
-          <Card variant="secondary" animate={false}>
+          <Card variant="recess" animate={false}>
             <View className="gap-2 flex-row-reverse items-center">
               <Users size={16} color={palette.ink} />
               <Text className="text-right text-body font-sans-semibold text-ink">
@@ -435,7 +435,7 @@ export function AddTransactionScreen() {
             </Text>
             <Button
               title="متابعة كمصروف مشترك"
-              variant="secondary"
+              variant="outline"
               size="sm"
               className="mt-3"
               onPress={continueAsSharedExpense}
@@ -449,7 +449,7 @@ export function AddTransactionScreen() {
 
       {receiptUri ? (
         <FadeSlideIn index={7} className="mt-6">
-          <Card variant="primary" animate={false} padded={false}>
+          <Card variant="recess" animate={false} padded={false}>
             <View className="gap-2 flex-row-reverse items-center p-3">
               <Paperclip size={16} color={palette.ink} />
               <Text className="flex-1 text-right text-caption text-ink">
