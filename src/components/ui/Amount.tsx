@@ -22,21 +22,28 @@ export type AmountTone = keyof typeof TONES;
 /** أرقام لاتينية دائماً ليتراصّ عمود المبالغ. */
 const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 
-/** المبلغ: الإشارة من قيمته، والعملة بعده بحجم أصغر. */
+/**
+ * المبلغ، والعملة بعده بحجم أصغر.
+ *
+ * الإشارة (من قيمة الرقم) بـ`showSign` فقط، وهي للقيود وحدها: الإجماليات
+ * والأرصدة والتسويات والمصاريف من غير إشارة.
+ */
 export function Amount({
   value,
   currency,
   tone = 'ink',
   size = 'md',
+  showSign = false,
   className,
 }: {
   value: number;
   currency: string;
   tone?: AmountTone;
   size?: keyof typeof SIZES;
+  showSign?: boolean;
   className?: string;
 }) {
-  const sign = value > 0 ? '+' : value < 0 ? '−' : '';
+  const sign = !showSign ? '' : value > 0 ? '+' : value < 0 ? '−' : '';
   const { number, small } = SIZES[size];
 
   return (

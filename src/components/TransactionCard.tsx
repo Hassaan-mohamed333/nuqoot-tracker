@@ -89,6 +89,7 @@ export function TransactionCard({
           value={isIncoming ? -transaction.amount : transaction.amount}
           currency={transaction.currency}
           tone={isIncoming ? 'debit' : 'ink'}
+          showSign
         />
         <Text className="text-[11px] text-ink-faint">
           {isIncoming ? 'استلمت' : 'دفعت'}
