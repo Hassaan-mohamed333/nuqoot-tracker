@@ -25,7 +25,7 @@ import { useAuth } from '@/store/AuthProvider';
 import { useLedger } from '@/store/LedgerProvider';
 import type { EventRole } from '@/types';
 import { canEditEvent } from '@/utils/eventInvite';
-import { formatAmount, formatDate } from '@/utils/ledger';
+import { formatDate } from '@/utils/ledger';
 import {
   computeEventBalances,
   participantName,
@@ -311,10 +311,12 @@ export function EventLedgerScreen() {
                           className="text-right text-body font-sans-semibold text-ink">
                           {balance.name}
                         </Text>
-                        <Text numberOfLines={1} className="text-right text-caption text-ink-soft">
-                          دفع {formatAmount(balance.paid, currency)} · عليه{' '}
-                          {formatAmount(balance.owed, currency)}
-                        </Text>
+                        <View className="flex-row flex-wrap items-center gap-1">
+                          <Text className="text-caption text-ink-soft">دفع</Text>
+                          <Amount value={balance.paid} currency={currency} size="sm" tone="ink-soft" />
+                          <Text className="text-caption text-ink-soft">· عليه</Text>
+                          <Amount value={balance.owed} currency={currency} size="sm" tone="ink-soft" />
+                        </View>
                       </View>
                       <Amount
                         value={balance.net}

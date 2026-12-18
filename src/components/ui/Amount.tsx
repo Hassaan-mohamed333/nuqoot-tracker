@@ -6,6 +6,7 @@ import { cx } from '@/lib/variants';
 
 const TONES = {
   ink: 'text-ink',
+  'ink-soft': 'text-ink-soft',
   credit: 'text-credit',
   debit: 'text-debit',
   'cover-fg': 'text-cover-fg',
@@ -13,6 +14,7 @@ const TONES = {
 
 /** حجم الرقم، ومعه حجم الإشارة والعملة الأصغر. */
 const SIZES = {
+  sm: { number: typeScale.caption, small: 10 },
   md: { number: typeScale.amount, small: 11 },
   lg: { number: typeScale['amount-lg'], small: 16 },
 } as const;
