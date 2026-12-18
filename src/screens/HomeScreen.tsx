@@ -20,8 +20,10 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BrandLogo } from '@/components/brand/BrandLogo';
-import { Avatar, Card } from '@/components/ui';
+import { Avatar, Button, Card } from '@/components/ui';
+import { Icon } from '@/components/ui/Icon';
+import { Paper } from '@/components/ui/Paper';
+import { SectionTitle } from '@/components/ui/SectionTitle';
 import { PressableScale } from '@/components/motion';
 import { confirmAction, reportError } from '@/lib/alerts';
 import { EventCard } from '@/components/EventCard';
@@ -122,32 +124,31 @@ export function HomeScreen() {
     <SafeAreaView className="flex-1 bg-paper" edges={['top']}>
       <ScrollView
         className="flex-1"
-        contentContainerClassName="p-4 pb-36"
+        contentContainerClassName="pb-36"
         refreshControl={
           <RefreshControl refreshing={loading} onRefresh={() => void refresh()} />
         }>
-        <View className="flex-row-reverse items-center justify-between">
-          <View className="gap-3 flex-1 flex-row-reverse items-center">
-            <BrandLogo width={72} />
-            <View className="flex-1">
-              {/* التحية بالاسم لا بالبريد: البريد معرّف حساب لا اسم —
-                  يطول فيُقصّ، ويُرى ممّن ينظر إلى الشاشة. */}
-              <Text className="text-right font-display text-display text-ink">
-                {greeting({
-                  profileName: profile?.full_name,
-                  metadataName: user?.user_metadata?.full_name,
-                })}
-              </Text>
-              <Text className="text-right text-caption text-ink-soft">
-                {/* النشط في العدّادين معاً: `transactions` صار يستبعد
-                    المؤرشف، فعدّ جهات الاتصال كلَّها بجانبه كان يعطي
-                    رقمين بمعنيين مختلفين في سطر واحد. */}
-                {contactsWithSummary.length} جهة اتصال ·{' '}
-                {transactions.length} حركة
-              </Text>
-            </View>
+        <View className="gap-3 flex-row items-center px-4 py-3">
+          {/* علامة مؤقّتة إلى أن تصل أيقونة T17. */}
+          <View
+            accessible={false}
+            className="h-8 w-8 items-center justify-center rounded-[8px] bg-cover">
+            <Text className="font-display text-subtitle text-cover-fg">ك</Text>
           </View>
-          <View className="gap-2 flex-row-reverse items-center">
+
+          <View className="min-w-0 flex-1">
+            <Text numberOfLines={1} className="text-right font-display text-title text-ink">
+              الكراسة الصفرا
+            </Text>
+            <Text numberOfLines={1} className="text-right text-caption text-ink-soft">
+              {/* النشط في العدّادين معاً: `transactions` صار يستبعد
+                  المؤرشف، فعدّ جهات الاتصال كلَّها بجانبه كان يعطي
+                  رقمين بمعنيين مختلفين في سطر واحد. */}
+              {contactsWithSummary.length} جهة اتصال · {transactions.length} حركة
+            </Text>
+          </View>
+
+          <View className="gap-2 flex-row items-center">
             {archivedTransactions.length + archivedContacts.length > 0 ? (
               <PressableScale
                 onPress={() => navigation.navigate('Archive')}
@@ -156,10 +157,10 @@ export function HomeScreen() {
                   archivedTransactions.length + archivedContacts.length
                 } عنصر)`}
                 activeScale={0.9}
-                className="h-11 w-11 items-center justify-center rounded-full border border-rule-strong bg-card">
-                <Archive size={20} color={palette.inkSoft} />
-                <View className="absolute -right-1 -top-1 min-w-[18px] items-center rounded-[8px] bg-cover px-1">
-                  <Text className="text-[11px] font-sans-semibold text-cover-fg">
+                className="h-11 w-11 items-center justify-center rounded-[8px] border border-rule-strong">
+                <Icon as={Archive} size={20} tone="ink-soft" />
+                <View className="absolute -end-1 -top-1 min-w-[18px] items-center rounded-[8px] bg-ink px-1">
+                  <Text className="text-[11px] font-sans-semibold text-paper">
                     {archivedTransactions.length + archivedContacts.length}
                   </Text>
                 </View>
@@ -171,13 +172,13 @@ export function HomeScreen() {
               accessibilityRole="button"
               accessibilityLabel="الملف الشخصي"
               activeScale={0.9}
-              className="h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-rule-strong bg-cover/15">
+              className="h-11 w-11 items-center justify-center rounded-[8px] border border-rule-strong">
               {/* الحرف الأوّل بدل أيقونة عامّة حين لا صورة — أو حين
                   يفشل تحميلها: يميّز الحساب بلحظة نظر، ولا يبدو مكاناً
                   فارغاً ينتظر صورة. */}
               <Avatar
                 url={profile?.avatar_url}
-                size={44}
+                size={32}
                 profileName={profile?.full_name}
                 metadataName={user?.user_metadata?.full_name}
                 accessibilityLabel="صورتك الشخصية"
@@ -185,6 +186,17 @@ export function HomeScreen() {
             </PressableScale>
           </View>
         </View>
+
+        <View className="h-[2px] bg-ink" />
+
+        <View className="px-4">
+        {/* التحية بالاسم لا بالبريد: البريد معرّف حساب لا اسم. */}
+        <Text numberOfLines={1} className="mt-2 text-right text-caption text-ink-soft">
+          {greeting({
+            profileName: profile?.full_name,
+            metadataName: user?.user_metadata?.full_name,
+          })}
+        </Text>
 
         {offline ? (
           <Card variant="recess" animate={false} className="gap-2 mt-3 flex-row-reverse items-center">
@@ -232,77 +244,105 @@ export function HomeScreen() {
           <LedgerSummaryBar summary={totals} />
         </View>
 
-        <View className="mt-5 flex-row-reverse justify-between">
-          {QUICK_ACTIONS.map((action) => (
-            <PressableScale
-              key={action.route}
-              onPress={() => navigation.navigate(action.route)}
-              accessibilityRole="button"
-              accessibilityLabel={action.label}
-              activeScale={0.94}
-              className="w-[22%] items-center">
-              <View
-                className={`h-14 w-14 items-center justify-center rounded-[8px] ${
-                  action.main ? 'bg-cover' : 'border border-rule-strong bg-card'
-                }`}>
-                <action.Icon
-                  size={24}
-                  color={action.main ? palette.onCover : palette.ink}
-                />
-              </View>
-              <Text className="mt-2 text-center text-caption font-sans-semibold text-ink">
-                {action.label}
-              </Text>
-            </PressableScale>
-          ))}
-        </View>
+        <Paper className="mt-4">
+          <View className="gap-3 flex-row p-3">
+            {QUICK_ACTIONS.map((action) => (
+              <PressableScale
+                key={action.route}
+                onPress={() => navigation.navigate(action.route)}
+                accessibilityRole="button"
+                accessibilityLabel={action.label}
+                activeScale={0.94}
+                className="gap-1 flex-1 items-center">
+                <View
+                  className={`h-11 w-11 items-center justify-center ${
+                    action.main ? 'rounded-[8px] bg-cover' : ''
+                  }`}>
+                  <Icon
+                    as={action.Icon}
+                    size={20}
+                    tone={action.main ? 'cover-fg' : 'ink'}
+                  />
+                </View>
+                <Text
+                  numberOfLines={1}
+                  className="text-center text-caption font-sans-semibold text-ink">
+                  {action.label}
+                </Text>
+              </PressableScale>
+            ))}
+          </View>
+        </Paper>
 
-        <Text className="mb-2 mt-6 text-right text-base font-sans-semibold text-ink">
-          مناسبات قادمة
-        </Text>
+        <SectionTitle className="mt-8">مناسبات قادمة</SectionTitle>
         {upcomingEvents.length === 0 ? (
-          <Text className="text-right text-sm text-ink-soft">
-            لا توجد مناسبات قادمة.
-          </Text>
-        ) : (
-          upcomingEvents.map((event) => (
-            <EventCard
-              key={event.id}
-              event={event}
-              hostName={
-                event.host_contact_id
-                  ? contactNames.get(event.host_contact_id)
-                  : null
-              }
+          <View className="gap-2 items-center">
+            <Text className="text-center text-sm text-ink-faint">
+              لا توجد مناسبات قادمة.
+            </Text>
+            <Button
+              title="إضافة مناسبة"
+              variant="ghost"
+              size="sm"
+              block={false}
+              className="self-center"
+              onPress={() => navigation.navigate('AddEvent')}
             />
-          ))
+          </View>
+        ) : (
+          <Paper ruled>
+            {upcomingEvents.map((event) => (
+              <EventCard
+                key={event.id}
+                row
+                event={event}
+                hostName={
+                  event.host_contact_id
+                    ? contactNames.get(event.host_contact_id)
+                    : null
+                }
+              />
+            ))}
+          </Paper>
         )}
 
-        <Text className="mb-2 mt-6 text-right text-base font-sans-semibold text-ink">
-          آخر الحركات
-        </Text>
+        <SectionTitle className="mt-8">آخر الحركات</SectionTitle>
         {loading && transactions.length === 0 ? (
           <ActivityIndicator color={palette.ink} />
         ) : recentTransactions.length === 0 ? (
-          <Text className="text-right text-sm text-ink-soft">
-            لم تُسجَّل أي حركة بعد.
-          </Text>
-        ) : (
-          recentTransactions.map((transaction) => (
-            <TransactionCard
-              key={transaction.id}
-              transaction={transaction}
-              contactName={contactNames.get(transaction.contact_id)}
-              eventTitle={
-                transaction.event_id
-                  ? (getEventById(transaction.event_id)?.title ?? null)
-                  : null
-              }
-              onEdit={() => setEditing(transaction)}
-              onDelete={() => void confirmArchiveTransaction(transaction)}
+          <View className="gap-2 items-center">
+            <Text className="text-center text-sm text-ink-faint">
+              لم تُسجَّل أي حركة بعد.
+            </Text>
+            <Button
+              title="تسجيل حركة"
+              variant="ghost"
+              size="sm"
+              block={false}
+              className="self-center"
+              onPress={() => navigation.navigate('AddTransaction')}
             />
-          ))
+          </View>
+        ) : (
+          <Paper ruled>
+            {recentTransactions.map((transaction) => (
+              <TransactionCard
+                key={transaction.id}
+                row
+                transaction={transaction}
+                contactName={contactNames.get(transaction.contact_id)}
+                eventTitle={
+                  transaction.event_id
+                    ? (getEventById(transaction.event_id)?.title ?? null)
+                    : null
+                }
+                onEdit={() => setEditing(transaction)}
+                onDelete={() => void confirmArchiveTransaction(transaction)}
+              />
+            ))}
+          </Paper>
         )}
+        </View>
       </ScrollView>
 
       <TransactionEditSheet

@@ -8,9 +8,11 @@ import {
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { Amount } from '@/components/ui/Amount';
+import { Icon } from '@/components/ui/Icon';
 import { palette } from '@/lib/palette';
 import type { Transaction } from '@/types';
-import { formatAmount, formatDate } from '@/utils/ledger';
+import { formatDate } from '@/utils/ledger';
 
 interface TransactionCardProps {
   transaction: Transaction;
@@ -22,6 +24,8 @@ interface TransactionCardProps {
   onEdit?: () => void;
   /** يُظهر زرّ الحذف. التأكيد مسؤولية المستدعي لا البطاقة. */
   onDelete?: () => void;
+  /** صفّ داخل `Paper ruled`: بلا إطار ولا خلفية خاصّة به. */
+  row?: boolean;
 }
 
 /**
@@ -35,34 +39,42 @@ export function TransactionCard({
   eventTitle,
   onEdit,
   onDelete,
+  row = false,
 }: TransactionCardProps) {
   const isIncoming = transaction.direction === 'IN';
-  const Icon = isIncoming ? ArrowDownLeft : ArrowUpRight;
-  const accent = isIncoming ? 'text-debit' : 'text-ink';
+  const DirectionIcon = isIncoming ? ArrowDownLeft : ArrowUpRight;
   const chipBg = isIncoming ? 'bg-debit/10' : 'bg-cover/15';
   // دلالي لا جمالي: الوارد يزيد ما عليّ (أحمر)، والصادر يزيد ما لي (أخضر).
   const iconColor = isIncoming ? palette.debit : palette.credit;
 
   return (
-    <View className="mb-2 rounded-none border border-rule-strong bg-card p-3">
-    <View className="flex-row-reverse items-center">
-      <View className={`h-10 w-10 items-center justify-center rounded-full ${chipBg}`}>
-        <Icon size={20} color={iconColor} />
-      </View>
+    <View
+      className={row ? 'p-3' : 'mb-2 rounded-none border border-rule-strong bg-card p-3'}>
+    <View className={`gap-3 items-center ${row ? 'flex-row' : 'flex-row-reverse'}`}>
+      {row ? (
+        <View className="h-8 w-8 items-center justify-center">
+          <Icon as={DirectionIcon} size={20} tone={isIncoming ? 'debit' : 'credit'} />
+        </View>
+      ) : (
+        <View className={`h-10 w-10 items-center justify-center rounded-full ${chipBg}`}>
+          <DirectionIcon size={20} color={iconColor} />
+        </View>
+      )}
 
-      <View className="mx-3 min-w-0 flex-1">
+      <View className="min-w-0 flex-1">
         {/* سطر واحد بقطع: اسمٌ من أربع كلمات كان يمدّ البطاقة إلى أربعة
             أسطر ويدفع ما تحته خارج الشاشة. */}
         <Text
           numberOfLines={1}
-          className="text-right text-base font-sans-semibold text-ink">
+          className="text-right text-body font-sans-semibold text-ink">
           {contactName ?? (isIncoming ? 'نقوط واردة' : 'نقوط صادرة')}
         </Text>
-        <Text numberOfLines={1} className="text-right text-xs text-ink-soft">
+        <Text numberOfLines={1} className="text-right text-caption text-ink-soft">
           {formatDate(transaction.occurred_at)}
           {transaction.note ? ` · ${transaction.note}` : ''}
+          {row && eventTitle ? ` · ${eventTitle}` : ''}
         </Text>
-        {eventTitle ? (
+        {!row && eventTitle ? (
           <View className="gap-1 mt-1 flex-row-reverse items-center">
             <CalendarDays size={12} color={palette.inkSoft} />
             <Text numberOfLines={1} className="text-right text-xs text-ink-soft">
@@ -73,12 +85,11 @@ export function TransactionCard({
       </View>
 
       <View className="items-start">
-        <Text
-          numberOfLines={1}
-          className={`text-base font-mono ${accent}`}>
-          {isIncoming ? '−' : '+'}
-          {formatAmount(transaction.amount, transaction.currency)}
-        </Text>
+        <Amount
+          value={isIncoming ? -transaction.amount : transaction.amount}
+          currency={transaction.currency}
+          tone={isIncoming ? 'debit' : 'ink'}
+        />
         <Text className="text-[11px] text-ink-faint">
           {isIncoming ? 'استلمت' : 'دفعت'}
         </Text>
@@ -87,7 +98,8 @@ export function TransactionCard({
     </View>
 
       {onEdit || onDelete ? (
-        <View className="gap-2 mt-1 flex-row-reverse items-center justify-end">
+        <View
+          className={`gap-2 mt-1 items-center justify-end ${row ? 'flex-row' : 'flex-row-reverse'}`}>
           {onEdit ? (
             <Pressable
               onPress={onEdit}

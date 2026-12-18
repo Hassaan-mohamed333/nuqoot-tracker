@@ -1,10 +1,12 @@
-import { MapPin, Users } from 'lucide-react-native';
+import { CalendarDays, MapPin, Users } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { Amount } from '@/components/ui/Amount';
+import { Icon } from '@/components/ui/Icon';
 import { palette } from '@/lib/palette';
 import type { Event, EventType } from '@/types';
-import { formatAmount, formatDate } from '@/utils/ledger';
+import { formatDate } from '@/utils/ledger';
 
 interface EventCardProps {
   event: Event;
@@ -13,6 +15,8 @@ interface EventCardProps {
   totalPaid?: number;
   currency?: string;
   onPress?: () => void;
+  /** صفّ داخل `Paper ruled`: أيقونة وسطران، بلا صندوق تاريخ ولا إطار. */
+  row?: boolean;
 }
 
 const EVENT_LABELS: Record<EventType, string> = {
@@ -64,25 +68,62 @@ export function EventCard({
   totalPaid,
   currency = 'EGP',
   onPress,
+  row = false,
 }: EventCardProps) {
   const isUpcoming = new Date(event.event_date).getTime() > Date.now();
   const { day, month } = dateParts(event.event_date);
   const dateTone = isUpcoming ? 'bg-cover/15' : 'bg-recess';
   const dateText = isUpcoming ? 'text-ink' : 'text-ink-soft';
 
+  if (row) {
+    const details = [
+      formatDate(event.event_date),
+      EVENT_LABELS[event.event_type],
+      event.location,
+      hostName,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+
+    return (
+      <Pressable
+        onPress={onPress}
+        accessibilityRole={onPress ? 'button' : undefined}
+        accessibilityLabel={`${event.title}، ${EVENT_LABELS[event.event_type]}، ${formatDate(event.event_date)}`}
+        className="gap-3 flex-row items-center p-3">
+        <View className="h-8 w-8 items-center justify-center">
+          <Icon as={CalendarDays} size={20} tone="ink-soft" />
+        </View>
+        <View className="min-w-0 flex-1">
+          <Text
+            numberOfLines={1}
+            className="text-right text-body font-sans-semibold text-ink">
+            {event.title}
+          </Text>
+          <Text numberOfLines={1} className="text-right text-caption text-ink-soft">
+            {details}
+          </Text>
+        </View>
+        {typeof totalPaid === 'number' && totalPaid > 0 ? (
+          <Amount value={totalPaid} currency={currency} />
+        ) : null}
+      </Pressable>
+    );
+  }
+
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={`${event.title}، ${EVENT_LABELS[event.event_type]}، ${formatDate(event.event_date)}`}
-      className="mb-2 flex-row-reverse items-center rounded-none border border-rule-strong bg-card p-3">
+      className="gap-3 mb-2 flex-row-reverse items-center rounded-none border border-rule-strong bg-card p-3">
       <View
         className={`h-[60px] w-[54px] items-center justify-center rounded-[8px] ${dateTone}`}>
         <Text className={`text-xl font-mono ${dateText}`}>{day}</Text>
         <Text className={`text-caption ${dateText}`}>{month}</Text>
       </View>
 
-      <View className="mx-3 min-w-0 flex-1">
+      <View className="min-w-0 flex-1">
         <View className="gap-2 flex-row-reverse items-center">
           <Text
             numberOfLines={1}
@@ -121,9 +162,12 @@ export function EventCard({
         ) : null}
 
         {typeof totalPaid === 'number' && totalPaid > 0 ? (
-          <Text className="mt-1 text-right text-sm font-sans-semibold text-ink">
-            إجمالي النقوط: {formatAmount(totalPaid, currency)}
-          </Text>
+          <View className="gap-2 mt-1 flex-row-reverse items-center">
+            <Text className="text-right text-sm font-sans-semibold text-ink">
+              إجمالي النقوط:
+            </Text>
+            <Amount value={totalPaid} currency={currency} />
+          </View>
         ) : null}
       </View>
     </Pressable>

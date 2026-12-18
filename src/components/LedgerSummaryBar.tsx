@@ -2,10 +2,11 @@ import { Scale, TrendingDown, TrendingUp } from 'lucide-react-native';
 import React from 'react';
 import { Text, View } from 'react-native';
 
-import { Card } from '@/components/ui';
-import { palette } from '@/lib/palette';
-import type { LedgerSummary } from '@/types';
-import { describeNet, formatAmount, formatNet, getStatusTheme } from '@/utils/ledger';
+import { Amount } from '@/components/ui/Amount';
+import { Paper } from '@/components/ui/Paper';
+import { Stamp, type StampTone } from '@/components/ui/Stamp';
+import type { LedgerStatus, LedgerSummary } from '@/types';
+import { describeNet, formatNet, getStatusTheme } from '@/utils/ledger';
 
 interface LedgerSummaryBarProps {
   summary: LedgerSummary;
@@ -22,6 +23,13 @@ interface LedgerSummaryBarProps {
 function statusIcon(status: LedgerSummary['status']) {
   return status === 'credit' ? TrendingUp : status === 'debit' ? TrendingDown : Scale;
 }
+
+/** ختم الحالة في بطاقة الرصيد. */
+const STATUS_STAMP: Record<LedgerStatus, { label: string; tone: StampTone }> = {
+  credit: { label: 'لك', tone: 'credit' },
+  debit: { label: 'عليك', tone: 'debit' },
+  settled: { label: 'متعادل', tone: 'ink-soft' },
+};
 
 /** يعرض الصافي وحالته (دائن / مدين / متعادل) مع تفصيل ما دُفع وما استُلم. */
 export function LedgerSummaryBar({
@@ -43,9 +51,12 @@ export function LedgerSummaryBar({
             <StatusIcon size={18} color={theme.color} />
           </View>
           <View>
-            <Text className={`text-right text-base font-mono ${theme.textClass}`}>
-              {formatNet(summary.net, summary.currency)}
-            </Text>
+            <Amount
+              value={summary.net}
+              currency={summary.currency}
+              tone={summary.status === 'settled' ? 'ink' : summary.status}
+              className="text-right"
+            />
             <Text className="text-right text-caption text-ink-soft">
               {describeNet(summary)}
             </Text>
@@ -58,41 +69,49 @@ export function LedgerSummaryBar({
     );
   }
 
+  const stamp = STATUS_STAMP[summary.status];
+
   return (
-    <Card variant="cover" animate={false} className="overflow-hidden">
-      <Text className="text-right text-caption text-cover-fg/75">صافي رصيدك</Text>
-      <Text
-        className="mt-1 text-right text-[34px] font-mono leading-[44px] text-cover-fg"
-        adjustsFontSizeToFit
-        numberOfLines={1}>
-        {formatNet(summary.net, summary.currency)}
-      </Text>
+    <Paper inkPlate>
+      <View className="bg-cover p-4">
+        <Text className="text-right text-caption text-ink-soft">صافي رصيدك</Text>
+        <Amount
+          value={summary.net}
+          currency={summary.currency}
+          size="lg"
+          className="text-right"
+        />
 
-      <View className="gap-2 mt-2 flex-row-reverse items-center self-start">
-        <View className="gap-2 flex-row-reverse items-center rounded-[8px] bg-cover-fg/20 px-3 py-1">
-          <StatusIcon size={14} color={palette.onCover} />
-          <Text className="text-xs font-sans-semibold text-cover-fg">
-            {theme.label}
-          </Text>
+        <View className="gap-3 mt-2 flex-row items-center">
+          <Stamp label={stamp.label} tone={stamp.tone} />
+          {/* جملة «لك/عليك» تحمل المبلغ نصّاً، والمبلغ فوقها أصلاً. */}
+          {summary.status === 'settled' ? (
+            <Text className="shrink text-right text-caption text-ink-soft">
+              {describeNet(summary)}
+            </Text>
+          ) : null}
         </View>
-        <Text className="text-caption text-cover-fg/75">{describeNet(summary)}</Text>
-      </View>
 
-      <View className="mt-4 flex-row-reverse">
-        <Card variant="recess" animate={false} className="flex-1">
-          <Text className="text-right text-caption text-cover-fg/75">دفعت</Text>
-          <Text className="text-right text-base font-mono text-cover-fg">
-            {formatAmount(summary.totalOut, summary.currency)}
-          </Text>
-        </Card>
-        <View className="w-2.5" />
-        <Card variant="recess" animate={false} className="flex-1">
-          <Text className="text-right text-caption text-cover-fg/75">استلمت</Text>
-          <Text className="text-right text-base font-mono text-cover-fg">
-            {formatAmount(summary.totalIn, summary.currency)}
-          </Text>
-        </Card>
+        <View className="gap-3 mt-4 flex-row">
+          <View className="flex-1">
+            <Text className="text-right text-caption text-ink-soft">دفعت</Text>
+            <Amount
+              value={summary.totalOut}
+              currency={summary.currency}
+              className="text-right"
+            />
+          </View>
+          <View className="w-px bg-ink/20" />
+          <View className="flex-1">
+            <Text className="text-right text-caption text-ink-soft">استلمت</Text>
+            <Amount
+              value={summary.totalIn}
+              currency={summary.currency}
+              className="text-right"
+            />
+          </View>
+        </View>
       </View>
-    </Card>
+    </Paper>
   );
 }
