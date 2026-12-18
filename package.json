@@ -58,6 +58,7 @@
     "check:supabase": "node scripts/check-supabase.js",
     "test": "node scripts/check-secrets.js && node --import ./tests/register-alias.mjs --test \"tests/*.test.ts\"",
     "check:secrets": "node scripts/check-secrets.js",
+    "eas-build-pre-install": "node scripts/check-build-env.js",
     "build:web": "node scripts/expo.js export --platform web",
     "deploy": "gh-pages -d dist -t -f",
     "deploy:web": "node scripts/expo.js export --platform web && npx gh-pages -d dist -t -f"

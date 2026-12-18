@@ -1,0 +1,47 @@
+# التشغيل: بناء Android للإنتاج
+
+## اللي في الكود
+
+| البند | الدليل |
+|---|---|
+| ثلاث بيئات `development` · `preview` · `production`، وكل واحدة مربوطة ببيئة EAS بنفس الاسم | `eas.json` ← `build.*.environment` |
+| `production` بيطلّع AAB | `eas.json` ← `build.production.android.buildType = app-bundle` |
+| `development` و`preview` بيطلّعوا APK للتثبيت المباشر. `development` مش development client لأن `expo-dev-client` مش في `package.json` | `eas.json` · [توثيق eas.json](https://docs.expo.dev/eas/json/) |
+| `versionCode` بيتدار على EAS وبيزيد مع كل بناء production | `eas.json` ← `cli.appVersionSource = remote` و`autoIncrement` · [توثيق الإصدارات](https://docs.expo.dev/build-reference/app-versions/) |
+| رقم النسخة `1.0.0` | `app.json` ← `expo.version` |
+| `targetSdkVersion = 36` بيتكتب في `android/gradle.properties` وقت prebuild | `app.config.js` ← `TARGET_SDK` و`withTargetSdk` |
+| بناء production بيقف لو مفتاح Supabase ناقص أو فاضي | `scripts/check-build-env.js`، ومربوط في `package.json` ← `eas-build-pre-install` وفي `app.config.js` |
+| من غير المفتاحين التطبيق بيشتغل محلي | `src/lib/supabase.ts` ← `isSupabaseUnconfigured` |
+| `.env` مستبعد من git. مفيش `.easignore`، فمتعتمدش على `.env` في بناء EAS | `.gitignore` ← `.env*` |
+
+Google Play بيشترط API 36 للتطبيقات الجديدة والتحديثات من 31 أغسطس 2026 ([صفحة السياسة](https://support.google.com/googleplay/android-developer/answer/11926878)).
+
+الفحص بيتأكد إن القيمتين موجودين بس، **مش** إنهم صح. التأكد من الدخول على Supabase الحقيقي خطوة ٦.
+
+## خطوات على صاحب التطبيق (لسه ما اتعملتش)
+
+استخدم `npx eas-cli@latest`. متعتمدش على `npx eas` لو `eas-cli` مش متثبّتة: حزمة `eas` على npm حاجة تانية خالص (محرّك قوالب).
+
+1. سجّل الدخول: `npx eas-cli@latest login`
+2. اربط المشروع: `npx eas-cli@latest init`، وبعدها راجع `git diff app.json` واعمل كوميت للتغيير.
+3. ضيف المفتاحين في بيئة production، من الطرفية أو من إعدادات المشروع على expo.dev ([التوثيق](https://docs.expo.dev/eas/environment-variables/manage/)):
+   ```
+   npx eas-cli@latest env:set --name EXPO_PUBLIC_SUPABASE_URL --value <URL> --environment production --visibility sensitive
+   npx eas-cli@latest env:set --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value <ANON_KEY> --environment production --visibility sensitive
+   ```
+   - اختار `sensitive` مش `secret`: متغيّرات `EXPO_PUBLIC_*` بتتدمج جوه التطبيق ([التوثيق](https://docs.expo.dev/eas/environment-variables/)).
+   - المفتاح المطلوب هو anon/publishable بس. **ممنوع** `service_role`.
+   - لو هتبني `preview` أو `development` وعايزهم على Supabase، ضيف المفتاحين في بيئتهم كمان.
+4. تأكد من البيئة: `npx eas-cli@latest env:list --environment production`
+5. ابنِ: `npx eas-cli@latest build --platform android --profile production`
+   - في لوج البناء دوّر على سطر `targetSdk:` وتأكد إنه 36.
+   - سجّل النتيجة في الجدول اللي تحت.
+6. ثبّت النسخة على موبايل (مثلاً من مسار الاختبار الداخلي في Play Console، لأن AAB مابيتثبّتش مباشرة) وتأكد من:
+   - تسجيل الدخول بحساب حقيقي، والحساب يظهر في لوحة Supabase ← Authentication ← Users.
+   - الأيقونة والسبلاش هم الكريمي.
+
+## سجل البناء
+
+| التاريخ | النسخة | versionCode | targetSdk من اللوج | دخل على Supabase الحقيقي؟ |
+|---|---|---|---|---|
+| لسه | | | | |
