@@ -1,10 +1,3 @@
-import {
-  KeyRound,
-  LogIn,
-  Mail,
-  TriangleAlert,
-  UserRound,
-} from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -13,7 +6,6 @@ import {
   Pressable,
   ScrollView,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -23,7 +15,7 @@ import { BrandLogo } from '@/components/brand/BrandLogo';
 import { notify, reportError } from '@/lib/alerts';
 import { APP_NAME } from '@/lib/brand';
 import { Button, Card, Field, SegmentedControl } from '@/components/ui';
-import { GOOGLE_LOGO, palette } from '@/lib/palette';
+import { GOOGLE_LOGO } from '@/lib/palette';
 import { SUPABASE_CONFIG_MESSAGES } from '@/lib/supabase';
 import { userMessage } from '@/lib/supabaseError';
 import { checkPassword, LIMITS } from '@/lib/validation';
@@ -52,7 +44,7 @@ function RecoveryShell({
           className="flex-1"
           contentContainerClassName="flex-grow justify-center p-6">
           <View className="items-center">
-            <BrandLogo width={200} label={APP_NAME} />
+            <BrandLogo width={220} label={APP_NAME} />
             <Text className="mt-4 text-center text-lg font-sans-semibold text-ink">
               {title}
             </Text>
@@ -61,9 +53,8 @@ function RecoveryShell({
             </Text>
           </View>
           {error ? (
-            <Card variant="recess" animate={false} className="gap-2 mt-6 flex-row items-center">
-              <TriangleAlert size={16} color={palette.debit} />
-              <Text className="flex-1 text-right text-xs text-debit">
+            <Card variant="recess" animate={false} className="mt-6">
+              <Text className="text-right text-xs text-debit">
                 {error}
               </Text>
             </Card>
@@ -121,14 +112,12 @@ function ForgotPasswordView({ onBack }: { onBack: () => void }) {
             autoComplete="email"
             keyboardType="email-address"
             placeholder="name@example.com"
-            icon={<Mail size={16} color={palette.inkSoft} />}
           />
           <Button
             title="إرسال الرابط"
             onPress={() => void submit()}
             disabled={!valid || busy}
             loading={busy}
-            icon={<Mail size={18} color={palette.onCover} />}
             size="lg"
             className="mt-6"
           />
@@ -196,7 +185,6 @@ function NewPasswordView() {
         onPress={() => void submit()}
         disabled={!strength.ok || busy}
         loading={busy}
-        icon={<KeyRound size={18} color={palette.onCover} />}
         size="lg"
         className="mt-6"
       />
@@ -348,16 +336,15 @@ export function AuthScreen() {
           className="flex-1"
           contentContainerClassName="flex-grow justify-center p-6">
           <View className="items-center">
-            <BrandLogo width={240} label={APP_NAME} />
+            <BrandLogo width={220} label={APP_NAME} />
             <Text className="mt-3 text-center text-caption text-ink-soft">
               سجّل الدخول لحفظ نقوطك وواجباتك ومزامنتها بين أجهزتك.
             </Text>
           </View>
 
           {formError ? (
-            <Card variant="recess" animate={false} className="gap-2 mt-6 flex-row items-center">
-              <TriangleAlert size={16} color={palette.debit} />
-              <Text className="flex-1 text-right text-xs text-debit">
+            <Card variant="recess" animate={false} className="mt-6">
+              <Text className="text-right text-xs text-debit">
                 {formError}
               </Text>
             </Card>
@@ -365,23 +352,18 @@ export function AuthScreen() {
 
           {configIssue ? (
             <Card variant="recess" animate={false} className="mt-6">
-              <View className="gap-2 flex-row items-center">
-                <TriangleAlert size={18} color={palette.warn} />
-                <Text className="flex-1 text-right text-sm font-sans-semibold text-ink">
-                  {SUPABASE_CONFIG_MESSAGES[configIssue].title}
-                </Text>
-              </View>
+              <Text className="text-right text-sm font-sans-semibold text-ink">
+                {SUPABASE_CONFIG_MESSAGES[configIssue].title}
+              </Text>
               <Text className="mt-2 text-right text-xs leading-5 text-ink-soft">
                 {SUPABASE_CONFIG_MESSAGES[configIssue].detail}
               </Text>
-              <Pressable
+              <Button
+                title="المتابعة في الوضع التجريبي"
+                variant="outline"
                 onPress={continueInDemoMode}
-                accessibilityRole="button"
-                className="mt-3 flex-row items-center justify-center rounded-[8px] bg-cover py-3">
-                <Text className="text-sm font-sans-semibold text-cover-fg">
-                  المتابعة في الوضع التجريبي
-                </Text>
-              </Pressable>
+                className="mt-3"
+              />
               <Text className="mt-2 text-center text-caption text-ink-faint">
                 الوضع التجريبي يحفظ كل شيء على هذا الجهاز فقط، بلا مزامنة.
               </Text>
@@ -389,9 +371,8 @@ export function AuthScreen() {
           ) : null}
 
           {initError ? (
-            <Card variant="recess" animate={false} className="gap-2 mt-6 flex-row items-center">
-              <TriangleAlert size={16} color={palette.warn} />
-              <Text className="flex-1 text-right text-xs text-ink-soft">
+            <Card variant="recess" animate={false} className="mt-6">
+              <Text className="text-right text-xs text-ink-soft">
                 {initError}
               </Text>
             </Card>
@@ -416,7 +397,6 @@ export function AuthScreen() {
             autoComplete="email"
             keyboardType="email-address"
             placeholder="name@example.com"
-            icon={<Mail size={16} color={palette.inkSoft} />}
           />
 
           <Field
@@ -482,7 +462,6 @@ export function AuthScreen() {
                 ? 'أدخل بريداً صحيحاً وكلمة مرور مقبولة لإكمال الدخول'
                 : undefined
             }
-            icon={<LogIn size={18} color={palette.onCover} />}
             size="lg"
             className="mt-6"
           />
@@ -493,34 +472,22 @@ export function AuthScreen() {
             <View className="h-px flex-1 bg-rule/60" />
           </View>
 
-          <Pressable
+          <Button
+            title="المتابعة بحساب Google"
+            variant="outline"
             onPress={() => void handleGoogle()}
             disabled={busy || blocked}
-            accessibilityRole="button"
             accessibilityLabel="تسجيل الدخول بحساب Google"
-            accessibilityState={{ disabled: blocked }}
-            className={`gap-2 flex-row items-center justify-center rounded-[8px] border border-rule-strong bg-card py-3 ${
-              blocked ? 'opacity-40' : ''
-            }`}>
-            <GoogleMark />
-            <Text className="text-base font-sans-semibold text-ink">
-              المتابعة بحساب Google
-            </Text>
-          </Pressable>
+            icon={<GoogleMark />}
+          />
 
-          <Pressable
+          <Button
+            title="متابعة كضيف"
+            variant="outline"
             onPress={() => void handleAnonymous()}
             disabled={busy || blocked}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: blocked }}
-            className={`gap-2 mt-2 flex-row items-center justify-center rounded-[8px] border border-rule-strong bg-card py-3 ${
-              blocked ? 'opacity-40' : ''
-            }`}>
-            <UserRound size={18} color={palette.ink} />
-            <Text className="text-base font-sans-semibold text-ink">
-              متابعة كضيف
-            </Text>
-          </Pressable>
+            className="mt-2"
+          />
 
           <Text className="mt-3 text-center text-caption text-ink-soft">
             حساب الضيف يحفظ بياناتك على هذا الجهاز فقط. اربطه ببريد لاحقاً

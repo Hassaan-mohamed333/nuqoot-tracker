@@ -1,12 +1,10 @@
 import type { RouteProp } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Users } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 
 import { Button, Card, Field } from '@/components/ui';
-import { palette } from '@/lib/palette';
 import { InviteError, joinEvent, sharingAvailable } from '@/lib/sharedEvents';
 import { logStepFailure, userMessage } from '@/lib/supabaseError';
 import type { RootStackParamList } from '@/navigation/types';
@@ -61,10 +59,7 @@ export function JoinEventScreen() {
         className="flex-1"
         contentContainerClassName="flex-grow justify-center p-6">
         <View className="items-center">
-          <View className="h-16 w-16 items-center justify-center rounded-full bg-cover/20">
-            <Users size={28} color={palette.ink} />
-          </View>
-          <Text className="mt-4 text-center font-display text-title text-ink">
+          <Text className="text-center font-display text-title text-ink">
             الانضمام إلى مناسبة
           </Text>
           <Text className="mt-1 text-center text-caption text-ink-soft">
@@ -102,6 +97,11 @@ export function JoinEventScreen() {
           onPress={() => void handleJoin()}
           loading={busy}
           disabled={!valid || !available}
+          disabledReason={
+            !available
+              ? 'المشاركة تحتاج حساباً متصلاً لإكمال الانضمام'
+              : 'اكتب كود دعوة صحيحاً لإكمال الانضمام'
+          }
           size="lg"
         />
       </ScrollView>

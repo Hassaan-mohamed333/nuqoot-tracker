@@ -1,4 +1,4 @@
-import { Check, CircleAlert, Send, Sparkles, X } from 'lucide-react-native';
+import { Check, CircleAlert, Send, X } from 'lucide-react-native';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -6,14 +6,12 @@ import {
   Platform,
   ScrollView,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 
 import { useAiConsent } from '@/components/AiConsentGate';
 import { ReportAiButton } from '@/components/Assistant/ReportAiButton';
-import { PressableScale } from '@/components/motion';
-import { Button, Card, Sheet } from '@/components/ui';
+import { Button, Card, Field, IconButton, Sheet } from '@/components/ui';
 import type { AppAssistant, AssistantMessage } from '@/hooks/useAppAssistant';
 import { palette } from '@/lib/palette';
 
@@ -63,18 +61,10 @@ export function AssistantModal({
   return (
     <Sheet visible={visible} onClose={onClose} dismissable={!loading}>
       <View className="flex-row items-center justify-between">
-        <View className="gap-2 flex-row items-center">
-          <Sparkles size={18} color={palette.ink} />
-          <Text className="text-right font-display text-title text-ink">المساعد</Text>
-        </View>
-        <PressableScale
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel="إغلاق المساعد"
-          activeScale={0.9}
-          className="h-9 w-9 items-center justify-center rounded-full border border-rule-strong bg-card">
+        <Text className="text-right font-display text-title text-ink">المساعد</Text>
+        <IconButton onPress={onClose} accessibilityLabel="إغلاق المساعد">
           <X size={18} color={palette.inkSoft} />
-        </PressableScale>
+        </IconButton>
       </View>
 
       <KeyboardAvoidingView
@@ -133,31 +123,25 @@ export function AssistantModal({
           ) : null}
         </ScrollView>
 
-        <View className="gap-1 mt-3 flex-row items-center rounded-[8px] border border-rule-strong bg-card px-4">
-          <TextInput
-            value={draft}
-            onChangeText={setDraft}
-            placeholder="اكتب طلبك…"
-            placeholderTextColor={palette.inkFaint}
-            editable={!loading}
-            returnKeyType="send"
-            onSubmitEditing={() => void handleSend()}
-            accessibilityLabel="رسالة إلى المساعد"
-            className="flex-1 py-3 text-right text-body text-ink"
-          />
-          <PressableScale
-            onPress={() => void handleSend()}
-            disabled={loading || draft.trim().length === 0}
-            accessibilityRole="button"
-            accessibilityLabel="إرسال"
-            accessibilityState={{ disabled: loading || draft.trim().length === 0 }}
-            activeScale={0.9}
-            className={`h-9 w-9 items-center justify-center rounded-full bg-cover ${
-              loading || draft.trim().length === 0 ? 'opacity-40' : ''
-            }`}>
-            <Send size={16} color={palette.onCover} />
-          </PressableScale>
-        </View>
+        <Field
+          className="mt-3"
+          value={draft}
+          onChangeText={setDraft}
+          placeholder="اكتب طلبك…"
+          editable={!loading}
+          returnKeyType="send"
+          onSubmitEditing={() => void handleSend()}
+          accessibilityLabel="رسالة إلى المساعد"
+          trailing={
+            <IconButton
+              onPress={() => void handleSend()}
+              disabled={loading || draft.trim().length === 0}
+              accessibilityLabel="إرسال"
+              variant="primary">
+              <Send size={16} color={palette.onCover} />
+            </IconButton>
+          }
+        />
       </KeyboardAvoidingView>
       {gate}
     </Sheet>
@@ -175,12 +159,11 @@ function MessageRow({ message }: { message: AssistantMessage }) {
       // اليمين حيث تبدأ القراءة — عكس الإنجليزية. `self-end` في حاوية
       // RTL هو اليسار، فالاتجاه يتبع اللغة تلقائياً بلا شرط منفصل.
       className={`mt-2 max-w-[85%] rounded-[8px] px-3 py-2 ${
-        isUser ? 'self-end bg-cover' : 'self-start bg-recess'
+        isUser
+          ? 'self-end bg-recess'
+          : 'self-start border border-rule-strong bg-card'
       }`}>
-      <Text
-        className={`text-right text-body ${
-          isUser ? 'text-cover-fg' : 'text-ink'
-        }`}>
+      <Text className="text-right text-body text-ink">
         {message.text}
       </Text>
     </View>

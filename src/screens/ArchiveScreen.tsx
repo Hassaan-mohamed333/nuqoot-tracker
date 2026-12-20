@@ -1,11 +1,9 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { ArchiveRestore, Trash2, Undo2 } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
-import { PressableScale } from '@/components/motion';
-import { Card, Screen, SectionTitle, Stamp } from '@/components/ui';
+import { Button, Card, Paper, Screen, SectionTitle, Stamp } from '@/components/ui';
 import { confirmAction, reportError } from '@/lib/alerts';
 import { palette } from '@/lib/palette';
 import type { RootStackParamList } from '@/navigation/types';
@@ -132,24 +130,20 @@ export function ArchiveScreen() {
   // زرّ العودة في كل حالة، لا في الحالة المملوءة وحدها: استعادةُ آخر
   // عنصر تُفرغ الشاشة، فلا يصحّ أن يختفي معه طريق الخروج.
   const backButton = (
-    <PressableScale
+    <Button
+      title="العودة إلى الدفتر"
+      variant="outline"
       onPress={() => navigation.goBack()}
-      accessibilityRole="button"
       accessibilityLabel="العودة إلى الدفتر"
-      activeScale={0.97}
-      className="mt-6 items-center rounded-[8px] border border-rule-strong bg-card px-6 py-3">
-      <Text className="text-sm font-sans-semibold text-ink">العودة إلى الدفتر</Text>
-    </PressableScale>
+      className="mt-6"
+    />
   );
 
   if (isEmpty) {
     return (
       <Screen scroll={false}>
         <View className="flex-1 items-center justify-center px-6">
-          <View className="h-20 w-20 items-center justify-center rounded-[8px] bg-cover/15">
-            <ArchiveRestore size={34} color={palette.ink} />
-          </View>
-          <Text className="mt-4 text-center text-base font-sans-semibold text-ink">
+          <Text className="text-center font-display text-title text-ink">
             الأرشيف فارغ
           </Text>
           <Text className="mt-2 text-center text-sm text-ink-soft">
@@ -173,21 +167,22 @@ export function ArchiveScreen() {
       {archivedContacts.length > 0 ? (
         <>
           <SectionTitle>{`الحسابات (${archivedContacts.length})`}</SectionTitle>
-          {archivedContacts.map((contact) => (
-            <ArchiveRow
-              key={contact.id}
-              title={contact.full_name}
-              subtitle={
-                contact.archived_at
-                  ? `أُرشف في ${formatDate(contact.archived_at)}`
-                  : 'مؤرشف'
-              }
-              busy={busy === contact.id}
-              stamp="مؤرشف"
-              onRestore={() => void restoreContact(contact)}
-              onPurge={() => void purgeContact(contact)}
-            />
-          ))}
+          <Paper ruled>
+            {archivedContacts.map((contact) => (
+              <ArchiveRow
+                key={contact.id}
+                title={contact.full_name}
+                subtitle={
+                  contact.archived_at
+                    ? `أُرشف في ${formatDate(contact.archived_at)}`
+                    : 'مؤرشف'
+                }
+                busy={busy === contact.id}
+                onRestore={() => void restoreContact(contact)}
+                onPurge={() => void purgeContact(contact)}
+              />
+            ))}
+          </Paper>
         </>
       ) : null}
 
@@ -197,21 +192,23 @@ export function ArchiveScreen() {
             className={archivedContacts.length > 0 ? 'mt-6' : undefined}>
             {`الحركات (${archivedTransactions.length})`}
           </SectionTitle>
-          {archivedTransactions.map((row) => (
-            <ArchiveRow
-              key={row.id}
-              title={`${row.direction === 'IN' ? 'استلمت' : 'دفعت'} ${formatAmount(
-                row.amount,
-                row.currency,
-              )}`}
-              subtitle={`${contactNames.get(row.contact_id) ?? 'بلا صاحب'} · ${formatDate(
-                row.occurred_at,
-              )}`}
-              busy={busy === row.id}
-              onRestore={() => void restoreTransaction(row)}
-              onPurge={() => void purgeTransaction(row)}
-            />
-          ))}
+          <Paper ruled>
+            {archivedTransactions.map((row) => (
+              <ArchiveRow
+                key={row.id}
+                title={`${row.direction === 'IN' ? 'استلمت' : 'دفعت'} ${formatAmount(
+                  row.amount,
+                  row.currency,
+                )}`}
+                subtitle={`${contactNames.get(row.contact_id) ?? 'بلا صاحب'} · ${formatDate(
+                  row.occurred_at,
+                )}`}
+                busy={busy === row.id}
+                onRestore={() => void restoreTransaction(row)}
+                onPurge={() => void purgeTransaction(row)}
+              />
+            ))}
+          </Paper>
         </>
       ) : null}
 
@@ -220,63 +217,62 @@ export function ArchiveScreen() {
   );
 }
 
-/** صفّ واحد في الأرشيف: ما هو، ومتى أُرشف، وماذا يمكن فعله به. */
+/**
+ * صفّ واحد في الأرشيف: ما هو، ومتى أُرشف، وماذا يمكن فعله به.
+ *
+ * الأزرار في سطر تحت النصّ لا بجواره: على عرض 320 يبقى لاسم المبلغ
+ * والختم والزرّين أقلّ من 70 بكسل إن اجتمعوا في سطر واحد، فيتراكبون.
+ */
 function ArchiveRow({
   title,
   subtitle,
   busy,
-  stamp,
   onRestore,
   onPurge,
 }: {
   title: string;
   subtitle: string;
   busy: boolean;
-  /** ختم على الصفّ. لا يُمرَّر لصفوف الحركات: عنوانها مبلغ فلا يصحّ قصّه. */
-  stamp?: string;
   onRestore: () => void;
   onPurge: () => void;
 }) {
   return (
-    <View className="mb-2 flex-row items-center rounded-none border border-rule-strong bg-card p-3">
-      <View className="min-w-0 flex-1">
-        <Text numberOfLines={1} className="text-right text-base font-sans-semibold text-ink">
-          {title}
-        </Text>
-        <Text numberOfLines={1} className="text-right text-xs text-ink-soft">
-          {subtitle}
-        </Text>
-      </View>
-
-      {stamp ? (
-        <View className="mx-2">
-          <Stamp label={stamp} tone="ink-soft" />
+    <View className="gap-2 p-3">
+      <View className="gap-2 flex-row items-center">
+        <View className="min-w-0 flex-1">
+          <Text numberOfLines={1} className="text-right text-body font-sans-semibold text-ink">
+            {title}
+          </Text>
+          <Text numberOfLines={1} className="text-right text-caption text-ink-soft">
+            {subtitle}
+          </Text>
         </View>
-      ) : null}
+        <Stamp label="مؤرشف" tone="ink-soft" />
+      </View>
 
       {busy ? (
         <ActivityIndicator color={palette.ink} />
       ) : (
-        <View className="gap-2 flex-row items-center">
-          <PressableScale
-            onPress={onRestore}
-            accessibilityRole="button"
+        <View className="gap-2 flex-row">
+          <Button
+            title="استعادة"
+            variant="outline"
+            size="sm"
+            block={false}
+            className="flex-1"
             accessibilityLabel={`استعادة ${title}`}
-            activeScale={0.9}
-            className="gap-1 h-9 flex-row items-center rounded-[8px] bg-cover/15 px-3">
-            <Undo2 size={14} color={palette.ink} />
-            <Text className="text-xs font-sans-semibold text-ink">استعادة</Text>
-          </PressableScale>
-
-          {/* الحذف النهائي أيقونة صغيرة منفصلة: لا يُضغط بالخطأ بجوار الاستعادة. */}
-          <PressableScale
-            onPress={onPurge}
-            accessibilityRole="button"
+            onPress={onRestore}
+          />
+          {/* الحذف النهائي زرٌّ مستقلّ بتسميته، بعيداً عن الاستعادة بمسافة. */}
+          <Button
+            title="حذف نهائي"
+            variant="outline"
+            size="sm"
+            block={false}
+            className="flex-1"
             accessibilityLabel={`حذف ${title} نهائياً`}
-            activeScale={0.9}
-            className="h-9 w-9 items-center justify-center rounded-full bg-debit/10">
-            <Trash2 size={16} color={palette.debit} />
-          </PressableScale>
+            onPress={onPurge}
+          />
         </View>
       )}
     </View>

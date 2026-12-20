@@ -120,7 +120,7 @@ export function SegmentedControl<T extends string>({
 }: SegmentedControlProps<T>) {
   return (
     <View
-      className={`flex-row rounded-[8px] bg-recess p-1 ${
+      className={`flex-row rounded-[6px] bg-recess p-1 ${
         className ?? ''
       }`}>
       {options.map((option) => {
@@ -133,7 +133,7 @@ export function SegmentedControl<T extends string>({
             accessibilityState={{ selected: active }}
             accessibilityLabel={option.label}
             activeScale={0.97}
-            className={`flex-1 items-center rounded-[8px] py-3 ${
+            className={`flex-1 items-center rounded-[6px] py-3 ${
               active ? 'bg-cover/40' : 'bg-transparent'
             }`}>
             <Text

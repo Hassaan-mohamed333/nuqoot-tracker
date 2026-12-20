@@ -1,13 +1,18 @@
 import * as ImagePicker from 'expo-image-picker';
+import type { LucideIcon } from 'lucide-react-native';
 import {
   Camera,
   CloudOff,
+  Download,
+  FileText,
   Fingerprint,
   ImagePlus,
   LogIn,
   LogOut,
+  Mail,
   Phone,
   ShieldCheck,
+  Trash2,
 } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -28,10 +33,13 @@ import {
   Button,
   DateField,
   Field,
+  Icon,
+  Paper,
   Screen,
   SectionTitle,
   SegmentedControl,
 } from '@/components/ui';
+import type { IconTone } from '@/components/ui';
 import {
   compressForUpload,
   toDataUri,
@@ -626,6 +634,7 @@ export function ProfileScreen() {
           onPress={() => void handleSave()}
           loading={saving}
           disabled={!nameValid}
+          disabledReason="الاسم حرفان على الأقل لإكمال الحفظ"
           size="lg"
         />
       }>
@@ -643,11 +652,25 @@ export function ProfileScreen() {
             الصورة، فحرفٌ وحده فيها يبدو نصّاً تائهاً لا صورةً غائبة. */}
         <Avatar
           url={shownAvatar}
-          size={112}
+          size={88}
           fallback="icon"
           accessibilityLabel="صورة الملف الشخصي"
-          className="border border-rule-strong bg-recess"
+          className="border-2 border-cover bg-recess"
         />
+
+        {fullName.trim().length > 0 ? (
+          <Text
+            numberOfLines={1}
+            className="mt-3 max-w-full text-center font-display text-title text-ink">
+            {fullName.trim()}
+          </Text>
+        ) : null}
+
+        {user?.email ? (
+          <Text className="mt-1 text-center text-caption text-ink-faint">
+            {user.email}
+          </Text>
+        ) : null}
 
         {pendingAvatar ? (
           <Text className="mt-2 text-center text-caption text-ink-soft">
@@ -655,13 +678,13 @@ export function ProfileScreen() {
           </Text>
         ) : null}
 
-        <View className="mt-3 flex-row items-center">
+        <View className="mt-3 gap-2 flex-row items-center">
           <PressableScale
             onPress={() => void pickFromLibrary()}
             accessibilityRole="button"
             accessibilityLabel="اختيار صورة من الجهاز"
             activeScale={0.95}
-            className="gap-2 flex-row items-center rounded-[8px] border border-rule-strong bg-card px-4 py-2">
+            className="gap-2 min-h-[44px] flex-row items-center rounded-[8px] border border-rule-strong bg-card px-4">
             <ImagePlus size={16} color={palette.ink} />
             <Text className="text-sm font-sans-semibold text-ink">
               اختيار صورة
@@ -676,18 +699,12 @@ export function ProfileScreen() {
               accessibilityRole="button"
               accessibilityLabel="التقاط صورة بالكاميرا"
               activeScale={0.95}
-              className="gap-2 flex-row items-center rounded-[8px] border border-rule-strong bg-card px-4 py-2">
+              className="gap-2 min-h-[44px] flex-row items-center rounded-[8px] border border-rule-strong bg-card px-4">
               <Camera size={16} color={palette.ink} />
               <Text className="text-sm font-sans-semibold text-ink">التقاط</Text>
             </PressableScale>
           )}
         </View>
-
-        {user?.email ? (
-          <Text className="mt-3 text-center text-caption text-ink-faint">
-            {user.email}
-          </Text>
-        ) : null}
       </View>
 
       <Field
@@ -711,7 +728,7 @@ export function ProfileScreen() {
         className="mt-5"
       />
 
-      <Text className="mb-2 mt-5 text-right text-sm font-sans-semibold text-ink">
+      <Text className="mb-2 mt-5 text-right font-sans-medium text-label text-ink-soft">
         العملة الافتراضية
       </Text>
       <SegmentedControl
@@ -725,261 +742,230 @@ export function ProfileScreen() {
 
       <SectionTitle className="mt-8">الأمان</SectionTitle>
 
-      {/* ---- رقم الهاتف ---- */}
-      <Card animate={false}>
-        <View className="flex-row items-center justify-between">
-          <View className="gap-2 flex-row items-center">
-            <Phone size={16} color={palette.inkSoft} />
-            <Text className="text-right text-sm font-sans-semibold text-ink">
-              رقم الهاتف
-            </Text>
-          </View>
-
-          {verifiedPhone ? (
-            <View className="gap-1 flex-row items-center rounded-[8px] bg-credit/15 px-2 py-1">
-              <ShieldCheck size={12} color={palette.credit} />
-              <Text className="text-[11px] font-sans-semibold text-credit">
-                موثَّق
-              </Text>
-            </View>
-          ) : null}
-        </View>
-
-        <Text className="mt-2 text-right text-sm text-ink-soft">
-          {verifiedPhone
-            ? formatPhone(verifiedPhone)
-            : 'لم يُربط رقم بعد. الربط يسهّل استعادة حسابك.'}
-        </Text>
-
-        <Button
-          title={verifiedPhone ? 'تغيير الرقم' : 'ربط رقم'}
-          variant="outline"
-          size="sm"
-          onPress={() => setPhoneSheet(true)}
-          // الربط يمرّ برسالة SMS من الخادم، فلا معنى له بلا جلسة.
-          disabled={!usesServerData()}
-          className="mt-3"
-        />
-
-        {usesServerData() ? null : (
-          <Text className="mt-2 text-right text-caption text-ink-faint">
-            يحتاج تسجيل الدخول واتصالاً بالخادم.
+      <Paper ruled>
+        {/* ---- رقم الهاتف ---- */}
+        <SettingRow
+          key="phone"
+          icon={Phone}
+          label="رقم الهاتف"
+          value={verifiedPhone ? formatPhone(verifiedPhone) : 'لم يُربط'}>
+          <Text
+            className={`text-right text-caption ${
+              verifiedPhone ? 'text-credit' : 'text-ink-soft'
+            }`}>
+            {verifiedPhone
+              ? 'رقم موثَّق.'
+              : 'الربط يسهّل استعادة حسابك.'}
           </Text>
-        )}
-      </Card>
+          <Button
+            title={verifiedPhone ? 'تغيير الرقم' : 'ربط رقم'}
+            variant="outline"
+            size="sm"
+            onPress={() => setPhoneSheet(true)}
+            // الربط يمرّ برسالة SMS من الخادم، فلا معنى له بلا جلسة.
+            disabled={!usesServerData()}
+            disabledReason={
+              usesServerData() ? undefined : 'يحتاج تسجيل الدخول واتصالاً بالخادم.'
+            }
+          />
+        </SettingRow>
 
-      {/* ---- القفل الحيوي ---- */}
-      {lock ? (
-        <Card animate={false} className="mt-3">
-          <View className="flex-row items-center justify-between">
-            <View className="gap-2 flex-1 flex-row items-center">
-              <Fingerprint size={16} color={palette.inkSoft} />
-              <Text className="text-right text-sm font-sans-semibold text-ink">
-                قفل بالبصمة
-              </Text>
-            </View>
-
-            {lock.checking ? (
-              <ActivityIndicator color={palette.ink} size="small" />
-            ) : (
-              <Switch
-                value={lock.enabled}
-                onValueChange={(next) => void lock.setEnabled(next)}
-                disabled={!lock.capability?.available}
-                accessibilityLabel="تفعيل القفل بالبصمة"
-                trackColor={{ false: palette.ruleStrong, true: palette.cover }}
-                thumbColor={palette.card}
-              />
-            )}
-          </View>
-
-          <Text className="mt-2 text-right text-sm text-ink-soft">
-            {lock.capability?.available
-              ? 'يُطلب التحقّق عند فتح التطبيق بعد غياب قصير.'
-              : (lock.capability?.reason ??
-                'جارٍ فحص إمكانات الجهاز…')}
-          </Text>
-
-          {lock.lastError ? (
-            <Text className="mt-2 text-right text-caption text-debit">
-              {lock.lastError}
+        {/* ---- القفل الحيوي ---- */}
+        {lock ? (
+          <SettingRow
+            key="lock"
+            icon={Fingerprint}
+            label="قفل بالبصمة"
+            trailing={
+              lock.checking ? (
+                <ActivityIndicator color={palette.ink} size="small" />
+              ) : (
+                <Switch
+                  value={lock.enabled}
+                  onValueChange={(next) => void lock.setEnabled(next)}
+                  disabled={!lock.capability?.available}
+                  accessibilityLabel="تفعيل القفل بالبصمة"
+                  trackColor={{ false: palette.ruleStrong, true: palette.cover }}
+                  thumbColor={palette.card}
+                />
+              )
+            }>
+            <Text className="text-right text-caption text-ink-soft">
+              {lock.capability?.available
+                ? 'يُطلب التحقّق عند فتح التطبيق بعد غياب قصير.'
+                : (lock.capability?.reason ?? 'جارٍ فحص إمكانات الجهاز…')}
             </Text>
-          ) : null}
-        </Card>
-      ) : null}
+            {lock.lastError ? (
+              <Text className="text-right text-caption text-debit">
+                {lock.lastError}
+              </Text>
+            ) : null}
+          </SettingRow>
+        ) : null}
+      </Paper>
 
       <SectionTitle className="mt-8">الخصوصية</SectionTitle>
 
-      <PressableScale
-        onPress={() => setPolicySheet(true)}
-        accessibilityRole="button"
-        accessibilityLabel="مراجعة سياسة الاستخدام"
-        activeScale={0.985}
-        className="min-h-[44px] flex-row items-center justify-between rounded-none border border-rule-strong bg-card p-4">
-        <Text className="text-right text-sm font-sans-semibold text-ink">
-          مراجعة سياسة الاستخدام
-        </Text>
-      </PressableScale>
-
-      <PressableScale
-        onPress={() => {
-          void Linking.openURL(PRIVACY_POLICY_URL).catch((error) =>
-            reportError('تعذّر فتح سياسة الخصوصية', error),
-          );
-        }}
-        accessibilityRole="link"
-        accessibilityLabel="سياسة الخصوصية"
-        activeScale={0.985}
-        className="mt-3 min-h-[44px] flex-row items-center justify-between rounded-none border border-rule-strong bg-card p-4">
-        <Text className="text-right text-sm font-sans-semibold text-ink">
-          سياسة الخصوصية
-        </Text>
-      </PressableScale>
-
-      <Card animate={false} className="mt-3">
-        <Text className="text-right text-sm font-sans-semibold text-ink">
-          تصدير بياناتي
-        </Text>
-        <Text className="mt-1 text-right text-caption text-ink-soft">
-          الحركات وجهات الاتصال والمناسبات التي أضفتَها أنت.
-        </Text>
-        <View className="mt-3 gap-2 flex-row">
-          <Button
-            title="JSON"
-            variant="outline"
-            size="sm"
-            onPress={() => void handleExport('json')}
-            loading={exporting}
-            className="flex-1"
-          />
-          <Button
-            title="CSV"
-            variant="outline"
-            size="sm"
-            onPress={() => void handleExport('csv')}
-            loading={exporting}
-            className="flex-1"
-          />
-        </View>
-      </Card>
-
-      {authDisabled || !usesServerData() ? null : (
-        <Card animate={false} className="mt-3">
-          <Text className="text-right text-sm font-sans-semibold text-debit">
-            حذف حسابي
+      <Paper ruled>
+        <SettingRow
+          key="policy"
+          icon={FileText}
+          label="مراجعة سياسة الاستخدام"
+          onPress={() => setPolicySheet(true)}
+          accessibilityLabel="مراجعة سياسة الاستخدام"
+        />
+        <SettingRow
+          key="privacy"
+          icon={ShieldCheck}
+          label="سياسة الخصوصية"
+          accessibilityRole="link"
+          accessibilityLabel="سياسة الخصوصية"
+          onPress={() => {
+            void Linking.openURL(PRIVACY_POLICY_URL).catch((error) =>
+              reportError('تعذّر فتح سياسة الخصوصية', error),
+            );
+          }}
+        />
+        <SettingRow key="export" icon={Download} label="تصدير بياناتي">
+          <Text className="text-right text-caption text-ink-soft">
+            الحركات وجهات الاتصال والمناسبات التي أضفتَها أنت.
           </Text>
+          <View className="gap-2 flex-row">
+            <Button
+              title="JSON"
+              variant="outline"
+              size="sm"
+              onPress={() => void handleExport('json')}
+              loading={exporting}
+              className="flex-1"
+            />
+            <Button
+              title="CSV"
+              variant="outline"
+              size="sm"
+              onPress={() => void handleExport('csv')}
+              loading={exporting}
+              className="flex-1"
+            />
+          </View>
+        </SettingRow>
 
-          {deleteOpen ? (
-            <View>
-              <Text className="mt-2 text-right text-caption text-ink-soft">
-                سيُحذف نهائياً: حسابك وملفك الشخصي وصورتك، وكل حركاتك وجهات
-                اتصالك ودفترك، وكل صور الإيصالات التي رفعتها، والمناسبات
-                التي لا عضو فيها غيرك. لا يمكن التراجع.
-              </Text>
-              <Text className="mt-2 text-right text-caption text-ink-soft">
-                سيبقى عند أعضاء المناسبات المشتركة الأخرى: المناسبة نفسها
-                (تنتقل ملكيتها إلى عضو آخر)، والمصروفات والحصص التي أنشأتها
-                فيها، وتظهر باسمك كاسم حرّ بلا حساب. وإيصالاتك المرفقة
-                بتلك المصروفات تُحذف معك.
-              </Text>
+        {authDisabled || !usesServerData() ? null : (
+          <SettingRow
+            key="delete"
+            icon={Trash2}
+            label="حذف حسابي"
+            tone="debit">
+            {deleteOpen ? (
+              <>
+                <Text className="text-right text-caption text-ink-soft">
+                  سيُحذف نهائياً: حسابك وملفك الشخصي وصورتك، وكل حركاتك وجهات
+                  اتصالك ودفترك، وكل صور الإيصالات التي رفعتها، والمناسبات
+                  التي لا عضو فيها غيرك. لا يمكن التراجع.
+                </Text>
+                <Text className="text-right text-caption text-ink-soft">
+                  سيبقى عند أعضاء المناسبات المشتركة الأخرى: المناسبة نفسها
+                  (تنتقل ملكيتها إلى عضو آخر)، والمصروفات والحصص التي أنشأتها
+                  فيها، وتظهر باسمك كاسم حرّ بلا حساب. وإيصالاتك المرفقة
+                  بتلك المصروفات تُحذف معك.
+                </Text>
 
-              {deleteMethod === 'guest' ? (
-                <>
-                  <Text className="mt-2 text-right text-caption text-debit">
-                    تحذير: هذا حساب ضيف بلا بريد ولا كلمة مرور، فلا سبيل
-                    لاسترجاع الدفتر بعد حذفه.
-                  </Text>
-                  <PressableScale
-                    onPress={() => setDeleteAck((value) => !value)}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: deleteAck }}
-                    accessibilityLabel="أفهم أن الدفتر لن يُسترجع"
-                    activeScale={0.985}
-                    className="mt-3 min-h-[44px] flex-row items-center rounded-[8px] border border-rule-strong p-3">
-                    <Text className="flex-1 text-right text-sm text-ink">
-                      {deleteAck ? '✓ ' : '☐ '}أفهم أن الدفتر لن يُسترجع
+                {deleteMethod === 'guest' ? (
+                  <>
+                    <Text className="text-right text-caption text-debit">
+                      تحذير: هذا حساب ضيف بلا بريد ولا كلمة مرور، فلا سبيل
+                      لاسترجاع الدفتر بعد حذفه.
                     </Text>
-                  </PressableScale>
-                </>
-              ) : (
-                <>
-                  <Field
-                    className="mt-3"
-                    label="اكتب كلمة «حذف» للتأكيد"
-                    value={deleteWord}
-                    onChangeText={setDeleteWord}
-                    autoCapitalize="none"
-                  />
-                  {deleteMethod === 'password' ? (
+                    <PressableScale
+                      onPress={() => setDeleteAck((value) => !value)}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: deleteAck }}
+                      accessibilityLabel="أفهم أن الدفتر لن يُسترجع"
+                      activeScale={0.985}
+                      className="min-h-[44px] flex-row items-center rounded-[8px] border border-rule-strong p-3">
+                      <Text className="flex-1 text-right text-sm text-ink">
+                        {deleteAck ? '✓ ' : '☐ '}أفهم أن الدفتر لن يُسترجع
+                      </Text>
+                    </PressableScale>
+                  </>
+                ) : (
+                  <>
                     <Field
-                      className="mt-3"
-                      label="كلمة المرور"
-                      value={deletePassword}
-                      onChangeText={setDeletePassword}
-                      secureTextEntry
+                      label="اكتب كلمة «حذف» للتأكيد"
+                      value={deleteWord}
+                      onChangeText={setDeleteWord}
                       autoCapitalize="none"
-                      autoComplete="current-password"
                     />
-                  ) : (
-                    <>
-                      <Button
-                        title={deleteOtpSent ? 'أعد إرسال الرمز' : 'أرسل رمز التأكيد'}
-                        variant="outline"
-                        size="sm"
-                        onPress={() => void handleSendDeleteOtp()}
-                        loading={deleting}
-                        className="mt-3"
+                    {deleteMethod === 'password' ? (
+                      <Field
+                        label="كلمة المرور"
+                        value={deletePassword}
+                        onChangeText={setDeletePassword}
+                        secureTextEntry
+                        autoCapitalize="none"
+                        autoComplete="current-password"
                       />
-                      {deleteOtpSent ? (
-                        <Field
-                          className="mt-3"
-                          label="رمز التأكيد"
-                          value={deleteOtp}
-                          onChangeText={setDeleteOtp}
-                          autoCapitalize="none"
-                          keyboardType="number-pad"
+                    ) : (
+                      <>
+                        <Button
+                          title={deleteOtpSent ? 'أعد إرسال الرمز' : 'أرسل رمز التأكيد'}
+                          variant="outline"
+                          size="sm"
+                          onPress={() => void handleSendDeleteOtp()}
+                          loading={deleting}
                         />
-                      ) : null}
-                    </>
-                  )}
-                </>
-              )}
+                        {deleteOtpSent ? (
+                          <Field
+                            label="رمز التأكيد"
+                            value={deleteOtp}
+                            onChangeText={setDeleteOtp}
+                            autoCapitalize="none"
+                            keyboardType="number-pad"
+                          />
+                        ) : null}
+                      </>
+                    )}
+                  </>
+                )}
 
-              <View className="mt-3 gap-2 flex-row">
+                <View className="gap-2 flex-row">
+                  <Button
+                    title="احذف حسابي نهائياً"
+                    size="sm"
+                    onPress={() => void handleDeleteAccount()}
+                    loading={deleting}
+                    disabled={!deleteReady || deleting}
+                    disabledReason={
+                      deleteReady ? undefined : 'أكمل خطوات التأكيد لإتمام الحذف'
+                    }
+                    className="flex-1"
+                  />
+                  <Button
+                    title="تراجع"
+                    variant="outline"
+                    size="sm"
+                    onPress={resetDeletePanel}
+                    disabled={deleting}
+                    className="flex-1"
+                  />
+                </View>
+              </>
+            ) : (
+              <>
+                <Text className="text-right text-caption text-ink-soft">
+                  حذف الحساب وبياناته نهائياً من الخادم.
+                </Text>
                 <Button
-                  title="احذف حسابي نهائياً"
-                  size="sm"
-                  onPress={() => void handleDeleteAccount()}
-                  loading={deleting}
-                  disabled={!deleteReady || deleting}
-                  className="flex-1"
-                />
-                <Button
-                  title="تراجع"
+                  title="حذف حسابي"
                   variant="outline"
                   size="sm"
-                  onPress={resetDeletePanel}
-                  disabled={deleting}
-                  className="flex-1"
+                  onPress={() => setDeleteOpen(true)}
                 />
-              </View>
-            </View>
-          ) : (
-            <>
-              <Text className="mt-1 text-right text-caption text-ink-soft">
-                حذف الحساب وبياناته نهائياً من الخادم.
-              </Text>
-              <Button
-                title="حذف حسابي"
-                variant="outline"
-                size="sm"
-                onPress={() => setDeleteOpen(true)}
-                className="mt-3"
-              />
-            </>
-          )}
-        </Card>
-      )}
+              </>
+            )}
+          </SettingRow>
+        )}
+      </Paper>
 
       <PolicyReviewSheet
         visible={policySheet}
@@ -988,113 +974,104 @@ export function ProfileScreen() {
 
       <SectionTitle className="mt-8">الحساب</SectionTitle>
 
-      <Card animate={false}>
-        <Text className="text-right text-sm text-ink-soft">
-          {user?.email ?? (authDisabled ? 'وضع محلي بلا حساب' : 'حساب ضيف')}
-        </Text>
+      <Paper ruled>
+        <SettingRow
+          key="account"
+          icon={Mail}
+          label="الحساب"
+          value={user?.email ?? (authDisabled ? 'وضع محلي بلا حساب' : 'حساب ضيف')}>
+          {isGuest ? (
+            <>
+              <Text className="text-right text-sm font-sans-semibold text-ink">
+                اربط بريدك
+              </Text>
+              <Text className="text-right text-caption text-ink-soft">
+                حسابك الآن ضيف على هذا الجهاز. اربطه ببريد وكلمة مرور لتدخل
+                بنفس الدفتر من أي جهاز.
+              </Text>
+              {linkStep === 'form' ? (
+                <>
+                  <Field
+                    label="البريد الإلكتروني"
+                    value={linkEmailValue}
+                    onChangeText={setLinkEmailValue}
+                    autoCapitalize="none"
+                    autoComplete="email"
+                    keyboardType="email-address"
+                    placeholder="name@example.com"
+                  />
+                  <Field
+                    label="كلمة المرور"
+                    value={linkPassword}
+                    onChangeText={setLinkPassword}
+                    secureTextEntry
+                    autoCapitalize="none"
+                    autoComplete="new-password"
+                  />
+                  <Button
+                    title="أرسل رمز التأكيد"
+                    variant="outline"
+                    size="sm"
+                    onPress={() => void handleLinkEmail()}
+                    loading={linkBusy}
+                    disabled={
+                      linkEmailValue.trim().length === 0 ||
+                      linkPassword.length === 0
+                    }
+                    disabledReason="اكتب البريد وكلمة المرور لإرسال الرمز"
+                  />
+                </>
+              ) : (
+                <>
+                  <Text className="text-right text-caption text-ink-soft">
+                    أرسلنا رمزاً إلى بريدك. اكتبه هنا لإكمال الربط.
+                  </Text>
+                  <Field
+                    label="رمز التأكيد"
+                    value={linkCode}
+                    onChangeText={setLinkCode}
+                    autoCapitalize="none"
+                    keyboardType="number-pad"
+                  />
+                  <Button
+                    title="تأكيد الربط"
+                    size="sm"
+                    onPress={() => void handleConfirmLink()}
+                    loading={linkBusy}
+                    disabled={linkCode.trim().length === 0}
+                    disabledReason="اكتب رمز التأكيد لإكمال الربط"
+                  />
+                </>
+              )}
+            </>
+          ) : null}
 
-        {isGuest ? (
-          <View className="mt-3">
-            <Text className="text-right text-sm font-sans-semibold text-ink">
-              اربط بريدك
-            </Text>
-            <Text className="mt-1 text-right text-caption text-ink-soft">
-              حسابك الآن ضيف على هذا الجهاز. اربطه ببريد وكلمة مرور لتدخل
-              بنفس الدفتر من أي جهاز.
-            </Text>
-            {linkStep === 'form' ? (
-              <>
-                <Field
-                  className="mt-3"
-                  label="البريد الإلكتروني"
-                  value={linkEmailValue}
-                  onChangeText={setLinkEmailValue}
-                  autoCapitalize="none"
-                  autoComplete="email"
-                  keyboardType="email-address"
-                  placeholder="name@example.com"
-                />
-                <Field
-                  className="mt-3"
-                  label="كلمة المرور"
-                  value={linkPassword}
-                  onChangeText={setLinkPassword}
-                  secureTextEntry
-                  autoCapitalize="none"
-                  autoComplete="new-password"
-                />
-                <Button
-                  title="أرسل رمز التأكيد"
-                  variant="outline"
-                  size="sm"
-                  onPress={() => void handleLinkEmail()}
-                  loading={linkBusy}
-                  disabled={
-                    linkEmailValue.trim().length === 0 ||
-                    linkPassword.length === 0
-                  }
-                  className="mt-3"
-                />
-              </>
-            ) : (
-              <>
-                <Text className="mt-3 text-right text-caption text-ink-soft">
-                  أرسلنا رمزاً إلى بريدك. اكتبه هنا لإكمال الربط.
-                </Text>
-                <Field
-                  className="mt-2"
-                  label="رمز التأكيد"
-                  value={linkCode}
-                  onChangeText={setLinkCode}
-                  autoCapitalize="none"
-                  keyboardType="number-pad"
-                />
-                <Button
-                  title="تأكيد الربط"
-                  size="sm"
-                  onPress={() => void handleConfirmLink()}
-                  loading={linkBusy}
-                  disabled={linkCode.trim().length === 0}
-                  className="mt-3"
-                />
-              </>
-            )}
-          </View>
-        ) : null}
+          {authDisabled ? null : (
+            <Button
+              title="اخرج من كل الأجهزة الأخرى"
+              variant="outline"
+              size="sm"
+              onPress={() => void handleSignOutOthers()}
+              loading={signingOutOthers}
+            />
+          )}
+        </SettingRow>
 
-        {authDisabled ? null : (
-          <Button
-            title="اخرج من كل الأجهزة الأخرى"
-            variant="outline"
-            size="sm"
-            onPress={() => void handleSignOutOthers()}
-            loading={signingOutOthers}
-            className="mt-3"
-          />
-        )}
-
-        <PressableScale
+        <SettingRow
+          key="auth"
+          icon={authDisabled ? LogIn : LogOut}
+          label={authDisabled ? 'تسجيل الدخول' : 'تسجيل الخروج'}
+          tone="debit"
           onPress={() => void handleAuthAction()}
           disabled={signingOut}
-          accessibilityRole="button"
           accessibilityLabel={authDisabled ? 'تسجيل الدخول' : 'تسجيل الخروج'}
-          accessibilityState={{ disabled: signingOut, busy: signingOut }}
-          activeScale={0.97}
-          className={`gap-2 mt-3 flex-row items-center justify-center rounded-[8px] bg-debit/10 py-3 ${
-            signingOut ? 'opacity-50' : ''
-          }`}>
-          {signingOut ? (
-            <ActivityIndicator color={palette.debit} size="small" />
-          ) : authDisabled ? (
-            <LogIn size={16} color={palette.debit} />
-          ) : (
-            <LogOut size={16} color={palette.debit} />
-          )}
-          <Text className="text-sm font-sans-semibold text-debit">
-            {authDisabled ? 'تسجيل الدخول' : 'تسجيل الخروج'}
-          </Text>
-        </PressableScale>
-      </Card>
+          trailing={
+            signingOut ? (
+              <ActivityIndicator color={palette.debit} size="small" />
+            ) : undefined
+          }
+        />
+      </Paper>
 
       <PhoneLinkSheet
         visible={phoneSheet}
@@ -1112,5 +1089,79 @@ export function ProfileScreen() {
         }}
       />
     </Screen>
+  );
+}
+
+/**
+ * صفّ إعدادات على ورقة مسطّرة: أيقونة 20 في حاوية بعرض ثابت، التسمية،
+ * والقيمة على الجهة الأخرى بلون ink-faint. ما تحت الصفّ (أزرار، حقول)
+ * أبناؤه، فلا يُعاد بناء الصفّ في كل قسم.
+ */
+function SettingRow({
+  icon,
+  label,
+  value,
+  tone = 'ink',
+  trailing,
+  onPress,
+  disabled = false,
+  accessibilityRole = 'button',
+  accessibilityLabel,
+  children,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value?: string;
+  /** `debit` للفعل الخطر: أيقونته وتسميته بلون الدين. */
+  tone?: 'ink' | 'debit';
+  trailing?: React.ReactNode;
+  onPress?: () => void;
+  disabled?: boolean;
+  accessibilityRole?: 'button' | 'link';
+  accessibilityLabel?: string;
+  children?: React.ReactNode;
+}) {
+  const iconTone: IconTone = tone === 'debit' ? 'debit' : 'ink-soft';
+
+  const head = (
+    <View className="min-h-[44px] flex-row items-center gap-2">
+      <View className="w-6 items-center">
+        <Icon as={icon} size={20} tone={iconTone} />
+      </View>
+      <Text
+        numberOfLines={1}
+        className={`min-w-0 flex-1 text-right font-sans-medium text-body ${
+          tone === 'debit' ? 'text-debit' : 'text-ink'
+        }`}>
+        {label}
+      </Text>
+      {trailing ??
+        (value ? (
+          <Text
+            numberOfLines={1}
+            className="max-w-[50%] shrink text-left text-caption text-ink-faint">
+            {value}
+          </Text>
+        ) : null)}
+    </View>
+  );
+
+  return (
+    <View className="px-3 py-1">
+      {onPress ? (
+        <PressableScale
+          onPress={onPress}
+          disabled={disabled}
+          accessibilityRole={accessibilityRole}
+          accessibilityLabel={accessibilityLabel ?? label}
+          accessibilityState={{ disabled }}
+          activeScale={0.985}>
+          {head}
+        </PressableScale>
+      ) : (
+        head
+      )}
+      {children ? <View className="gap-2 pb-3">{children}</View> : null}
+    </View>
   );
 }
