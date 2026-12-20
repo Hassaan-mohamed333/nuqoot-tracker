@@ -5,9 +5,8 @@ import {
   useRoute,
 } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { CloudOff, TriangleAlert, UserPlus } from 'lucide-react-native';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 
 import { BalanceBar, FadeSlideIn } from '@/components/motion';
 import {
@@ -17,7 +16,6 @@ import {
   Field,
   RadioRow,
   Screen,
-  SectionTitle,
   SegmentedControl,
 } from '@/components/ui';
 import { reportError } from '@/lib/alerts';
@@ -39,6 +37,9 @@ const SPLIT_MODES = [
   { value: 'equal' as const, label: 'بالتساوي' },
   { value: 'custom' as const, label: 'حصص مخصّصة' },
 ];
+
+/** حقل المبلغ من اليسار لليمين. `dir` يفهمه الويب، وليس ضمن أنواع TextInput. */
+const LTR_INPUT = { dir: 'ltr' };
 
 /** تسجيل مصروف جماعي وتقسيمه بالتساوي أو بحصص مخصّصة. */
 export function AddSharedExpenseScreen() {
@@ -83,14 +84,21 @@ export function AddSharedExpenseScreen() {
     setParticipants(rows);
     setOffline(ledger.offline);
 
+    // تُقرأ قبل `setIncludedKeys`: دالّة التحديث قد تُنفَّذ بعد تغيير المرجعين
+    // أدناه، فتحسب أول تحميل كأنه إعادة تحميل ويظهر الجميع غير محدَّدين.
+    const isFirstLoad = !hydrated.current;
+    const previousIds = knownIds.current;
+    knownIds.current = new Set(ids);
+    hydrated.current = true;
+
     setIncludedKeys((current) => {
       // أول تحميل: الجميع مشاركون في هذا المصروف.
-      if (!hydrated.current) return new Set(ids);
+      if (isFirstLoad) return new Set(ids);
       // إعادة تحميل (بعد إضافة أعضاء مثلاً): نحافظ على استبعاد المستخدم
       // اليدوي، ونضمّ من استجدّ فقط بدل إعادة الضبط فوق تعديلاته.
       const next = new Set(ids.filter((id) => current.has(id)));
       ids.forEach((id) => {
-        if (!knownIds.current.has(id)) next.add(id);
+        if (!previousIds.has(id)) next.add(id);
       });
       return next;
     });
@@ -104,9 +112,6 @@ export function AddSharedExpenseScreen() {
         rows.find((row) => !row.contact_id && !row.display_name);
       return self?.id ?? ids[0] ?? '';
     });
-
-    knownIds.current = new Set(ids);
-    hydrated.current = true;
   }, [userId]);
 
   // useFocusEffect لا useEffect: العودة من شاشة المشاركين تعيد التحميل،
@@ -253,6 +258,9 @@ export function AddSharedExpenseScreen() {
         />
       }>
       <FadeSlideIn index={0}>
+        <Text className="mb-4 text-right text-caption text-ink-faint">
+          سيُسجَّل مصروف جماعي مقسوم على من تختارهم.
+        </Text>
         <Field
           label="الوصف"
           value={description}
@@ -263,19 +271,19 @@ export function AddSharedExpenseScreen() {
 
       <FadeSlideIn index={1} className="mt-6">
         <Field
+          {...LTR_INPUT}
           label="المبلغ الإجمالي"
           value={amount}
           onChangeText={setAmount}
           keyboardType="decimal-pad"
           placeholder="0"
-          emphasis
+          inputClassName="!text-left font-mono !text-amount-lg text-ink"
         />
       </FadeSlideIn>
 
       {loadError ? (
         <Card variant="recess" className="mt-6" padded={false} animate={false}>
-          <View className="gap-2 flex-row-reverse items-center p-3">
-            <TriangleAlert size={16} color={palette.debit} />
+          <View className="gap-2 flex-row items-center p-3">
             <Text className="flex-1 text-right text-caption text-debit">
               تعذّر تحميل المشاركين: {loadError}
             </Text>
@@ -289,8 +297,7 @@ export function AddSharedExpenseScreen() {
           className="mt-6"
           padded={false}
           animate={false}>
-          <View className="gap-2 flex-row-reverse items-center p-3">
-            <CloudOff size={16} color={palette.warn} />
+          <View className="gap-2 flex-row items-center p-3">
             <Text className="flex-1 text-right text-caption text-ink-soft">
               نسخة محلية: تعذّر الوصول للخادم، والاختيار يجري على آخر قائمة
               مشاركين محفوظة على الجهاز.
@@ -302,7 +309,9 @@ export function AddSharedExpenseScreen() {
       {hasParticipants ? (
         <>
           <FadeSlideIn index={2} className="mt-6">
-            <SectionTitle>من دفع؟</SectionTitle>
+            <Text className="mb-2 text-right font-sans-medium text-label text-ink-soft">
+              من دفع؟
+            </Text>
             <Card
               variant="recess"
               padded={false}
@@ -320,7 +329,9 @@ export function AddSharedExpenseScreen() {
           </FadeSlideIn>
 
           <FadeSlideIn index={3} className="mt-6">
-            <SectionTitle>طريقة القسمة</SectionTitle>
+            <Text className="mb-2 text-right font-sans-medium text-label text-ink-soft">
+              طريقة القسمة
+            </Text>
             <SegmentedControl
               options={SPLIT_MODES}
               value={mode}
@@ -332,7 +343,9 @@ export function AddSharedExpenseScreen() {
           </FadeSlideIn>
 
           <FadeSlideIn index={4} className="mt-6">
-            <SectionTitle>على من تُقسم؟</SectionTitle>
+            <Text className="mb-2 text-right font-sans-medium text-label text-ink-soft">
+              على من تُقسم؟
+            </Text>
             <Card
               variant="recess"
               padded={false}
@@ -350,7 +363,9 @@ export function AddSharedExpenseScreen() {
                     onToggle={() => toggleIncluded(row.id)}
                     trailing={
                       included && mode === 'custom' ? (
-                        <TextInput
+                        <Field
+                          {...LTR_INPUT}
+                          accessibilityLabel={`حصة ${nameOf(row)}`}
                           value={customShares[row.id] ?? ''}
                           onChangeText={(value) =>
                             setCustomShares((current) => ({
@@ -360,8 +375,8 @@ export function AddSharedExpenseScreen() {
                           }
                           keyboardType="decimal-pad"
                           placeholder="0"
-                          placeholderTextColor={palette.inkSoft}
-                          className="w-24 rounded-field border border-rule-strong bg-card px-2 py-2 text-right text-body text-ink"
+                          className="w-36"
+                          inputClassName="min-w-0 !text-left font-mono !text-amount-lg text-ink"
                         />
                       ) : included && share !== undefined ? (
                         <Text className="text-body font-sans-semibold text-ink">
@@ -406,8 +421,8 @@ export function AddSharedExpenseScreen() {
             </Text>
             <Button
               title="إضافة مشاركين"
+              variant="outline"
               className="mt-3"
-              icon={<UserPlus size={16} color={palette.onCover} />}
               onPress={() =>
                 navigation.navigate('EventParticipants', {
                   eventId: params.eventId,

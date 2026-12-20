@@ -2,19 +2,10 @@ import type { RouteProp } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import React, { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { BookUser } from 'lucide-react-native';
-import { Button, Field } from '@/components/ui';
+import { Button, Field, Screen } from '@/components/ui';
 import { isContactPickerSupported, pickDeviceContact } from '@/lib/contactPicker';
 import { reportError } from '@/lib/alerts';
 import { palette } from '@/lib/palette';
@@ -91,79 +82,8 @@ export function AddContactScreen() {
   }
 
   return (
-    <KeyboardAvoidingView
-      className="flex-1 bg-paper"
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView className="flex-1" contentContainerClassName="p-4 pb-10">
-        {isContactPickerSupported() ? (
-          <>
-            <Button
-              title="اختيار من جهات الهاتف"
-              variant="outline"
-              onPress={() => void pickFromPhone()}
-              loading={picking}
-              icon={<BookUser size={20} color={palette.ink} />}
-              className="mb-2"
-            />
-            <Text className="mb-6 text-center text-caption text-ink-soft">
-              {pickedFromPhone
-                ? 'تمّت تعبئة الاسم والرقم من هاتفك. راجعهما ثم احفظ.'
-                : 'أو اكتب البيانات بنفسك بالأسفل.'}
-            </Text>
-          </>
-        ) : null}
-
-        <Field
-          className=""
-          label="الاسم"
-          value={fullName}
-          onChangeText={setFullName}
-          placeholder="الاسم كاملاً"
-        />
-        <Field
-          className="mt-6"
-          label="رقم الهاتف (اختياري)"
-          value={phone}
-          onChangeText={setPhone}
-          keyboardType="phone-pad"
-          placeholder="01xxxxxxxxx"
-        />
-        <Field
-          className="mt-6"
-          label="صلة القرابة (اختياري)"
-          value={relation}
-          onChangeText={setRelation}
-          placeholder="مثال: ابن العم"
-        />
-        <View className="gap-2 mt-2 flex-row-reverse flex-wrap">
-          {RELATION_SUGGESTIONS.map((suggestion) => (
-            <Pressable
-              key={suggestion}
-              onPress={() => setRelation(suggestion)}
-              accessibilityRole="button"
-              className={`h-10 items-center justify-center rounded-[8px] px-4 ${
-                relation === suggestion
-                  ? 'bg-cover'
-                  : 'border border-rule-strong bg-card'
-              }`}>
-              <Text
-                className={`text-sm font-sans-semibold ${
-                  relation === suggestion ? 'text-cover-fg' : 'text-ink-soft'
-                }`}>
-                {suggestion}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-
-        <Field
-          className="mt-4"
-          label="ملاحظات (اختياري)"
-          value={notes}
-          onChangeText={setNotes}
-          placeholder="أي تفاصيل تساعدك على تذكّره"
-        />
-
+    <Screen
+      footer={
         <Button
           title="حفظ جهة الاتصال"
           onPress={() => void handleSave()}
@@ -171,9 +91,79 @@ export function AddContactScreen() {
           loading={saving}
           disabledReason={!isValid ? 'اكتب اسماً من حرفين على الأقل لإكمال الحفظ' : undefined}
           size="lg"
-          className="mt-8"
         />
-      </ScrollView>
-    </KeyboardAvoidingView>
+      }>
+      <Text className="mb-4 text-right text-caption text-ink-faint">
+        ستُسجَّل جهة اتصال جديدة في الكراسة.
+      </Text>
+      {isContactPickerSupported() ? (
+        <>
+          <Button
+            title="اختيار من جهات الهاتف"
+            variant="outline"
+            onPress={() => void pickFromPhone()}
+            loading={picking}
+            icon={<BookUser size={20} color={palette.ink} />}
+            className="mb-2"
+          />
+          <Text className="mb-6 text-center text-caption text-ink-soft">
+            {pickedFromPhone
+              ? 'تمّت تعبئة الاسم والرقم من هاتفك. راجعهما ثم احفظ.'
+              : 'أو اكتب البيانات بنفسك بالأسفل.'}
+          </Text>
+        </>
+      ) : null}
+
+      <Field
+        label="الاسم"
+        value={fullName}
+        onChangeText={setFullName}
+        placeholder="الاسم كاملاً"
+      />
+      <Field
+        label="رقم الهاتف (اختياري)"
+        className="mt-4"
+        value={phone}
+        onChangeText={setPhone}
+        keyboardType="phone-pad"
+        placeholder="01xxxxxxxxx"
+      />
+      <Field
+        label="صلة القرابة (اختياري)"
+        className="mt-4"
+        value={relation}
+        onChangeText={setRelation}
+        placeholder="مثال: ابن العم"
+      />
+      <View className="gap-2 mt-2 flex-row flex-wrap">
+        {RELATION_SUGGESTIONS.map((suggestion) => (
+          <Pressable
+            key={suggestion}
+            onPress={() => setRelation(suggestion)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: relation === suggestion }}
+            className={`h-11 items-center justify-center rounded-[8px] border px-4 ${
+              relation === suggestion
+                ? 'border-cover-deep bg-cover/40'
+                : 'border-rule-strong bg-card'
+            }`}>
+            <Text
+              className={`text-sm font-sans-semibold ${
+                relation === suggestion ? 'text-cover-fg' : 'text-ink-soft'
+              }`}>
+              {suggestion}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+
+      <Field
+        label="ملاحظات (اختياري)"
+        className="mt-4"
+        value={notes}
+        onChangeText={setNotes}
+        placeholder="أي تفاصيل تساعدك على تذكّره"
+      />
+    </Screen>
   );
 }

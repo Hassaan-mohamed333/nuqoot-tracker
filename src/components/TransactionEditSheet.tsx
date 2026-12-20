@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { Button, DateField, Field, Sheet, SegmentedControl } from '@/components/ui';
 import { reportError } from '@/lib/alerts';
@@ -23,6 +23,9 @@ const DIRECTION_OPTIONS: ReadonlyArray<{
   { value: 'OUT', label: 'دفعت' },
   { value: 'IN', label: 'استلمت' },
 ];
+
+/** حقل المبلغ من اليسار لليمين. `dir` يفهمه الويب، وليس ضمن أنواع TextInput. */
+const LTR_INPUT = { dir: 'ltr' };
 
 /**
  * ورقة تعديل حركة: المبلغ، الاتجاه، التاريخ، والملاحظة.
@@ -92,6 +95,9 @@ export function TransactionEditSheet({
       onClose={onClose}
       title="تعديل الحركة"
       dismissable={!saving}>
+      <Text className="mb-4 text-right text-caption text-ink-faint">
+        ستُحدَّث هذه الحركة بما تغيّره فقط.
+      </Text>
       <SegmentedControl
         options={DIRECTION_OPTIONS}
         value={direction}
@@ -99,42 +105,43 @@ export function TransactionEditSheet({
       />
 
       <Field
+        {...LTR_INPUT}
         label="المبلغ"
+        className="mt-4"
         value={amount}
         onChangeText={setAmount}
         keyboardType="decimal-pad"
-        emphasis
-        className="mt-4"
+        inputClassName="!text-left font-mono !text-amount-lg text-ink"
         error={amount.length > 0 && !amountValid ? 'أدخل مبلغاً أكبر من صفر.' : null}
       />
 
       <DateField
         label="التاريخ"
+        className="mt-4"
         value={occurredAt}
         onChange={setOccurredAt}
         accessibilityLabel="تغيير تاريخ الحركة"
-        className="mt-4"
       />
 
       <Field
         label="الوصف"
+        className="mt-4"
         value={note}
         onChangeText={setNote}
         placeholder="ملاحظة اختيارية"
         multiline
-        className="mt-4"
       />
 
-      <View className="mt-5 flex-row-reverse">
+      <View className="gap-3 mt-5 flex-row items-start border-t border-rule-strong pt-3">
         <Button
           title="حفظ"
           onPress={() => void handleSave()}
           disabled={!amountValid}
+          disabledReason="أدخل مبلغاً أكبر من صفر لإكمال الحفظ"
           loading={saving}
           block={false}
           className="flex-1"
         />
-        <View className="w-3" />
         <Button
           title="إلغاء"
           variant="outline"

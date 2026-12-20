@@ -1,41 +1,39 @@
 import type { RouteProp } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  Check,
-  Paperclip,
-  Plus,
-  Split,
-  Users,
-  UserPlus,
-} from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { BillSplitSheet } from '@/components/BillSplitSheet';
 import { FadeSlideIn, PressableScale } from '@/components/motion';
 import {
+  Amount,
   Button,
   Card,
   Field,
   RadioRow,
   Screen,
-  SectionTitle,
+  SegmentedControl,
 } from '@/components/ui';
 import { reportError } from '@/lib/alerts';
-import { palette } from '@/lib/palette';
 import type { SplitEntry } from '@/lib/repository';
 import { uploadReceipt } from '@/lib/repository';
 import { isSupabaseReady } from '@/lib/supabase';
 import type { RootStackParamList } from '@/navigation/types';
 import { useLedger } from '@/store/LedgerProvider';
 import type { TransactionDirection } from '@/types';
-import { formatAmount, formatDate, getNetTheme } from '@/utils/ledger';
+import { formatDate, getNetTheme } from '@/utils/ledger';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 type AddRoute = RouteProp<RootStackParamList, 'AddTransaction'>;
+
+/** حقل المبلغ من اليسار لليمين. `dir` يفهمه الويب، وليس ضمن أنواع TextInput. */
+const LTR_INPUT = { dir: 'ltr' };
+
+const DIRECTION_OPTIONS = [
+  { value: 'OUT' as const, label: 'دفعت نقوط' },
+  { value: 'IN' as const, label: 'استلمت نقوط' },
+];
 
 /** شاشة إضافة حركة: تحديد الاتجاه، جهة الاتصال، المناسبة، والمبلغ. */
 export function AddTransactionScreen() {
@@ -187,47 +185,30 @@ export function AddTransactionScreen() {
         />
       }>
       <FadeSlideIn index={0}>
-        <SectionTitle>نوع الحركة</SectionTitle>
-        <View className="flex-row-reverse">
-          <DirectionOption
-            active={direction === 'OUT'}
-            label="دفعت نقوط"
-            hint="واجب لي عند غيري"
-            icon={
-              <ArrowUpRight
-                size={18}
-                color={direction === 'OUT' ? palette.card : palette.credit}
-              />
-            }
-            activeClass="bg-credit border-credit"
-            onPress={() => setDirection('OUT')}
-          />
-          <View className="w-3" />
-          <DirectionOption
-            active={direction === 'IN'}
-            label="استلمت نقوط"
-            hint="واجب عليّ"
-            icon={
-              <ArrowDownLeft
-                size={18}
-                color={direction === 'IN' ? palette.card : palette.debit}
-              />
-            }
-            activeClass="bg-debit border-debit"
-            onPress={() => setDirection('IN')}
-          />
-        </View>
+        <Text className="mb-4 text-right text-caption text-ink-faint">
+          {activeSplit
+            ? 'ستُسجَّل حركة لكل مشارك في القسمة.'
+            : 'ستُسجَّل حركة نقوط واحدة مع جهة اتصال.'}
+        </Text>
+        <Text className="mb-2 text-right font-sans-medium text-label text-ink-soft">
+          نوع الحركة
+        </Text>
+        <SegmentedControl
+          options={DIRECTION_OPTIONS}
+          value={direction}
+          onChange={setDirection}
+        />
       </FadeSlideIn>
 
       <FadeSlideIn index={1} className="mt-6">
         <Field
+          {...LTR_INPUT}
           label="المبلغ"
           value={amount}
           onChangeText={setAmount}
           keyboardType="decimal-pad"
           placeholder="0"
-          emphasis
-          inputClassName={previewTheme.textClass}
+          inputClassName={`!text-left font-mono !text-amount-lg ${previewTheme.textClass}`}
           hint={
             direction === 'OUT'
               ? 'يزيد ما لك عند هذا الشخص.'
@@ -240,28 +221,33 @@ export function AddTransactionScreen() {
         {/* تقسيم الفاتورة: الفاتورة الواحدة تصير حركةً لكل مشارك، فتظهر
             حصّة كلٍّ في دفتره ورصيده مباشرة. */}
         <Card variant="recess" animate={false}>
-          <View className="gap-2 flex-row-reverse items-center">
-            <Split size={16} color={palette.ink} />
-            <Text className="flex-1 text-right text-body font-sans-semibold text-ink">
-              تقسيم الفاتورة مع أفراد
-            </Text>
-          </View>
+          <Text className="text-right text-body font-sans-semibold text-ink">
+            تقسيم الفاتورة مع أفراد
+          </Text>
 
           {activeSplit ? (
             <>
               <Text className="mt-2 text-right text-caption text-ink-soft">
-                مقسومة على {activeSplit.entries.length}:{' '}
-                {activeSplit.entries
-                  .map(
-                    (entry) =>
-                      `${entry.name} ${formatAmount(
-                        entry.amount,
-                        totals.currency,
-                      )}`,
-                  )
-                  .join(' · ')}
+                مقسومة على {activeSplit.entries.length}:
               </Text>
-              <View className="mt-3 flex-row-reverse">
+              {activeSplit.entries.map((entry, index) => (
+                <View
+                  key={index}
+                  className="flex-row items-center justify-between gap-2">
+                  <Text
+                    numberOfLines={1}
+                    className="min-w-0 flex-1 text-right text-caption text-ink-soft">
+                    {entry.name}
+                  </Text>
+                  <Amount
+                    value={direction === 'OUT' ? entry.amount : -entry.amount}
+                    currency={totals.currency}
+                    tone={direction === 'OUT' ? 'credit' : 'debit'}
+                    showSign
+                  />
+                </View>
+              ))}
+              <View className="mt-3 flex-row">
                 <Button
                   title="تعديل القسمة"
                   variant="outline"
@@ -273,7 +259,7 @@ export function AddTransactionScreen() {
                 <View className="w-3" />
                 <Button
                   title="إلغاء القسمة"
-                  variant="ghost"
+                  variant="outline"
                   size="sm"
                   block={false}
                   className="flex-1"
@@ -290,7 +276,7 @@ export function AddTransactionScreen() {
               </Text>
               <Button
                 title="اختر المشاركين"
-                variant="primary"
+                variant="outline"
                 size="sm"
                 className="mt-3"
                 disabled={!amountValid}
@@ -303,18 +289,21 @@ export function AddTransactionScreen() {
 
       {activeSplit ? null : (
       <FadeSlideIn index={3} className="mt-6">
-        <SectionTitle
-          action={
-            <PillAction
-              label="جديدة"
-              icon={<UserPlus size={14} color={palette.ink} />}
-              onPress={() =>
-                navigation.navigate('AddContact', { returnTo: 'AddTransaction' })
-              }
-            />
-          }>
-          جهة الاتصال
-        </SectionTitle>
+        <View className="mb-2 flex-row items-center justify-between">
+          <Text className="text-right font-sans-medium text-label text-ink-soft">
+            جهة الاتصال
+          </Text>
+          <Button
+            title="جديدة"
+            variant="outline"
+            size="sm"
+            block={false}
+            accessibilityLabel="جهة اتصال جديدة"
+            onPress={() =>
+              navigation.navigate('AddContact', { returnTo: 'AddTransaction' })
+            }
+          />
+        </View>
 
         <Card variant="recess" padded={false} animate={false} className="p-2">
           {sortedContacts.length === 0 ? (
@@ -327,6 +316,7 @@ export function AddTransactionScreen() {
               </Text>
               <Button
                 title="إضافة جهة اتصال"
+                variant="outline"
                 size="sm"
                 block={false}
                 className="mt-3"
@@ -339,8 +329,8 @@ export function AddTransactionScreen() {
             </View>
           ) : (
             // شرائح تلتفّ على أكثر من سطر بدل قايمة طويلة بأزرار اختيار:
-            // الاسم الطويل يُقطع بسطر، والمحدّد يمتلئ بالكهرماني.
-            <View className="gap-2 flex-row-reverse flex-wrap p-1">
+            // الاسم الطويل يُقطع بسطر، والمحدّد يمتلئ بلون الغلاف.
+            <View className="gap-2 flex-row flex-wrap p-1">
               {sortedContacts.map((contact) => {
                 const selected = contactId === contact.id;
                 return (
@@ -351,14 +341,11 @@ export function AddTransactionScreen() {
                     accessibilityState={{ selected }}
                     accessibilityLabel={contact.full_name}
                     activeScale={0.95}
-                    className={`h-11 max-w-full flex-row-reverse items-center gap-2 rounded-[8px] border px-4 ${
+                    className={`h-11 max-w-full flex-row items-center gap-2 rounded-[8px] border px-4 ${
                       selected
-                        ? 'border-cover-deep/70 bg-cover'
+                        ? 'border-cover-deep bg-cover/40'
                         : 'border-rule-strong bg-card'
                     }`}>
-                    {selected ? (
-                      <Check size={16} color={palette.onCover} />
-                    ) : null}
                     <Text
                       numberOfLines={1}
                       className={`text-sm font-sans-semibold ${
@@ -376,21 +363,24 @@ export function AddTransactionScreen() {
       )}
 
       <FadeSlideIn index={4} className="mt-6">
-        <SectionTitle
-          action={
-            <PillAction
-              label="جديدة"
-              icon={<Plus size={14} color={palette.ink} />}
-              onPress={() =>
-                navigation.navigate('AddEvent', {
-                  returnTo: 'AddTransaction',
-                  hostContactId: contactId ?? undefined,
-                })
-              }
-            />
-          }>
-          المناسبة (اختياري)
-        </SectionTitle>
+        <View className="mb-2 flex-row items-center justify-between">
+          <Text className="text-right font-sans-medium text-label text-ink-soft">
+            المناسبة (اختياري)
+          </Text>
+          <Button
+            title="جديدة"
+            variant="outline"
+            size="sm"
+            block={false}
+            accessibilityLabel="مناسبة جديدة"
+            onPress={() =>
+              navigation.navigate('AddEvent', {
+                returnTo: 'AddTransaction',
+                hostContactId: contactId ?? undefined,
+              })
+            }
+          />
+        </View>
 
         <Card variant="recess" padded={false} animate={false} className="p-2">
           <RadioRow
@@ -423,12 +413,9 @@ export function AddTransactionScreen() {
         <FadeSlideIn index={6} className="mt-4">
           {/* مسار المصروف المشترك: بنفسجي، هوية المناسبات في التطبيق. */}
           <Card variant="recess" animate={false}>
-            <View className="gap-2 flex-row-reverse items-center">
-              <Users size={16} color={palette.ink} />
-              <Text className="text-right text-body font-sans-semibold text-ink">
-                مصروف مشترك؟
-              </Text>
-            </View>
+            <Text className="text-right text-body font-sans-semibold text-ink">
+              مصروف مشترك؟
+            </Text>
             <Text className="mt-1 text-right text-caption text-ink-soft">
               اختر من يشارك في هذا المصروف تحديداً، ويُقسَّم المبلغ على
               المحدّدين وحدهم. المستبعدون لا يتحمّلون شيئاً منه.
@@ -450,8 +437,7 @@ export function AddTransactionScreen() {
       {receiptUri ? (
         <FadeSlideIn index={7} className="mt-6">
           <Card variant="recess" animate={false} padded={false}>
-            <View className="gap-2 flex-row-reverse items-center p-3">
-              <Paperclip size={16} color={palette.ink} />
+            <View className="gap-2 flex-row items-center p-3">
               <Text className="flex-1 text-right text-caption text-ink">
                 {isSupabaseReady()
                   ? 'إيصال مرفق — يُرفع عند الحفظ.'
@@ -459,7 +445,7 @@ export function AddTransactionScreen() {
               </Text>
               <Button
                 title="إزالة"
-                variant="ghost"
+                variant="outline"
                 size="sm"
                 block={false}
                 onPress={() => setReceiptUri(null)}
@@ -478,71 +464,5 @@ export function AddTransactionScreen() {
         onConfirm={(entries) => setSplit({ amount: parsedAmount, entries })}
       />
     </Screen>
-  );
-}
-
-interface DirectionOptionProps {
-  active: boolean;
-  label: string;
-  hint: string;
-  icon: React.ReactNode;
-  activeClass: string;
-  onPress: () => void;
-}
-
-/** خيار الاتجاه: بطاقة كبيرة تلوّن بدلالة الحركة عند اختيارها. */
-function DirectionOption({
-  active,
-  label,
-  hint,
-  icon,
-  activeClass,
-  onPress,
-}: DirectionOptionProps) {
-  return (
-    <PressableScale
-      onPress={onPress}
-      accessibilityRole="radio"
-      accessibilityState={{ selected: active }}
-      accessibilityLabel={`${label} — ${hint}`}
-      activeScale={0.965}
-      className={`flex-1 items-center rounded-[8px] border p-3 ${
-        active ? activeClass : 'border-rule-strong bg-card'
-      }`}>
-      {icon}
-      <Text
-        className={`mt-1 text-body font-sans-semibold ${
-          active ? 'text-white' : 'text-ink'
-        }`}>
-        {label}
-      </Text>
-      <Text
-        className={`text-caption ${active ? 'text-white/85' : 'text-ink-soft'}`}>
-        {hint}
-      </Text>
-    </PressableScale>
-  );
-}
-
-/** زرّ صغير بجوار عنوان القسم: "جديدة". */
-function PillAction({
-  label,
-  icon,
-  onPress,
-}: {
-  label: string;
-  icon: React.ReactNode;
-  onPress: () => void;
-}) {
-  return (
-    <PressableScale
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      activeScale={0.94}
-      className="gap-1 h-10 flex-row-reverse items-center rounded-[8px] border border-cover-deep/50 bg-cover/10 px-4">
-      {icon}
-      <Text className="text-caption font-sans-semibold text-ink">{label}</Text>
-    </PressableScale>
   );
 }

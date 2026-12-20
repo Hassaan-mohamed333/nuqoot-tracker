@@ -1,22 +1,11 @@
 import type { RouteProp } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Check } from 'lucide-react-native';
 import React, { useLayoutEffect, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
-import { Button, Card, DateField, Field } from '@/components/ui';
+import { Button, Card, DateField, Field, RadioRow, Screen } from '@/components/ui';
 import { reportError } from '@/lib/alerts';
-import { palette } from '@/lib/palette';
 import type { RootStackParamList } from '@/navigation/types';
 import { useLedger } from '@/store/LedgerProvider';
 import type { EventType } from '@/types';
@@ -110,103 +99,8 @@ export function AddEventScreen() {
   }
 
   return (
-    <KeyboardAvoidingView
-      className="flex-1 bg-paper"
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView className="flex-1" contentContainerClassName="p-4 pb-10">
-        <Field
-          label="عنوان المناسبة"
-          value={title}
-          onChangeText={setTitle}
-          placeholder="مثال: فرح أحمد"
-        />
-
-        <Text className="mb-2 mt-6 text-right text-sm font-sans-semibold text-ink">
-          النوع
-        </Text>
-        <View className="gap-2 flex-row-reverse flex-wrap">
-          {EVENT_TYPES.map((item) => {
-            const isActive = eventType === item.key;
-            return (
-              <Pressable
-                key={item.key}
-                onPress={() => setEventType(item.key)}
-                accessibilityRole="button"
-                className={`h-10 items-center justify-center rounded-[8px] px-4 ${
-                  isActive ? 'bg-cover' : 'border border-rule-strong bg-card'
-                }`}>
-                <Text
-                  className={`text-sm font-sans-semibold ${
-                    isActive ? 'text-cover-fg' : 'text-ink-soft'
-                  }`}>
-                  {item.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-
-        <DateField
-          label="التاريخ"
-          value={eventDate}
-          onChange={setEventDate}
-          accessibilityLabel="اختيار تاريخ المناسبة"
-          className="mt-4"
-        />
-
-        <Text className="mb-2 mt-6 text-right text-sm font-sans-semibold text-ink">
-          صاحب المناسبة (اختياري)
-        </Text>
-        <Card padded={false} animate={false} className="p-2">
-          <Pressable
-            onPress={() => setHostContactId(null)}
-            accessibilityRole="button"
-            className={`mb-1 flex-row-reverse items-center justify-between rounded-none px-3 py-2 ${
-              hostContactId === null ? 'bg-cover/10' : ''
-            }`}>
-            <Text className="text-right text-sm text-ink">بدون تحديد</Text>
-            {hostContactId === null ? <Check size={16} color={palette.ink} /> : null}
-          </Pressable>
-
-          {sortedContacts.length === 0 ? (
-            <Text className="px-3 py-2 text-right text-xs text-ink-soft">
-              لا توجد جهات اتصال بعد.
-            </Text>
-          ) : (
-            sortedContacts.map((contact) => (
-              <Pressable
-                key={contact.id}
-                onPress={() => setHostContactId(contact.id)}
-                accessibilityRole="button"
-                className={`mb-1 flex-row-reverse items-center justify-between rounded-none px-3 py-2 ${
-                  hostContactId === contact.id ? 'bg-cover/10' : ''
-                }`}>
-                <Text className="text-right text-sm text-ink">
-                  {contact.full_name}
-                </Text>
-                {hostContactId === contact.id ? (
-                  <Check size={16} color={palette.ink} />
-                ) : null}
-              </Pressable>
-            ))
-          )}
-        </Card>
-
-        <Field
-          className="mt-6"
-          label="المكان (اختياري)"
-          value={location}
-          onChangeText={setLocation}
-          placeholder="مثال: قاعة النيل"
-        />
-        <Field
-          className="mt-4"
-          label="ملاحظات (اختياري)"
-          value={notes}
-          onChangeText={setNotes}
-          placeholder="أي تفاصيل تخص المناسبة"
-        />
-
+    <Screen
+      footer={
         <Button
           title={editingId ? 'حفظ التعديلات' : 'حفظ المناسبة'}
           onPress={() => void handleSave()}
@@ -214,9 +108,97 @@ export function AddEventScreen() {
           loading={saving}
           disabledReason={!isValid ? 'اكتب عنوان المناسبة (حرفان على الأقل) لإكمال الحفظ' : undefined}
           size="lg"
-          className="mt-8"
         />
-      </ScrollView>
-    </KeyboardAvoidingView>
+      }>
+      <Text className="mb-4 text-right text-caption text-ink-faint">
+        {editingId
+          ? 'ستُحفظ التعديلات على هذه المناسبة.'
+          : 'ستُسجَّل مناسبة جديدة في الكراسة.'}
+      </Text>
+
+      <Field
+        label="عنوان المناسبة"
+        value={title}
+        onChangeText={setTitle}
+        placeholder="مثال: فرح أحمد"
+      />
+
+      <Text className="mb-2 mt-6 text-right font-sans-medium text-label text-ink-soft">
+        النوع
+      </Text>
+      <View className="gap-2 flex-row flex-wrap">
+        {EVENT_TYPES.map((item) => {
+          const isActive = eventType === item.key;
+          return (
+            <Pressable
+              key={item.key}
+              onPress={() => setEventType(item.key)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isActive }}
+              className={`h-11 items-center justify-center rounded-[8px] border px-4 ${
+                isActive
+                  ? 'border-cover-deep bg-cover/40'
+                  : 'border-rule-strong bg-card'
+              }`}>
+              <Text
+                className={`text-sm font-sans-semibold ${
+                  isActive ? 'text-cover-fg' : 'text-ink-soft'
+                }`}>
+                {item.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <DateField
+        label="التاريخ"
+        className="mt-6"
+        value={eventDate}
+        onChange={setEventDate}
+        accessibilityLabel="اختيار تاريخ المناسبة"
+      />
+
+      <Text className="mb-2 mt-6 text-right font-sans-medium text-label text-ink-soft">
+        صاحب المناسبة (اختياري)
+      </Text>
+      <Card padded={false} animate={false} className="p-2">
+        <RadioRow
+          label="بدون تحديد"
+          selected={hostContactId === null}
+          onSelect={() => setHostContactId(null)}
+        />
+
+        {sortedContacts.length === 0 ? (
+          <Text className="px-3 py-2 text-right text-xs text-ink-soft">
+            لا توجد جهات اتصال بعد.
+          </Text>
+        ) : (
+          sortedContacts.map((contact) => (
+            <RadioRow
+              key={contact.id}
+              label={contact.full_name}
+              selected={hostContactId === contact.id}
+              onSelect={() => setHostContactId(contact.id)}
+            />
+          ))
+        )}
+      </Card>
+
+      <Field
+        label="المكان (اختياري)"
+        className="mt-4"
+        value={location}
+        onChangeText={setLocation}
+        placeholder="مثال: قاعة النيل"
+      />
+      <Field
+        label="ملاحظات (اختياري)"
+        className="mt-4"
+        value={notes}
+        onChangeText={setNotes}
+        placeholder="أي تفاصيل تخص المناسبة"
+      />
+    </Screen>
   );
 }

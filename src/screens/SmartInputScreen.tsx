@@ -6,23 +6,14 @@ import {
   setAudioModeAsync,
   useAudioRecorder,
 } from 'expo-audio';
-import { Mic, Send, Sparkles, Square, TriangleAlert } from 'lucide-react-native';
+import { Mic, Square } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 
 import { notify, reportError } from '@/lib/alerts';
 import { smartParse } from '@/lib/ai';
 import { readLocalFile } from '@/lib/files';
-import { Button, Card, Field } from '@/components/ui';
+import { Amount, Button, Card, Field, Screen } from '@/components/ui';
 import { palette } from '@/lib/palette';
 import type { RootStackParamList } from '@/navigation/types';
 import { useLedger } from '@/store/LedgerProvider';
@@ -149,105 +140,121 @@ export function SmartInputScreen() {
     });
   }
 
+  const analyzeProps = {
+    title: 'تحليل',
+    onPress: () => void runParse({ text }),
+    disabled: busy || recording || text.trim().length === 0,
+    loading: busy,
+    disabledReason: recording
+      ? 'أوقف التسجيل أولاً'
+      : 'اكتب ما حدث أو سجّله لإكمال التحليل',
+  };
+
   return (
-    <KeyboardAvoidingView
-      className="flex-1 bg-paper"
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView className="flex-1" contentContainerClassName="p-4 pb-10">
-        <View className="gap-2 flex-row-reverse items-center">
-          <Sparkles size={18} color={palette.ink} />
-          <Text className="text-right text-base font-sans-semibold text-ink">
-            اكتب أو تكلّم
-          </Text>
-        </View>
-        <Text className="mt-1 text-right text-xs text-ink-soft">
-          مثال: {EXAMPLES[0]}
-        </Text>
+    <Screen
+      footer={
+        result ? (
+          <Button title="مراجعة في النموذج" onPress={applyToForm} size="lg" />
+        ) : (
+          <Button {...analyzeProps} size="lg" />
+        )
+      }>
+      <Text className="mb-4 text-right text-caption text-ink-faint">
+        لا يُسجَّل شيء هنا: تُملأ حركة تراجعها قبل الحفظ.
+      </Text>
+      <Field
+        label="اكتب أو تكلّم"
+        value={text}
+        onChangeText={setText}
+        multiline
+        placeholder="اكتب ما حدث بلغتك…"
+        inputClassName="min-h-24 text-ink"
+      />
 
-        <Field
-          className="mt-3"
-          value={text}
-          onChangeText={setText}
-          multiline
-          placeholder="اكتب ما حدث بلغتك…"
-          inputClassName="min-h-24 text-ink"
-        />
+      {/* أمثلة بنقرة واحدة: تملأ الحقل فتُظهر ما يفهمه التحليل. */}
+      <View className="gap-2 mt-3 flex-row flex-wrap">
+        {EXAMPLES.slice(0, 3).map((example) => (
+          <Pressable
+            key={example}
+            onPress={() => setText(example)}
+            accessibilityRole="button"
+            className="min-h-[44px] justify-center rounded-[8px] border border-rule-strong bg-card px-3 py-2">
+            <Text className="text-caption font-sans-semibold text-ink-soft">
+              {example}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
 
-        {/* أمثلة بنقرة واحدة: تملأ الحقل فتُظهر ما يفهمه التحليل. */}
-        <View className="gap-2 mt-3 flex-row-reverse flex-wrap">
-          {EXAMPLES.slice(0, 3).map((example) => (
-            <Pressable
-              key={example}
-              onPress={() => setText(example)}
-              accessibilityRole="button"
-              className="rounded-[8px] border border-rule-strong bg-card px-3 py-2">
-              <Text className="text-caption font-sans-semibold text-ink-soft">
-                {example}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
+      <View className="gap-3 mt-4 flex-row items-start justify-center">
+        <Pressable
+          onPress={() =>
+            void (recording ? stopRecordingAndParse() : startRecording())
+          }
+          disabled={busy}
+          accessibilityRole="button"
+          accessibilityLabel={recording ? 'إيقاف التسجيل' : 'تسجيل صوتي'}
+          className={`h-14 w-14 items-center justify-center rounded-full ${
+            recording ? 'bg-debit' : 'border border-rule-strong bg-card'
+          }`}>
+          {recording ? (
+            <Square size={20} color={palette.card} />
+          ) : (
+            <Mic size={20} color={palette.ink} />
+          )}
+        </Pressable>
 
-        <View className="gap-2 mt-3 flex-row-reverse">
+        {/* بعد ظهور النتيجة يصير «مراجعة» هو الرئيسي، ويبقى التحليل هنا. */}
+        {result ? (
           <Button
-            title="تحليل"
-            onPress={() => void runParse({ text })}
-            disabled={busy || recording || text.trim().length === 0}
-            loading={busy}
-            icon={<Send size={18} color={palette.onCover} />}
-            block={false}
+            {...analyzeProps}
+            variant="outline"
             size="lg"
+            block={false}
             className="flex-1"
           />
+        ) : null}
+      </View>
 
-          <Pressable
-            onPress={() =>
-              void (recording ? stopRecordingAndParse() : startRecording())
-            }
-            disabled={busy}
-            accessibilityRole="button"
-            accessibilityLabel={recording ? 'إيقاف التسجيل' : 'تسجيل صوتي'}
-            className={`h-14 w-14 items-center justify-center rounded-full ${
-              recording ? 'bg-debit' : 'border border-rule-strong bg-card'
-            }`}>
-            {recording ? (
-              <Square size={18} color={palette.card} />
-            ) : (
-              <Mic size={20} color={palette.ink} />
-            )}
-          </Pressable>
-        </View>
+      {recording ? (
+        <Text className="mt-2 text-center text-xs text-debit">
+          جارٍ التسجيل… اضغط المربع للإيقاف والتحليل.
+        </Text>
+      ) : null}
 
-        {recording ? (
-          <Text className="mt-2 text-center text-xs text-debit">
-            جارٍ التسجيل… اضغط المربع للإيقاف والتحليل.
+      {notice ? (
+        <Card variant="recess" animate={false} className="mt-4">
+          <Text className="text-right text-xs text-warn">{notice}</Text>
+        </Card>
+      ) : null}
+
+      {result ? (
+        <Card animate={false} className="mt-4">
+          <Text className="text-right text-sm font-sans-semibold text-ink">
+            ما فهمناه
           </Text>
-        ) : null}
 
-        {notice ? (
-          <Card variant="recess" animate={false} className="gap-2 mt-4 flex-row-reverse items-center">
-            <TriangleAlert size={16} color={palette.warn} />
-            <Text className="flex-1 text-right text-xs text-ink-soft">
-              {notice}
-            </Text>
-          </Card>
-        ) : null}
-
-        {result ? (
-          <Card animate={false} className="mt-4">
-            <Text className="text-right text-sm font-sans-semibold text-ink">
-              ما فهمناه
-            </Text>
-
-            <Row
-              label="الشخص"
-              value={
-                matchedContact?.full_name ??
-                (result.contactName
-                  ? `${result.contactName} (غير مسجّل)`
-                  : '—')
-              }
-            />
+          <Row
+            label="الشخص"
+            value={
+              matchedContact?.full_name ??
+              (result.contactName
+                ? `${result.contactName} (غير مسجّل)`
+                : '—')
+            }
+          />
+          {result.amount !== null && result.direction ? (
+            <View className="mt-2 flex-row items-center justify-between">
+              <Text className="text-right text-xs text-ink-soft">المبلغ</Text>
+              <Amount
+                value={result.direction === 'OUT' ? result.amount : -result.amount}
+                currency={result.currency ?? 'EGP'}
+                tone={result.direction === 'OUT' ? 'credit' : 'debit'}
+                showSign
+              />
+            </View>
+          ) : (
+            // بلا اتجاه لا تُعرف الإشارة، فيبقى المبلغ نصّاً محايداً.
             <Row
               label="المبلغ"
               value={
@@ -256,45 +263,33 @@ export function SmartInputScreen() {
                   : formatAmount(result.amount, result.currency ?? 'EGP')
               }
             />
-            <Row
-              label="النوع"
-              value={
-                result.direction === 'OUT'
-                  ? 'دفعت (دائن)'
-                  : result.direction === 'IN'
-                    ? 'استلمت (مدين)'
-                    : '—'
-              }
-            />
-            <Row label="الملاحظة" value={result.note ?? '—'} />
+          )}
+          <Row
+            label="النوع"
+            value={
+              result.direction === 'OUT'
+                ? 'دفعت (دائن)'
+                : result.direction === 'IN'
+                  ? 'استلمت (مدين)'
+                  : '—'
+            }
+          />
+          <Row label="الملاحظة" value={result.note ?? '—'} />
 
-            {result.contactName && !matchedContact ? (
-              <Text className="mt-2 text-right text-caption text-ink-soft">
-                لا توجد جهة اتصال بهذا الاسم — ستحتاج لاختيارها أو إضافتها.
-              </Text>
-            ) : null}
-
-            <Pressable
-              onPress={applyToForm}
-              accessibilityRole="button"
-              className="mt-4 items-center rounded-[8px] bg-cover py-3">
-              <Text className="text-base font-sans-semibold text-cover-fg">
-                مراجعة في النموذج
-              </Text>
-            </Pressable>
-            <Text className="mt-2 text-center text-caption text-ink-soft">
-              لا يُحفظ شيء قبل مراجعتك.
+          {result.contactName && !matchedContact ? (
+            <Text className="mt-2 text-right text-caption text-ink-soft">
+              لا توجد جهة اتصال بهذا الاسم — ستحتاج لاختيارها أو إضافتها.
             </Text>
-          </Card>
-        ) : null}
-      </ScrollView>
-    </KeyboardAvoidingView>
+          ) : null}
+        </Card>
+      ) : null}
+    </Screen>
   );
 }
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <View className="mt-2 flex-row-reverse items-center justify-between">
+    <View className="mt-2 flex-row items-center justify-between">
       <Text className="text-right text-xs text-ink-soft">{label}</Text>
       <Text className="text-right text-sm font-sans-semibold text-ink">
         {value}

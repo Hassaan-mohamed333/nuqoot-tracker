@@ -1,31 +1,18 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import * as ImagePicker from 'expo-image-picker';
-import {
-  Camera,
-  Image as ImageIcon,
-  ScanLine,
-  Split,
-  TriangleAlert,
-} from 'lucide-react-native';
+import { Camera } from 'lucide-react-native';
 import React, { useState } from 'react';
-import {
-  ActivityIndicator,
-  Image,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Image, Text, View } from 'react-native';
 
 import { useAiConsent } from '@/components/AiConsentGate';
 import { ReportAiButton } from '@/components/Assistant/ReportAiButton';
 import { notify } from '@/lib/alerts';
 import { scanReceipt, type ReceiptScan } from '@/lib/ai';
-import { Button, Card } from '@/components/ui';
+import { Amount, Button, Card, Screen } from '@/components/ui';
 import { palette } from '@/lib/palette';
 import type { RootStackParamList } from '@/navigation/types';
-import { formatAmount, formatDate } from '@/utils/ledger';
+import { formatDate } from '@/utils/ledger';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -126,25 +113,37 @@ export function ScanReceiptScreen() {
     });
   }
 
+  const canContinue = Boolean(imageUri) && !busy;
+  const captureButton = {
+    title: 'تصوير إيصال',
+    onPress: () => void capture(),
+    icon: <Camera size={20} color={canContinue ? palette.ink : palette.onCover} />,
+  };
+
   return (
-    <ScrollView className="flex-1 bg-paper" contentContainerClassName="p-4 pb-10">
-      <View className="gap-2 flex-row-reverse">
-        <Pressable
-          onPress={() => void capture()}
-          disabled={busy}
-          accessibilityRole="button"
-          className="gap-2 flex-1 flex-row-reverse items-center justify-center rounded-[8px] bg-cover py-3">
-          <Camera size={18} color={palette.onCover} />
-          <Text className="text-sm font-sans-semibold text-cover-fg">تصوير إيصال</Text>
-        </Pressable>
-        <Pressable
+    <Screen
+      footer={
+        canContinue ? (
+          <Button
+            title="متابعة في النموذج"
+            onPress={() => continueToForm()}
+            size="lg"
+          />
+        ) : (
+          <Button {...captureButton} loading={busy} size="lg" />
+        )
+      }>
+      <Text className="mb-4 text-right text-caption text-ink-faint">
+        تُملأ من الإيصال حركة دفع تراجعها قبل الحفظ.
+      </Text>
+      <View className="gap-3">
+        {canContinue ? <Button {...captureButton} variant="outline" /> : null}
+        <Button
+          title="من المعرض"
+          variant="outline"
           onPress={() => void pick()}
           disabled={busy}
-          accessibilityRole="button"
-          className="gap-2 flex-1 flex-row-reverse items-center justify-center rounded-[8px] border border-rule-strong bg-card py-3">
-          <ImageIcon size={18} color={palette.ink} />
-          <Text className="text-sm font-sans-semibold text-ink">من المعرض</Text>
-        </Pressable>
+        />
       </View>
 
       {imageUri ? (
@@ -155,10 +154,9 @@ export function ScanReceiptScreen() {
         />
       ) : (
         // بدل صفحة فاضية: إطار مرشد وثلاث نصائح تُحسّن القراءة.
-        <Card variant="cover" animate={false} className="mt-4 items-center">
-          <View className="h-52 w-44 items-center justify-center rounded-[8px] border-2 border-dashed border-cover-fg">
-            <ScanLine size={36} color={palette.onCover} />
-            <Text className="mt-3 text-center text-sm text-cover-fg">
+        <Card variant="recess" animate={false} className="mt-4 items-center">
+          <View className="h-52 w-44 items-center justify-center rounded-[8px] border-2 border-dashed border-rule-strong">
+            <Text className="text-center text-sm text-ink-soft">
               ضع الإيصال داخل الإطار
             </Text>
           </View>
@@ -166,7 +164,7 @@ export function ScanReceiptScreen() {
             {RECEIPT_TIPS.map((tip) => (
               <Text
                 key={tip}
-                className="mt-1 text-right text-caption text-cover-fg/80">
+                className="mt-1 text-right text-caption text-ink-soft">
                 • {tip}
               </Text>
             ))}
@@ -182,11 +180,8 @@ export function ScanReceiptScreen() {
       ) : null}
 
       {error ? (
-        <Card variant="recess" animate={false} className="gap-2 mt-4 flex-row-reverse items-center">
-          <TriangleAlert size={16} color={palette.warn} />
-          <Text className="flex-1 text-right text-xs text-ink-soft">
-            {error}
-          </Text>
+        <Card variant="recess" animate={false} className="mt-4">
+          <Text className="text-right text-xs text-warn">{error}</Text>
         </Card>
       ) : null}
 
@@ -196,41 +191,34 @@ export function ScanReceiptScreen() {
             ما قرأناه
           </Text>
           <Row label="المتجر" value={scan.merchant ?? '—'} />
-          <Row
-            label="الإجمالي"
-            value={
-              scan.total === null
-                ? '—'
-                : formatAmount(scan.total, scan.currency ?? 'EGP')
-            }
-          />
+          {scan.total === null ? (
+            <Row label="الإجمالي" value="—" />
+          ) : (
+            <View className="mt-2 flex-row items-center justify-between">
+              <Text className="text-right text-xs text-ink-soft">الإجمالي</Text>
+              {/* الإيصال يُسجَّل دفعاً (OUT)، فإشارته وإشارة الحركة واحدة. */}
+              <Amount
+                value={scan.total}
+                currency={scan.currency ?? 'EGP'}
+                tone="credit"
+              />
+            </View>
+          )}
           <Row label="التاريخ" value={scan.date ? formatDate(scan.date) : '—'} />
           <Row label="الوصف" value={scan.summary ?? '—'} />
           <ReportAiButton surface="receipt_scan" text={JSON.stringify(scan)} />
         </Card>
       ) : null}
 
-      {imageUri && !busy ? (
-        <Button
-          title="متابعة في النموذج"
-          onPress={() => continueToForm()}
-          size="lg"
-          className="mt-6"
-        />
-      ) : null}
-
       {/* فاتورةٌ بين عدّة أشخاص: نذهب إلى النموذج وورقة القسمة مفتوحة على
           الإجمالي المقروء، بدل أن يعيد المستخدم كتابته. */}
-      {imageUri && !busy && (scan?.total ?? 0) > 0 ? (
-        <Pressable
+      {canContinue && (scan?.total ?? 0) > 0 ? (
+        <Button
+          title="تقسيم الفاتورة مع أفراد"
+          variant="outline"
           onPress={() => continueToForm(true)}
-          accessibilityRole="button"
-          className="gap-2 mt-3 flex-row-reverse items-center justify-center rounded-[8px] border border-cover-deep/50 bg-cover/20 py-3">
-          <Split size={16} color={palette.ink} />
-          <Text className="text-base font-sans-semibold text-ink">
-            تقسيم الفاتورة مع أفراد
-          </Text>
-        </Pressable>
+          className="mt-4"
+        />
       ) : null}
 
       {imageUri ? (
@@ -239,13 +227,13 @@ export function ScanReceiptScreen() {
         </Text>
       ) : null}
       {gate}
-    </ScrollView>
+    </Screen>
   );
 }
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <View className="mt-2 flex-row-reverse items-center justify-between">
+    <View className="mt-2 flex-row items-center justify-between">
       <Text className="text-right text-xs text-ink-soft">{label}</Text>
       <Text className="flex-1 text-right text-sm font-sans-semibold text-ink">
         {value}
