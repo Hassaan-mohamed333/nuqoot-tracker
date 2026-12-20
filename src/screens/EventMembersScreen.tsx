@@ -219,7 +219,7 @@ export function EventMembersScreen() {
           const name = member.full_name?.trim() || 'عضو';
           return (
             <View key={member.user_id} className="px-2 py-2">
-              <View className="gap-3 flex-row-reverse items-center">
+              <View className="gap-3 flex-row items-center">
                 <Avatar profileName={name} size={40} />
                 <View className="flex-1">
                   <Text className="text-right text-sm font-sans-semibold text-ink">
@@ -309,7 +309,7 @@ export function EventMembersScreen() {
                 {link}
               </Text>
 
-              <View className="mt-3 flex-row-reverse justify-center">
+              <View className="mt-3 flex-row justify-center">
                 <Button
                   title="مشاركة"
                   size="sm"

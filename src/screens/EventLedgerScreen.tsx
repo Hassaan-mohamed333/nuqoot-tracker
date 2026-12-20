@@ -143,7 +143,7 @@ export function EventLedgerScreen() {
         }>
         {error ? (
           <Card variant="recess" className="mb-3" padded={false}>
-            <View className="gap-2 flex-row-reverse items-center p-3">
+            <View className="gap-2 flex-row items-center p-3">
               <TriangleAlert size={16} color={palette.debit} />
               <Text className="flex-1 text-right text-caption text-debit">
                 {error}
@@ -152,7 +152,7 @@ export function EventLedgerScreen() {
           </Card>
         ) : data?.offline ? (
           <Card variant="recess" className="mb-3" padded={false}>
-            <View className="gap-2 flex-row-reverse items-center p-3">
+            <View className="gap-2 flex-row items-center p-3">
               <CloudOff size={16} color={palette.warn} />
               <Text className="flex-1 text-right text-caption text-ink-soft">
                 تُعرض نسخة محفوظة على الجهاز.

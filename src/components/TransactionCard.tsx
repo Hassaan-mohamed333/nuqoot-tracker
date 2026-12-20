@@ -50,7 +50,7 @@ export function TransactionCard({
   return (
     <View
       className={row ? 'p-3' : 'mb-2 rounded-none border border-rule-strong bg-card p-3'}>
-    <View className={`gap-3 items-center ${row ? 'flex-row' : 'flex-row-reverse'}`}>
+    <View className="gap-3 flex-row items-center">
       {row ? (
         <View className="h-8 w-8 items-center justify-center">
           <Icon as={DirectionIcon} size={20} tone={isIncoming ? 'debit' : 'credit'} />
@@ -75,7 +75,7 @@ export function TransactionCard({
           {row && eventTitle ? ` · ${eventTitle}` : ''}
         </Text>
         {!row && eventTitle ? (
-          <View className="gap-1 mt-1 flex-row-reverse items-center">
+          <View className="gap-1 mt-1 flex-row items-center">
             <CalendarDays size={12} color={palette.inkSoft} />
             <Text numberOfLines={1} className="text-right text-xs text-ink-soft">
               {eventTitle}
@@ -100,14 +100,14 @@ export function TransactionCard({
 
       {onEdit || onDelete ? (
         <View
-          className={`gap-2 mt-1 items-center justify-end ${row ? 'flex-row' : 'flex-row-reverse'}`}>
+          className="gap-2 mt-1 flex-row items-center justify-end">
           {onEdit ? (
             <Pressable
               onPress={onEdit}
               accessibilityRole="button"
               accessibilityLabel="تعديل الحركة"
               hitSlop={8}
-              className="gap-2 h-8 flex-row-reverse items-center rounded-[8px] bg-recess px-3">
+              className="gap-2 h-8 flex-row items-center rounded-[8px] bg-recess px-3">
               <Pencil size={14} color={palette.inkSoft} />
               <Text className="text-caption font-sans-semibold text-ink-soft">تعديل</Text>
             </Pressable>
@@ -118,7 +118,7 @@ export function TransactionCard({
               accessibilityRole="button"
               accessibilityLabel="حذف الحركة"
               hitSlop={8}
-              className="gap-2 h-8 flex-row-reverse items-center rounded-[8px] bg-debit/10 px-3">
+              className="gap-2 h-8 flex-row items-center rounded-[8px] bg-debit/10 px-3">
               <Trash2 size={14} color={palette.debit} />
               <Text className="text-caption font-sans-semibold text-debit">أرشفة</Text>
             </Pressable>

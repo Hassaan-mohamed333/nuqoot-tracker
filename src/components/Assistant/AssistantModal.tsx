@@ -62,8 +62,8 @@ export function AssistantModal({
 
   return (
     <Sheet visible={visible} onClose={onClose} dismissable={!loading}>
-      <View className="flex-row-reverse items-center justify-between">
-        <View className="gap-2 flex-row-reverse items-center">
+      <View className="flex-row items-center justify-between">
+        <View className="gap-2 flex-row items-center">
           <Sparkles size={18} color={palette.ink} />
           <Text className="text-right font-display text-title text-ink">المساعد</Text>
         </View>
@@ -105,7 +105,7 @@ export function AssistantModal({
               <Text className="mt-1 text-right text-body font-sans-semibold text-ink">
                 {pending.description}
               </Text>
-              <View className="gap-2 mt-3 flex-row-reverse">
+              <View className="gap-2 mt-3 flex-row">
                 <Button
                   title="تأكيد"
                   size="sm"
@@ -124,7 +124,7 @@ export function AssistantModal({
           ) : null}
 
           {loading ? (
-            <View className="gap-2 mt-3 flex-row-reverse items-center">
+            <View className="gap-2 mt-3 flex-row items-center">
               <ActivityIndicator color={palette.ink} />
               <Text className="text-right text-caption text-ink-soft">
                 جارٍ التفكير…
@@ -133,7 +133,7 @@ export function AssistantModal({
           ) : null}
         </ScrollView>
 
-        <View className="gap-1 mt-3 flex-row-reverse items-center rounded-[8px] border border-rule-strong bg-card px-4">
+        <View className="gap-1 mt-3 flex-row items-center rounded-[8px] border border-rule-strong bg-card px-4">
           <TextInput
             value={draft}
             onChangeText={setDraft}
@@ -198,7 +198,7 @@ function ActionCard({ message }: { message: AssistantMessage }) {
       animate={false}
       padded={false}
       className="mt-2">
-      <View className="gap-2 flex-row-reverse items-center p-3">
+      <View className="gap-2 flex-row items-center p-3">
         {message.status === 'running' ? (
           <ActivityIndicator size="small" color={palette.ink} />
         ) : failed || cancelled ? (

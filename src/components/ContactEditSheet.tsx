@@ -107,7 +107,7 @@ export function ContactEditSheet({
         className="mt-4"
       />
 
-      <View className="mt-5 flex-row-reverse">
+      <View className="mt-5 flex-row">
         <Button
           title="حفظ"
           onPress={() => void handleSave()}

@@ -186,7 +186,7 @@ export function EventParticipantsScreen() {
           تبقى داخل هذه المناسبة ولا تدخل دفتر النقوط.
         </Text>
 
-        <View className="gap-2 flex-row-reverse items-start">
+        <View className="gap-2 flex-row items-start">
           <Field
             className="flex-1"
             value={guestDraft}
@@ -217,7 +217,7 @@ export function EventParticipantsScreen() {
             {guests.map((name) => (
               <View
                 key={name}
-                className="mb-1 flex-row-reverse items-center justify-between rounded-none px-3 py-2">
+                className="mb-1 flex-row items-center justify-between rounded-none px-3 py-2">
                 <Text className="text-right text-sm text-ink">{name}</Text>
                 <Pressable
                   onPress={() =>

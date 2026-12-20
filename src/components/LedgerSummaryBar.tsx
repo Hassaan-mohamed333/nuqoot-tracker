@@ -44,8 +44,8 @@ export function LedgerSummaryBar({
       <View
         accessible
         accessibilityLabel={`${formatNet(summary.net, summary.currency)}، ${describeNet(summary)}`}
-        className="flex-row-reverse items-center justify-between rounded-none border border-rule-strong bg-card px-4 py-3">
-        <View className="gap-3 flex-row-reverse items-center">
+        className="flex-row items-center justify-between rounded-none border border-rule-strong bg-card px-4 py-3">
+        <View className="gap-3 flex-row items-center">
           <View
             className={`h-9 w-9 items-center justify-center rounded-full ${theme.bgClass}`}>
             <StatusIcon size={18} color={theme.color} />

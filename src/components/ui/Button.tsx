@@ -7,7 +7,7 @@ import { cx, sv } from '@/lib/variants';
 
 const button = sv({
   // الأزرار زاويتها 8. الارتفاع حدٌّ أدنى حتى لا يُقصّ عنوانٌ التفّ على سطرين.
-  base: 'flex-row-reverse items-center justify-center gap-2 rounded-[8px] py-2',
+  base: 'flex-row items-center justify-center gap-2 rounded-[8px] py-2',
   variants: {
     variant: {
       /** تعبئة الغلاف بحدّ حبر، وتحتها لوح حبر مزحوم (يُرسم في المكوّن). */

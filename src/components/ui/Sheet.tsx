@@ -61,7 +61,7 @@ export function Sheet({
           <View className="mb-3 h-1 w-10 self-center rounded-[8px] bg-rule-strong" />
 
           {title ? (
-            <View className="mb-3 flex-row-reverse items-center justify-between">
+            <View className="mb-3 flex-row items-center justify-between">
               <Text className="text-right font-display text-title text-ink">{title}</Text>
               {dismissable ? (
                 <Pressable

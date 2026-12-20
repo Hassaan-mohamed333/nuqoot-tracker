@@ -61,7 +61,7 @@ function RecoveryShell({
             </Text>
           </View>
           {error ? (
-            <Card variant="recess" animate={false} className="gap-2 mt-6 flex-row-reverse items-center">
+            <Card variant="recess" animate={false} className="gap-2 mt-6 flex-row items-center">
               <TriangleAlert size={16} color={palette.debit} />
               <Text className="flex-1 text-right text-xs text-debit">
                 {error}
@@ -355,7 +355,7 @@ export function AuthScreen() {
           </View>
 
           {formError ? (
-            <Card variant="recess" animate={false} className="gap-2 mt-6 flex-row-reverse items-center">
+            <Card variant="recess" animate={false} className="gap-2 mt-6 flex-row items-center">
               <TriangleAlert size={16} color={palette.debit} />
               <Text className="flex-1 text-right text-xs text-debit">
                 {formError}
@@ -365,7 +365,7 @@ export function AuthScreen() {
 
           {configIssue ? (
             <Card variant="recess" animate={false} className="mt-6">
-              <View className="gap-2 flex-row-reverse items-center">
+              <View className="gap-2 flex-row items-center">
                 <TriangleAlert size={18} color={palette.warn} />
                 <Text className="flex-1 text-right text-sm font-sans-semibold text-ink">
                   {SUPABASE_CONFIG_MESSAGES[configIssue].title}
@@ -377,7 +377,7 @@ export function AuthScreen() {
               <Pressable
                 onPress={continueInDemoMode}
                 accessibilityRole="button"
-                className="mt-3 flex-row-reverse items-center justify-center rounded-[8px] bg-cover py-3">
+                className="mt-3 flex-row items-center justify-center rounded-[8px] bg-cover py-3">
                 <Text className="text-sm font-sans-semibold text-cover-fg">
                   المتابعة في الوضع التجريبي
                 </Text>
@@ -389,7 +389,7 @@ export function AuthScreen() {
           ) : null}
 
           {initError ? (
-            <Card variant="recess" animate={false} className="gap-2 mt-6 flex-row-reverse items-center">
+            <Card variant="recess" animate={false} className="gap-2 mt-6 flex-row items-center">
               <TriangleAlert size={16} color={palette.warn} />
               <Text className="flex-1 text-right text-xs text-ink-soft">
                 {initError}
@@ -448,7 +448,7 @@ export function AuthScreen() {
 
           {mode === 'signUp' ? (
             <View className="mt-2">
-              <View className="gap-1 flex-row-reverse" accessibilityRole="progressbar">
+              <View className="gap-1 flex-row" accessibilityRole="progressbar">
                 {[0, 1, 2, 3].map((step) => (
                   <View
                     key={step}
@@ -499,7 +499,7 @@ export function AuthScreen() {
             accessibilityRole="button"
             accessibilityLabel="تسجيل الدخول بحساب Google"
             accessibilityState={{ disabled: blocked }}
-            className={`gap-2 flex-row-reverse items-center justify-center rounded-[8px] border border-rule-strong bg-card py-3 ${
+            className={`gap-2 flex-row items-center justify-center rounded-[8px] border border-rule-strong bg-card py-3 ${
               blocked ? 'opacity-40' : ''
             }`}>
             <GoogleMark />
@@ -513,7 +513,7 @@ export function AuthScreen() {
             disabled={busy || blocked}
             accessibilityRole="button"
             accessibilityState={{ disabled: blocked }}
-            className={`gap-2 mt-2 flex-row-reverse items-center justify-center rounded-[8px] border border-rule-strong bg-card py-3 ${
+            className={`gap-2 mt-2 flex-row items-center justify-center rounded-[8px] border border-rule-strong bg-card py-3 ${
               blocked ? 'opacity-40' : ''
             }`}>
             <UserRound size={18} color={palette.ink} />

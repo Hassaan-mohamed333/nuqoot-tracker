@@ -162,7 +162,7 @@ export function BillSplitSheet({
           return (
             <View
               key={participant.key}
-              className="gap-3 mb-2 flex-row-reverse items-center rounded-none border border-rule-strong bg-card p-3">
+              className="gap-3 mb-2 flex-row items-center rounded-none border border-rule-strong bg-card p-3">
               <PressableScale
                 onPress={() => toggle(participant.key)}
                 accessibilityRole="checkbox"
@@ -190,7 +190,7 @@ export function BillSplitSheet({
               </Text>
 
               {selected && mode !== 'equal' ? (
-                <View className="w-24 flex-row-reverse items-center rounded-field border border-rule-strong bg-recess px-2">
+                <View className="w-24 flex-row items-center rounded-field border border-rule-strong bg-recess px-2">
                   <TextInput
                     value={inputs[participant.key] ?? ''}
                     onChangeText={(text) =>
@@ -220,7 +220,7 @@ export function BillSplitSheet({
 
       {/* اسم خارج الدفتر: يُنشأ جهةَ اتصال عند الحفظ، وإلا لم تُحسب حصّته
           في رصيد أحد. */}
-      <View className="gap-2 mt-1 flex-row-reverse items-center">
+      <View className="gap-2 mt-1 flex-row items-center">
         <Field
           value={guestName}
           onChangeText={setGuestName}
@@ -243,7 +243,7 @@ export function BillSplitSheet({
       </View>
 
       <Card variant="recess" animate={false} className="mt-3">
-        <View className="flex-row-reverse items-center justify-between">
+        <View className="flex-row items-center justify-between">
           <Text className="text-right text-caption text-ink-soft">
             مجموع الحصص
           </Text>
@@ -276,7 +276,7 @@ export function BillSplitSheet({
         )}
       </Card>
 
-      <View className="mt-4 flex-row-reverse">
+      <View className="mt-4 flex-row">
         <Button
           title="تأكيد القسمة"
           onPress={confirm}

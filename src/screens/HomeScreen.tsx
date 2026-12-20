@@ -199,7 +199,7 @@ export function HomeScreen() {
         </Text>
 
         {offline ? (
-          <Card variant="recess" animate={false} className="gap-2 mt-3 flex-row-reverse items-center">
+          <Card variant="recess" animate={false} className="gap-2 mt-3 flex-row items-center">
             <CloudOff size={16} color={palette.warn} />
             <Text className="flex-1 text-right text-xs text-ink-soft">
               {authDisabled
@@ -221,7 +221,7 @@ export function HomeScreen() {
             <Pressable
               onPress={() => navigation.navigate('AddContact')}
               accessibilityRole="button"
-              className="gap-2 mt-4 flex-row-reverse items-center justify-center rounded-[8px] bg-cover py-3">
+              className="gap-2 mt-4 flex-row items-center justify-center rounded-[8px] bg-cover py-3">
               <UserPlus size={18} color={palette.onCover} />
               <Text className="text-sm font-sans-semibold text-cover-fg">
                 إضافة جهة اتصال
@@ -231,7 +231,7 @@ export function HomeScreen() {
             <Pressable
               onPress={() => navigation.navigate('AddEvent')}
               accessibilityRole="button"
-              className="gap-2 mt-2 flex-row-reverse items-center justify-center rounded-[8px] border border-rule-strong bg-card py-3">
+              className="gap-2 mt-2 flex-row items-center justify-center rounded-[8px] border border-rule-strong bg-card py-3">
               <CalendarPlus size={18} color={palette.ink} />
               <Text className="text-sm font-sans-semibold text-ink">
                 إضافة مناسبة

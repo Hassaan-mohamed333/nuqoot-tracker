@@ -238,7 +238,7 @@ function ArchiveRow({
   onPurge: () => void;
 }) {
   return (
-    <View className="mb-2 flex-row-reverse items-center rounded-none border border-rule-strong bg-card p-3">
+    <View className="mb-2 flex-row items-center rounded-none border border-rule-strong bg-card p-3">
       <View className="min-w-0 flex-1">
         <Text numberOfLines={1} className="text-right text-base font-sans-semibold text-ink">
           {title}
@@ -257,13 +257,13 @@ function ArchiveRow({
       {busy ? (
         <ActivityIndicator color={palette.ink} />
       ) : (
-        <View className="gap-2 flex-row-reverse items-center">
+        <View className="gap-2 flex-row items-center">
           <PressableScale
             onPress={onRestore}
             accessibilityRole="button"
             accessibilityLabel={`استعادة ${title}`}
             activeScale={0.9}
-            className="gap-1 h-9 flex-row-reverse items-center rounded-[8px] bg-cover/15 px-3">
+            className="gap-1 h-9 flex-row items-center rounded-[8px] bg-cover/15 px-3">
             <Undo2 size={14} color={palette.ink} />
             <Text className="text-xs font-sans-semibold text-ink">استعادة</Text>
           </PressableScale>

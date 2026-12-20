@@ -122,7 +122,7 @@ export function AppLogo({
 
   return (
     <View
-      className={`gap-3 flex-row-reverse items-center ${className ?? ''}`}
+      className={`gap-3 flex-row items-center ${className ?? ''}`}
       accessibilityRole="image"
       accessibilityLabel={APP_NAME}>
       {body}

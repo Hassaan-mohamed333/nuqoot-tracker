@@ -346,7 +346,8 @@ describe('ربط الواجهة', () => {
 
   test('ورقة القسمة عربية الاتجاه في صفوفها', () => {
     const sheet = read('src/components/BillSplitSheet.tsx');
-    assert.match(sheet, /flex-row-reverse/);
+    assert.match(sheet, /flex-row\b/);
+    assert.doesNotMatch(sheet, /flex-row-reverse/);
     assert.match(sheet, /text-right/);
     assert.match(sheet, /accessibilityLabel=\{`حصّة \$\{participant\.name\}`\}/);
   });

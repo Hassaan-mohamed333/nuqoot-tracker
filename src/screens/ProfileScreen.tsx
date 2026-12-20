@@ -630,7 +630,7 @@ export function ProfileScreen() {
         />
       }>
       {authDisabled ? (
-        <Card variant="recess" animate={false} className="gap-2 mb-4 flex-row-reverse items-center">
+        <Card variant="recess" animate={false} className="gap-2 mb-4 flex-row items-center">
           <CloudOff size={16} color={palette.warn} />
           <Text className="flex-1 text-right text-xs text-ink-soft">
             وضع محلي: بياناتك محفوظة على هذا الجهاز ولا تُرفع الصورة إلى الخادم.
@@ -655,13 +655,13 @@ export function ProfileScreen() {
           </Text>
         ) : null}
 
-        <View className="mt-3 flex-row-reverse items-center">
+        <View className="mt-3 flex-row items-center">
           <PressableScale
             onPress={() => void pickFromLibrary()}
             accessibilityRole="button"
             accessibilityLabel="اختيار صورة من الجهاز"
             activeScale={0.95}
-            className="gap-2 flex-row-reverse items-center rounded-[8px] border border-rule-strong bg-card px-4 py-2">
+            className="gap-2 flex-row items-center rounded-[8px] border border-rule-strong bg-card px-4 py-2">
             <ImagePlus size={16} color={palette.ink} />
             <Text className="text-sm font-sans-semibold text-ink">
               اختيار صورة
@@ -676,7 +676,7 @@ export function ProfileScreen() {
               accessibilityRole="button"
               accessibilityLabel="التقاط صورة بالكاميرا"
               activeScale={0.95}
-              className="gap-2 flex-row-reverse items-center rounded-[8px] border border-rule-strong bg-card px-4 py-2">
+              className="gap-2 flex-row items-center rounded-[8px] border border-rule-strong bg-card px-4 py-2">
               <Camera size={16} color={palette.ink} />
               <Text className="text-sm font-sans-semibold text-ink">التقاط</Text>
             </PressableScale>
@@ -727,8 +727,8 @@ export function ProfileScreen() {
 
       {/* ---- رقم الهاتف ---- */}
       <Card animate={false}>
-        <View className="flex-row-reverse items-center justify-between">
-          <View className="gap-2 flex-row-reverse items-center">
+        <View className="flex-row items-center justify-between">
+          <View className="gap-2 flex-row items-center">
             <Phone size={16} color={palette.inkSoft} />
             <Text className="text-right text-sm font-sans-semibold text-ink">
               رقم الهاتف
@@ -736,7 +736,7 @@ export function ProfileScreen() {
           </View>
 
           {verifiedPhone ? (
-            <View className="gap-1 flex-row-reverse items-center rounded-[8px] bg-credit/15 px-2 py-1">
+            <View className="gap-1 flex-row items-center rounded-[8px] bg-credit/15 px-2 py-1">
               <ShieldCheck size={12} color={palette.credit} />
               <Text className="text-[11px] font-sans-semibold text-credit">
                 موثَّق
@@ -771,8 +771,8 @@ export function ProfileScreen() {
       {/* ---- القفل الحيوي ---- */}
       {lock ? (
         <Card animate={false} className="mt-3">
-          <View className="flex-row-reverse items-center justify-between">
-            <View className="gap-2 flex-1 flex-row-reverse items-center">
+          <View className="flex-row items-center justify-between">
+            <View className="gap-2 flex-1 flex-row items-center">
               <Fingerprint size={16} color={palette.inkSoft} />
               <Text className="text-right text-sm font-sans-semibold text-ink">
                 قفل بالبصمة
@@ -815,7 +815,7 @@ export function ProfileScreen() {
         accessibilityRole="button"
         accessibilityLabel="مراجعة سياسة الاستخدام"
         activeScale={0.985}
-        className="min-h-[44px] flex-row-reverse items-center justify-between rounded-none border border-rule-strong bg-card p-4">
+        className="min-h-[44px] flex-row items-center justify-between rounded-none border border-rule-strong bg-card p-4">
         <Text className="text-right text-sm font-sans-semibold text-ink">
           مراجعة سياسة الاستخدام
         </Text>
@@ -830,7 +830,7 @@ export function ProfileScreen() {
         accessibilityRole="link"
         accessibilityLabel="سياسة الخصوصية"
         activeScale={0.985}
-        className="mt-3 min-h-[44px] flex-row-reverse items-center justify-between rounded-none border border-rule-strong bg-card p-4">
+        className="mt-3 min-h-[44px] flex-row items-center justify-between rounded-none border border-rule-strong bg-card p-4">
         <Text className="text-right text-sm font-sans-semibold text-ink">
           سياسة الخصوصية
         </Text>
@@ -843,7 +843,7 @@ export function ProfileScreen() {
         <Text className="mt-1 text-right text-caption text-ink-soft">
           الحركات وجهات الاتصال والمناسبات التي أضفتَها أنت.
         </Text>
-        <View className="mt-3 gap-2 flex-row-reverse">
+        <View className="mt-3 gap-2 flex-row">
           <Button
             title="JSON"
             variant="outline"
@@ -895,7 +895,7 @@ export function ProfileScreen() {
                     accessibilityState={{ checked: deleteAck }}
                     accessibilityLabel="أفهم أن الدفتر لن يُسترجع"
                     activeScale={0.985}
-                    className="mt-3 min-h-[44px] flex-row-reverse items-center rounded-[8px] border border-rule-strong p-3">
+                    className="mt-3 min-h-[44px] flex-row items-center rounded-[8px] border border-rule-strong p-3">
                     <Text className="flex-1 text-right text-sm text-ink">
                       {deleteAck ? '✓ ' : '☐ '}أفهم أن الدفتر لن يُسترجع
                     </Text>
@@ -945,7 +945,7 @@ export function ProfileScreen() {
                 </>
               )}
 
-              <View className="mt-3 gap-2 flex-row-reverse">
+              <View className="mt-3 gap-2 flex-row">
                 <Button
                   title="احذف حسابي نهائياً"
                   size="sm"
@@ -1080,7 +1080,7 @@ export function ProfileScreen() {
           accessibilityLabel={authDisabled ? 'تسجيل الدخول' : 'تسجيل الخروج'}
           accessibilityState={{ disabled: signingOut, busy: signingOut }}
           activeScale={0.97}
-          className={`gap-2 mt-3 flex-row-reverse items-center justify-center rounded-[8px] bg-debit/10 py-3 ${
+          className={`gap-2 mt-3 flex-row items-center justify-center rounded-[8px] bg-debit/10 py-3 ${
             signingOut ? 'opacity-50' : ''
           }`}>
           {signingOut ? (
