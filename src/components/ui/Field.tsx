@@ -11,6 +11,8 @@ interface FieldProps extends Omit<TextInputProps, 'className' | 'style'> {
   error?: string | null;
   /** أيقونة داخل الحقل، على يمين النص. */
   icon?: React.ReactNode;
+  /** عنصر بعد النص داخل الحقل: زرّ مسح مثلاً. */
+  trailing?: React.ReactNode;
   /** حقل المبلغ: خط أعرض وأثقل. */
   emphasis?: boolean;
   /** أصناف الحاوية الخارجية (تباعد، عرض). */
@@ -33,6 +35,7 @@ export function Field({
   hint,
   error,
   icon,
+  trailing,
   emphasis = false,
   className,
   inputClassName,
@@ -52,18 +55,19 @@ export function Field({
   return (
     <View className={className}>
       {label ? (
-        <Text className="mb-2 text-right text-sm font-sans-semibold text-ink">
+        <Text className="mb-2 text-right font-sans-medium text-label text-ink-soft">
           {label}
         </Text>
       ) : null}
 
       <View
-        className={`flex-row-reverse items-center gap-2 rounded-field bg-card ${
+        className={`flex-row items-center gap-2 rounded-field bg-card ${
           multiline ? 'min-h-[48px]' : 'h-[48px]'
         } ${frame}`}>
         {icon ? <View>{icon}</View> : null}
         <TextInput
           {...rest}
+          accessibilityLabel={rest.accessibilityLabel ?? label}
           accessibilityHint={error ?? rest.accessibilityHint}
           onFocus={(event) => {
             setFocused(true);
@@ -77,10 +81,11 @@ export function Field({
           // الويب يرسم إطار تركيز افتراضياً داخل الإطار الذي نرسمه، فيظهر
           // حدّان متداخلان (خاصة في حقل المبلغ الكبير). الإطار لنا وحدنا.
           style={Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : undefined}
-          className={`flex-1 text-right ${multiline ? 'py-3' : 'self-stretch py-0'} ${
+          className={`min-w-0 flex-1 text-right ${multiline ? 'py-3' : 'self-stretch py-0'} ${
             emphasis ? 'text-xl font-mono' : 'text-base'
           } ${inputClassName ?? 'text-ink'}`}
         />
+        {trailing}
       </View>
 
       {error ? (

@@ -7,7 +7,6 @@ import {
   ScrollView,
   SectionList,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AlphabetIndex } from '@/components/AlphabetIndex';
 import { ContactRow } from '@/components/ContactRow';
 import { PressableScale } from '@/components/motion';
-import { Button, IconButton, Paper } from '@/components/ui';
+import { Button, Field, IconButton, Paper } from '@/components/ui';
 import { palette } from '@/lib/palette';
 import type { RootStackParamList } from '@/navigation/types';
 import { useLedger } from '@/store/LedgerProvider';
@@ -125,26 +124,26 @@ export function ContactsListScreen() {
         </IconButton>
       </View>
 
-      <View className="mx-4 mt-3 flex-row-reverse items-center rounded-[8px] border border-rule-strong bg-card px-4">
-        <Search size={16} color={palette.inkSoft} />
-        <TextInput
-          value={query}
-          onChangeText={setQuery}
-          placeholder="ابحث بالاسم أو الهاتف"
-          placeholderTextColor={palette.inkFaint}
-          returnKeyType="search"
-          className="mx-2 flex-1 py-3 text-right text-body text-ink"
-        />
-        {query.length > 0 ? (
-          <Pressable
-            onPress={() => setQuery('')}
-            accessibilityRole="button"
-            accessibilityLabel="مسح البحث"
-            hitSlop={10}>
-            <X size={16} color={palette.inkSoft} />
-          </Pressable>
-        ) : null}
-      </View>
+      <Field
+        className="mx-4 mt-3"
+        accessibilityLabel="ابحث بالاسم أو الهاتف"
+        value={query}
+        onChangeText={setQuery}
+        placeholder="ابحث بالاسم أو الهاتف"
+        returnKeyType="search"
+        icon={<Search size={16} color={palette.inkSoft} />}
+        trailing={
+          query.length > 0 ? (
+            <Pressable
+              onPress={() => setQuery('')}
+              accessibilityRole="button"
+              accessibilityLabel="مسح البحث"
+              hitSlop={10}>
+              <X size={16} color={palette.inkSoft} />
+            </Pressable>
+          ) : null
+        }
+      />
 
       {/* أفقي قابل للتمرير: أربع شرائح لا تتّسع لها الشاشات الضيّقة. */}
       <ScrollView

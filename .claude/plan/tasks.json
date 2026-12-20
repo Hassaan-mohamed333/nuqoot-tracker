@@ -415,7 +415,8 @@
         "SmartInputScreen.tsx",
         "ScanReceiptScreen.tsx",
         "AddSharedExpenseScreen.tsx",
-        "src/components/TransactionEditSheet.tsx"
+        "src/components/TransactionEditSheet.tsx",
+        "src/screens/ContactsListScreen.tsx"
       ],
       "parallel_with": [
         "T15"

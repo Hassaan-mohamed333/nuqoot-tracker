@@ -467,7 +467,7 @@ EventLedgerScreen: نفس نظام الصفوف المسطّرة، والمجا�
 
 - المرحلة: ٣ — الشاشات
 - الوكيل: `ui-implementer`
-- الملفات: `src/screens/AddTransactionScreen.tsx`, `AddContactScreen.tsx`, `AddEventScreen.tsx`, `SmartInputScreen.tsx`, `ScanReceiptScreen.tsx`, `AddSharedExpenseScreen.tsx`, `src/components/TransactionEditSheet.tsx`
+- الملفات: `src/screens/AddTransactionScreen.tsx`, `AddContactScreen.tsx`, `AddEventScreen.tsx`, `SmartInputScreen.tsx`, `ScanReceiptScreen.tsx`, `AddSharedExpenseScreen.tsx`, `src/components/TransactionEditSheet.tsx`, `src/screens/ContactsListScreen.tsx`
 - يعتمد على: T12, T13
 - ينفع يتوازى مع: T15
 - الهدف: كل الإدخال بشكل واحد
