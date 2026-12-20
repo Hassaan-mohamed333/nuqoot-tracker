@@ -76,7 +76,7 @@ export function DateField({
     return (
       <View className={className}>
         {label ? (
-          <Text className="mb-2 text-right text-sm font-sans-semibold text-ink">
+          <Text className="mb-2 text-right font-sans-medium text-label text-ink-soft">
             {label}
           </Text>
         ) : null}
@@ -84,7 +84,7 @@ export function DateField({
         <View
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          className={`h-[48px] flex-row-reverse items-center rounded-field bg-card ${frame}`}>
+          className={`h-[48px] flex-row items-center rounded-field bg-card ${frame}`}>
           <CalendarDays size={18} color={palette.inkSoft} />
           <View className="flex-1">
             <WebDateInput
@@ -113,7 +113,7 @@ export function DateField({
   return (
     <View className={className}>
       {label ? (
-        <Text className="mb-2 text-right text-sm font-sans-semibold text-ink">
+        <Text className="mb-2 text-right font-sans-medium text-label text-ink-soft">
           {label}
         </Text>
       ) : null}
@@ -124,7 +124,7 @@ export function DateField({
           accessibilityRole="button"
           accessibilityLabel={accessibilityLabel ?? label ?? 'اختيار تاريخ'}
           accessibilityHint={error ?? undefined}
-          className={`h-[48px] flex-row-reverse items-center justify-between rounded-field bg-card ${frame}`}>
+          className={`h-[48px] flex-row items-center justify-between rounded-field bg-card ${frame}`}>
           <Text
             className={`text-right text-base ${
               value ? 'text-ink' : 'text-ink-faint'
