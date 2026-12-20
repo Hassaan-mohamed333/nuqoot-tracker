@@ -33,7 +33,7 @@ export function CheckRow({
       accessibilityState={{ checked, disabled }}
       accessibilityLabel={label}
       activeScale={0.985}
-      className={`gap-3 mb-1 flex-row-reverse items-center rounded-none px-3 py-3 ${
+      className={`gap-3 mb-1 flex-row items-center rounded-none px-3 py-3 ${
         checked ? 'bg-cover/10' : 'bg-transparent'
       } ${disabled ? 'opacity-40' : ''}`}>
       <AnimatedCheck
@@ -80,7 +80,7 @@ export function RadioRow({
       accessibilityState={{ selected }}
       accessibilityLabel={label}
       activeScale={0.985}
-      className={`gap-3 mb-1 flex-row-reverse items-center rounded-none px-3 py-3 ${
+      className={`gap-3 mb-1 flex-row items-center rounded-none px-3 py-3 ${
         selected ? 'bg-cover/10' : 'bg-transparent'
       }`}>
       <View
@@ -120,7 +120,7 @@ export function SegmentedControl<T extends string>({
 }: SegmentedControlProps<T>) {
   return (
     <View
-      className={`flex-row-reverse rounded-[8px] bg-recess p-1 ${
+      className={`flex-row rounded-[8px] bg-recess p-1 ${
         className ?? ''
       }`}>
       {options.map((option) => {
@@ -134,7 +134,7 @@ export function SegmentedControl<T extends string>({
             accessibilityLabel={option.label}
             activeScale={0.97}
             className={`flex-1 items-center rounded-[8px] py-3 ${
-              active ? 'bg-cover' : 'bg-transparent'
+              active ? 'bg-cover/40' : 'bg-transparent'
             }`}>
             <Text
               className={`text-xs font-sans-semibold ${

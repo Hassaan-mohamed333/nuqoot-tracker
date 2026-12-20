@@ -223,7 +223,7 @@ export function ContactProfileScreen() {
           <RefreshControl refreshing={loading} onRefresh={() => void refresh()} />
         }>
         {error ? (
-          <Card variant="recess" animate={false} className="gap-2 mb-3 flex-row-reverse items-center">
+          <Card variant="recess" animate={false} className="gap-2 mb-3 flex-row items-center">
             <TriangleAlert size={16} color={palette.debit} />
             <Text className="flex-1 text-right text-xs text-debit">
               {error}
@@ -236,7 +236,7 @@ export function ContactProfileScreen() {
             </Pressable>
           </Card>
         ) : data?.offline ? (
-          <Card variant="recess" animate={false} className="gap-2 mb-3 flex-row-reverse items-center">
+          <Card variant="recess" animate={false} className="gap-2 mb-3 flex-row items-center">
             <CloudOff size={16} color={palette.warn} />
             <Text className="flex-1 text-right text-xs text-ink-soft">
               تُعرض نسخة محفوظة على الجهاز.
@@ -258,7 +258,7 @@ export function ContactProfileScreen() {
           </Text>
 
           {contact.phone ? (
-            <View className="gap-1 mt-1 flex-row-reverse items-center">
+            <View className="gap-1 mt-1 flex-row items-center">
               <Phone size={13} color={palette.inkSoft} />
               <Text className="text-xs text-ink-soft">{contact.phone}</Text>
             </View>
@@ -270,13 +270,13 @@ export function ContactProfileScreen() {
 
           {/* إجراء رئيسي واحد وثانوي واحد؛ الباقي (تسوية، أرشفة، استعادة)
               في قائمة «⋯». الأزرار الحمراء بجوار الرئيسي كانت تُضغط بالخطأ. */}
-          <View className="gap-2 mt-4 w-full flex-row-reverse items-center">
+          <View className="gap-2 mt-4 w-full flex-row items-center">
             <Pressable
               onPress={() =>
                 navigation.navigate('AddTransaction', { contactId: contact.id })
               }
               accessibilityRole="button"
-              className="gap-2 h-12 flex-1 flex-row-reverse items-center justify-center rounded-[8px] border border-cover-deep/70 bg-cover">
+              className="gap-2 h-12 flex-1 flex-row items-center justify-center rounded-[8px] border border-cover-deep/70 bg-cover">
               <Plus size={18} color={palette.onCover} />
               <Text className="text-sm font-sans-semibold text-cover-fg">
                 إضافة حركة
@@ -287,7 +287,7 @@ export function ContactProfileScreen() {
               onPress={() => setEditingContact(true)}
               accessibilityRole="button"
               accessibilityLabel="تعديل بيانات جهة الاتصال"
-              className="gap-2 h-12 flex-row-reverse items-center rounded-[8px] border border-rule-strong bg-card px-4">
+              className="gap-2 h-12 flex-row items-center rounded-[8px] border border-rule-strong bg-card px-4">
               <Pencil size={15} color={palette.ink} />
               <Text className="text-sm font-sans-semibold text-ink">تعديل</Text>
             </Pressable>
@@ -310,7 +310,7 @@ export function ContactProfileScreen() {
           ) : null}
         </Card>
 
-        <View className="mt-4 flex-row-reverse">
+        <View className="mt-4 flex-row">
           <Card animate={false} className="flex-1">
             <Text className="text-right text-caption text-ink-soft">
               إجمالي دائن
@@ -340,7 +340,7 @@ export function ContactProfileScreen() {
           سجل الحركات
         </Text>
 
-        <View className="gap-2 mb-3 flex-row-reverse">
+        <View className="gap-2 mb-3 flex-row">
           {FILTERS.map((item) => {
             const isActive = filter === item.key;
             return (
@@ -349,7 +349,7 @@ export function ContactProfileScreen() {
                 onPress={() => setFilter(item.key)}
                 accessibilityRole="button"
                 className={`h-10 items-center justify-center rounded-[8px] px-4 ${
-                  isActive ? 'bg-cover' : 'bg-card border border-rule-strong'
+                  isActive ? 'border border-cover-deep bg-cover/40' : 'bg-card border border-rule-strong'
                 }`}>
                 <Text
                   className={`text-xs font-sans-semibold ${
@@ -485,7 +485,7 @@ function MenuRow({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      className="gap-3 flex-row-reverse items-center border-b border-rule-strong py-3">
+      className="gap-3 flex-row items-center border-b border-rule-strong py-3">
       <View
         className={`h-11 w-11 items-center justify-center rounded-[8px] ${
           danger ? 'bg-debit/10' : 'bg-recess'
