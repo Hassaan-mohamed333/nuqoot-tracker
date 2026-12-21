@@ -990,7 +990,7 @@
         "مفيش طريقين لنفس الشاشة على نفس الشاشة.",
         "npm run typecheck يعدّي."
       ],
-      "body": "المهمة T32: زرّ «+» في منتصف شريط التبويب و«حركة» في الإجراءات السريعة بيفتحوا نفس الشاشة.\n\nالقرار الافتراضي: يفضل زرّ التبويب المركزي (متاح من كل شاشة) وتتشال خانة «حركة» من الإجراءات السريعة، ويفضل الصفّ بثلاث خانات (جهة · مناسبة · إيصال). لو عايز العكس قوللي.\n١. نفّذ الافتراضي في src/screens/HomeScreen.tsx و src/navigation/RootNavigator.tsx.\n٢. اتأكد إن الإجراء الأساسي لسه متاح بضغطة واحدة من كل شاشة، ومساحة لمسه 44×44.\n\nمعايير القبول:\n- إجراء إضافة واحد ظاهر في الرئيسية.\n- مفيش طريقين لنفس الشاشة على نفس الشاشة.\n- npm run typecheck يعدّي."
+      "body": "المهمة T32: زرّ «+» في منتصف شريط التبويب و«حركة» في الإجراءات السريعة بيفتحوا نفس الشاشة.\n\nالقرار الافتراضي: يفضل زرّ التبويب المركزي (متاح من كل شاشة) وتتشال خانة «حركة» من الإجراءات السريعة، ويفضل الصفّ بثلاث خانات (جهة · مناسبة · إيصال). لو عايز العكس قوللي.\n١. نفّذ الافتراضي في src/screens/HomeScreen.tsx و src/navigation/RootNavigator.tsx.\n٢. اتأكد إن الإجراء الأساسي لسه متاح بضغطة واحدة من كل شاشة، ومساحة لمسه 44×44.\n\nمعايير القبول:\n- إجراء إضافة واحد ظاهر في الرئيسية.\n- مفيش طريقين لنفس الشاشة على نفس الشاشة.\n- npm run typecheck يعدّي.\n\nOwner decisions (Dec 21): 'one add action' means the transaction add only, not every kind of add. Hide the مناسبة quick-action tile in HomeScreen.tsx while the empty-start card لنبدأ من الصفر is showing, so AddEvent has a single path on that screen. Do not remove the card button and do not change tests/emptyStart.test.ts. Losing one-tap add-transaction from the contacts and occasions list tabs is accepted."
     },
     {
       "id": "T33",
