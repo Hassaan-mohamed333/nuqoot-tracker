@@ -1374,3 +1374,269 @@ alter table public.ai_reports enable row level security;
 drop policy if exists "ai_reports_insert_own" on public.ai_reports;
 create policy "ai_reports_insert_own" on public.ai_reports
   for insert to authenticated with check (auth.uid() = user_id);
+
+-- =====================================================================
+-- سجل تدقيق المناسبات (T44): حذف لين + من فعل ماذا ومتى
+-- =====================================================================
+-- المشكلة: حذف مصروف جماعي كان نهائياً بلا أثر، وتغيير دور عضو لا يُسجَّل،
+-- ففلوس مشتركة تختفي ولا يُعرف من فعل ذلك. الحل إضافي بالكامل:
+--   1) shared_expenses.archived_at / deleted_by: الحذف من العميل يصير أرشفة.
+--   2) event_activity: سجل إضافة فقط، يكتبه الخادم بـ triggers، يقرؤه
+--      أعضاء المناسبة وحدهم.
+-- الحذف الفعلي يبقى فقط لمن لا جلسة له (سلسلة حذف مناسبة أو حساب).
+
+alter table public.shared_expenses
+  add column if not exists archived_at timestamptz;
+alter table public.shared_expenses
+  add column if not exists deleted_by uuid
+  references auth.users (id) on delete set null;
+
+create table if not exists public.event_activity (
+  id uuid primary key default gen_random_uuid(),
+  event_id uuid not null references public.events (id) on delete cascade,
+  -- null = الحساب حُذف لاحقاً. لا يُستقبل من العميل أبداً: يكتبه الـ trigger.
+  user_id uuid references auth.users (id) on delete set null,
+  action text not null check (
+    action in ('create', 'update', 'delete', 'role_change', 'join', 'leave', 'remove', 'add')
+  ),
+  entity text not null check (entity in ('expense', 'member', 'participant')),
+  entity_id uuid,
+  -- وصف قصير لما تغيّر (اسم المصروف، الدور قبل/بعد). لا بريد ولا هاتف.
+  detail jsonb,
+  at timestamptz not null default now()
+);
+
+create index if not exists event_activity_event_idx
+  on public.event_activity (event_id, at desc);
+
+alter table public.event_activity enable row level security;
+
+-- قراءة فقط ولأعضاء المناسبة. لا سياسة insert/update/delete = ممنوع على العميل.
+drop policy if exists "event_activity_member_read" on public.event_activity;
+create policy "event_activity_member_read" on public.event_activity
+  for select using (public.is_event_member(event_id));
+
+revoke insert, update, delete on public.event_activity from anon, authenticated;
+
+-- الكاتب الوحيد للسجل. لا يُنفَّذ من العميل (وإلا زوّر سطراً باسم غيره).
+-- بلا جلسة (auth.uid() فارغ) لا يكتب: سلاسل الحذف وعمليات الخادم ليست فعلاً بشرياً،
+-- وبلا مناسبة قائمة لا يكتب كي لا يفشل حذف المناسبة على المفتاح الأجنبي.
+create or replace function public.log_event_activity(
+  p_event uuid,
+  p_action text,
+  p_entity text,
+  p_entity_id uuid,
+  p_detail jsonb
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then
+    return;
+  end if;
+  if not exists (select 1 from public.events e where e.id = p_event) then
+    return;
+  end if;
+  insert into public.event_activity (event_id, user_id, action, entity, entity_id, detail)
+  values (p_event, auth.uid(), p_action, p_entity, p_entity_id, p_detail);
+end;
+$$;
+
+revoke all on function public.log_event_activity(uuid, text, text, uuid, jsonb)
+  from public, anon, authenticated;
+
+-- حراسة أعمدة الحذف اللين: العميل لا يختم deleted_by بغير هويته ولا يرجّع
+-- مصروفاً مؤرشفاً ولا يخفي مصروفاً بتعبئة archived_at مباشرةً بلا أثر.
+create or replace function public.guard_expense_archive()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then
+    return new;
+  end if;
+  if tg_op = 'INSERT' then
+    new.archived_at := null;
+    new.deleted_by := null;
+  else
+    if old.archived_at is not null then
+      new.archived_at := old.archived_at;
+      new.deleted_by := old.deleted_by;
+    elsif new.archived_at is not null then
+      new.archived_at := now();
+      new.deleted_by := auth.uid();
+    else
+      new.deleted_by := null;
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists shared_expenses_guard_archive on public.shared_expenses;
+create trigger shared_expenses_guard_archive
+  before insert or update on public.shared_expenses
+  for each row execute function public.guard_expense_archive();
+
+-- حذف المصروف من العميل = أرشفة. بلا جلسة أو مع حذف المناسبة نفسها: حذف فعلي.
+create or replace function public.soft_delete_expense()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null or old.archived_at is not null then
+    return old;
+  end if;
+  if not exists (select 1 from public.events e where e.id = old.event_id) then
+    return old;
+  end if;
+  update public.shared_expenses
+  set archived_at = now()
+  where id = old.id;
+  return null;
+end;
+$$;
+
+drop trigger if exists shared_expenses_soft_delete on public.shared_expenses;
+create trigger shared_expenses_soft_delete
+  before delete on public.shared_expenses
+  for each row execute function public.soft_delete_expense();
+
+-- المصروف المؤرشف يختفي من القراءة (وتختفي حصصه معه عبر سياسة expense_shares).
+-- يبقى أثره في event_activity.
+drop policy if exists "shared_expenses_member_read" on public.shared_expenses;
+create policy "shared_expenses_member_read" on public.shared_expenses
+  for select using (archived_at is null and public.is_event_member(event_id));
+
+-- ---------------------------------------------------------------------
+-- triggers التسجيل
+-- ---------------------------------------------------------------------
+
+create or replace function public.log_expense_activity()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if tg_op = 'INSERT' then
+    perform public.log_event_activity(
+      new.event_id, 'create', 'expense', new.id,
+      jsonb_build_object(
+        'description', new.description,
+        'amount', new.amount,
+        'currency', new.currency
+      )
+    );
+  elsif old.archived_at is null and new.archived_at is not null then
+    perform public.log_event_activity(
+      new.event_id, 'delete', 'expense', new.id,
+      jsonb_build_object(
+        'description', new.description,
+        'amount', new.amount,
+        'currency', new.currency
+      )
+    );
+  elsif old.archived_at is null and (
+    new.description is distinct from old.description
+    or new.amount is distinct from old.amount
+    or new.currency is distinct from old.currency
+    or new.payer_participant_id is distinct from old.payer_participant_id
+  ) then
+    perform public.log_event_activity(
+      new.event_id, 'update', 'expense', new.id,
+      jsonb_build_object(
+        'description', new.description,
+        'amount', new.amount,
+        'currency', new.currency,
+        'old_amount', old.amount
+      )
+    );
+  end if;
+  return null;
+end;
+$$;
+
+drop trigger if exists shared_expenses_log_activity on public.shared_expenses;
+create trigger shared_expenses_log_activity
+  after insert or update on public.shared_expenses
+  for each row execute function public.log_expense_activity();
+
+create or replace function public.log_member_activity()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if tg_op = 'INSERT' then
+    -- المالك الأول يُضاف مع المناسبة نفسها؛ ليس حدثاً يستحق سطراً.
+    if new.role <> 'owner' then
+      perform public.log_event_activity(
+        new.event_id, 'join', 'member', new.user_id,
+        jsonb_build_object('role', new.role)
+      );
+    end if;
+  elsif tg_op = 'UPDATE' then
+    if new.role is distinct from old.role then
+      perform public.log_event_activity(
+        new.event_id, 'role_change', 'member', new.user_id,
+        jsonb_build_object('from', old.role, 'to', new.role)
+      );
+    end if;
+  else
+    perform public.log_event_activity(
+      old.event_id,
+      case when old.user_id = auth.uid() then 'leave' else 'remove' end,
+      'member', old.user_id,
+      jsonb_build_object('role', old.role)
+    );
+  end if;
+  return null;
+end;
+$$;
+
+drop trigger if exists event_members_log_activity on public.event_members;
+create trigger event_members_log_activity
+  after insert or update or delete on public.event_members
+  for each row execute function public.log_member_activity();
+
+create or replace function public.log_participant_activity()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if tg_op = 'INSERT' then
+    perform public.log_event_activity(
+      new.event_id, 'add', 'participant', new.id,
+      jsonb_build_object('name', new.shown_name)
+    );
+  else
+    perform public.log_event_activity(
+      old.event_id, 'remove', 'participant', old.id,
+      jsonb_build_object('name', old.shown_name)
+    );
+  end if;
+  return null;
+end;
+$$;
+
+drop trigger if exists event_participants_log_activity on public.event_participants;
+create trigger event_participants_log_activity
+  after insert or delete on public.event_participants
+  for each row execute function public.log_participant_activity();
+
+revoke all on function public.guard_expense_archive() from public, anon, authenticated;
+revoke all on function public.soft_delete_expense() from public, anon, authenticated;
+revoke all on function public.log_expense_activity() from public, anon, authenticated;
+revoke all on function public.log_member_activity() from public, anon, authenticated;
+revoke all on function public.log_participant_activity() from public, anon, authenticated;

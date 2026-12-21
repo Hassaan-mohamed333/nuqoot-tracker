@@ -35,7 +35,14 @@ import { useEventLedger } from '@/hooks/useEventLedger';
 import { palette } from '@/lib/palette';
 import { notify, reportError } from '@/lib/alerts';
 import { sendEventInvite } from '@/lib/shareEvent';
-import { fetchMyEventRole, sharingAvailable } from '@/lib/sharedEvents';
+import {
+  fetchEventMembers,
+  fetchMyEventRole,
+  sharingAvailable,
+} from '@/lib/sharedEvents';
+import { requireSupabase, usesServerData } from '@/lib/supabase';
+import { logStepFailure } from '@/lib/supabaseError';
+import { isServerRowId } from '@/lib/validation';
 import type { RootStackParamList } from '@/navigation/types';
 import { useEventRemoval } from '@/screens/AddEventScreen';
 import { useAuth } from '@/store/AuthProvider';
@@ -51,6 +58,55 @@ import {
   splitArchivedBalances,
   totalEventSpend,
 } from '@/utils/split';
+
+/** سطر من سجل المناسبة (event_activity). يكتبه الخادم، والشاشة تقرأ فقط. */
+interface ActivityRow {
+  id: string;
+  user_id: string | null;
+  action: string;
+  entity: string;
+  at: string;
+  detail: Record<string, unknown> | null;
+}
+
+const ROLE_LABELS: Record<string, string> = {
+  owner: 'مالك',
+  editor: 'محرّر',
+  viewer: 'مشاهد',
+};
+
+function activityText(row: ActivityRow): string {
+  const detail = row.detail ?? {};
+  const label = typeof detail.description === 'string' ? detail.description : '';
+  const amount =
+    typeof detail.amount === 'number' || typeof detail.amount === 'string'
+      ? ` (${String(detail.amount)} ${String(detail.currency ?? '')})`.trimEnd()
+      : '';
+  switch (`${row.entity}:${row.action}`) {
+    case 'expense:create':
+      return `أضاف مصروف «${label}»${amount}`;
+    case 'expense:update':
+      return `عدّل مصروف «${label}»${amount}`;
+    case 'expense:delete':
+      return `حذف مصروف «${label}»${amount}`;
+    case 'member:role_change':
+      return `غيّر دور عضو من ${ROLE_LABELS[String(detail.from)] ?? '—'} إلى ${
+        ROLE_LABELS[String(detail.to)] ?? '—'
+      }`;
+    case 'member:join':
+      return `انضمّ إلى المناسبة بدور ${ROLE_LABELS[String(detail.role)] ?? '—'}`;
+    case 'member:leave':
+      return 'غادر المناسبة';
+    case 'member:remove':
+      return 'أزال عضواً من المناسبة';
+    case 'participant:add':
+      return `أضاف مشاركاً «${String(detail.name ?? '')}»`;
+    case 'participant:remove':
+      return `أزال مشاركاً «${String(detail.name ?? '')}»`;
+    default:
+      return 'تغيير في المناسبة';
+  }
+}
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 type LedgerRoute = RouteProp<RootStackParamList, 'EventLedger'>;
@@ -106,6 +162,41 @@ export function EventLedgerScreen() {
       setSending(false);
     }
   }
+  // سجل المناسبة: يقرؤه الأعضاء وحدهم (RLS)؛ غير الأعضاء والدفتر المحلي لا يرون شيئاً.
+  const [activity, setActivity] = useState<ActivityRow[]>([]);
+  const [actorNames, setActorNames] = useState<Map<string, string>>(new Map());
+  useEffect(() => {
+    if (!usesServerData() || !isServerRowId(params.eventId)) return;
+    let active = true;
+    void (async () => {
+      try {
+        const { data: rows, error: readError } = await requireSupabase()
+          .from('event_activity')
+          .select('id, user_id, action, entity, at, detail')
+          .eq('event_id', params.eventId)
+          .order('at', { ascending: false })
+          .limit(100);
+        if (readError) throw readError;
+        const members = await fetchEventMembers(params.eventId).catch(() => []);
+        if (!active) return;
+        setActivity((rows ?? []) as ActivityRow[]);
+        setActorNames(
+          new Map(members.map((member) => [member.user_id, member.full_name ?? ''])),
+        );
+      } catch (activityError) {
+        logStepFailure('قراءة سجل المناسبة', activityError);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [params.eventId, data]);
+  function actorName(actorId: string | null): string {
+    if (!actorId) return 'عضو سابق';
+    if (actorId === userId) return 'أنت';
+    return actorNames.get(actorId) || 'عضو';
+  }
+
   const participants = useMemo(() => data?.participants ?? [], [data]);
   const expenses = useMemo(() => data?.expenses ?? [], [data]);
 
@@ -501,6 +592,25 @@ export function EventLedgerScreen() {
             ))}
           </Paper>
         )}
+
+        {activity.length > 0 ? (
+          <>
+            <SectionTitle className="mb-2 mt-6">سجل المناسبة</SectionTitle>
+            <Paper ruled>
+              {activity.map((row) => (
+                <View key={row.id} className="p-3">
+                  <Text className="text-right text-body text-ink">
+                    <Text className="font-sans-semibold">{actorName(row.user_id)}</Text>{' '}
+                    {activityText(row)}
+                  </Text>
+                  <Text className="text-right text-caption text-ink-soft">
+                    {formatDate(row.at)}
+                  </Text>
+                </View>
+              ))}
+            </Paper>
+          </>
+        ) : null}
       </ScrollView>
 
       <Sheet visible={menuOpen} onClose={() => setMenuOpen(false)} title="إجراءات المناسبة">
