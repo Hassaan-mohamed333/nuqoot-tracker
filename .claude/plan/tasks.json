@@ -1064,7 +1064,10 @@
         "public/index.html",
         "public/manifest.json",
         "scripts/expo.js",
-        "src/navigation/RootNavigator.tsx"
+        "src/navigation/RootNavigator.tsx",
+        "tests/avatar.test.ts",
+        "tests/header.test.ts",
+        "tests/theme.test.ts"
       ],
       "parallel_with": [
         "T34"
@@ -1080,7 +1083,7 @@
         "npm run typecheck و npm test يعدّوا.",
         "قولي نصّ خطأ color-scheme اللي لقيته وإيه اللي صلّحته."
       ],
-      "body": "المهمة T35: ثلاث مشاكل في نفس الملفات.\n\n١. مانيفست PWA: public/index.html فيه مسار ثابت /nuqoot-tracker/ للمانيفست و og:image. خلّيهم نسبيين (manifest.json و favicon.ico). وفي public/manifest.json: start_url و scope = \"./\"، وأضف أيقونات 192 و512 (purpose any و maskable). اتأكد إن verifyWebBuild في scripts/expo.js لسه بيعدّي.\n٢. color-scheme: شغّل npm run export:web وافتح dist وانسخ نصّ الخطأ بالحرف من الكونسول قبل أي إصلاح. الحل الأرجح: theme فاتح صريح لـ NavigationContainer في src/navigation/RootNavigator.tsx مع dark: false، و userInterfaceStyle: \"light\" في app.json. متشيلش الـStatusBar.\n٣. CSP: انقل وسم الـCSP من public/index.html لخطوة بعد التصدير في scripts/expo.js (احقن نفس الوسم في dist/index.html بعد نجاح expo export). النتيجة: وضع التطوير بلا CSP وشاشة «مناسبة جديدة» بتفتح، والبناء المنشور بنفس السياسة.\n\nمعايير القبول:\n- npm run web: «مناسبة جديدة» بتفتح.\n- npm run export:web: dist/index.html فيه وسم الـCSP، والكونسول نضيف عند التحميل.\n- المانيفست بيتحمّل من أي مسار استضافة.\n- npm run typecheck و npm test يعدّوا.\n- قولي نصّ خطأ color-scheme اللي لقيته وإيه اللي صلّحته."
+      "body": "المهمة T35: ثلاث مشاكل في نفس الملفات.\n\n١. مانيفست PWA: public/index.html فيه مسار ثابت /nuqoot-tracker/ للمانيفست و og:image. خلّيهم نسبيين (manifest.json و favicon.ico). وفي public/manifest.json: start_url و scope = \"./\"، وأضف أيقونات 192 و512 (purpose any و maskable). اتأكد إن verifyWebBuild في scripts/expo.js لسه بيعدّي.\n٢. color-scheme: شغّل npm run export:web وافتح dist وانسخ نصّ الخطأ بالحرف من الكونسول قبل أي إصلاح. الحل الأرجح: theme فاتح صريح لـ NavigationContainer في src/navigation/RootNavigator.tsx مع dark: false، و userInterfaceStyle: \"light\" في app.json. متشيلش الـStatusBar.\n٣. CSP: انقل وسم الـCSP من public/index.html لخطوة بعد التصدير في scripts/expo.js (احقن نفس الوسم في dist/index.html بعد نجاح expo export). النتيجة: وضع التطوير بلا CSP وشاشة «مناسبة جديدة» بتفتح، والبناء المنشور بنفس السياسة.\n\nمعايير القبول:\n- npm run web: «مناسبة جديدة» بتفتح.\n- npm run export:web: dist/index.html فيه وسم الـCSP، والكونسول نضيف عند التحميل.\n- المانيفست بيتحمّل من أي مسار استضافة.\n- npm run typecheck و npm test يعدّوا.\n- قولي نصّ خطأ color-scheme اللي لقيته وإيه اللي صلّحته.\n\nOwner decisions (Dec 21): update those three test files to the new behaviour, meaning CSP is injected by scripts/expo.js into dist/index.html rather than living in public/index.html, and the manifest start_url and scope are './' with href 'manifest.json'; also add a test asserting the template carries no CSP and the build script injects it. Keep og:image as the relative favicon.ico, the web build is preview only and this goes on the pre-upload checklist instead. Remove 'maskable' from the manifest icons and register both sizes as 'any' only until a properly padded maskable asset exists. Do not touch SECURITY.md."
     },
     {
       "id": "T36",
