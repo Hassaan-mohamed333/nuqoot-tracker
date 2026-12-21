@@ -34,9 +34,9 @@ export function BrandLogo({
   );
 }
 
-/** أبعاد الوجه المقصوص (120 × 179) والاسم المرسوم (360 × 302). */
+/** أبعاد الوجه المقصوص (120 × 179) والاسم المرسوم (360 × 305). */
 const FACE_ASPECT = 120 / 179;
-const WORDMARK_ASPECT = 360 / 302;
+const WORDMARK_ASPECT = 360 / 305;
 
 interface BrandFaceProps {
   /** ارتفاع الوجه بالبكسل. العرض من نسبة الصورة. */

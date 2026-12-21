@@ -337,25 +337,28 @@ export function ContactProfileScreen() {
           ) : null}
         </Card>
 
-        <View className="mt-4 flex-row">
-          <Card animate={false} className="flex-1">
-            <Text className="text-right text-caption text-ink-soft">
-              إجمالي دائن
-            </Text>
-            <Text className="text-right text-base font-sans-semibold text-ink">
-              {formatAmount(summary.totalOut, summary.currency)}
-            </Text>
-          </Card>
-          <View className="w-3" />
-          <Card animate={false} className="flex-1">
-            <Text className="text-right text-caption text-ink-soft">
-              إجمالي مدين
-            </Text>
-            <Text className="text-right text-base font-sans-semibold text-debit">
-              {formatAmount(summary.totalIn, summary.currency)}
-            </Text>
-          </Card>
-        </View>
+        {/* الحساب المؤرشف خارج الدفتر: لا ملخّص له (T72). */}
+        {isArchived ? null : (
+          <View className="mt-4 flex-row">
+            <Card animate={false} className="flex-1">
+              <Text className="text-right text-caption text-ink-soft">
+                إجمالي دائن
+              </Text>
+              <Text className="text-right text-base font-sans-semibold text-ink">
+                {formatAmount(summary.totalOut, summary.currency)}
+              </Text>
+            </Card>
+            <View className="w-3" />
+            <Card animate={false} className="flex-1">
+              <Text className="text-right text-caption text-ink-soft">
+                إجمالي مدين
+              </Text>
+              <Text className="text-right text-base font-sans-semibold text-debit">
+                {formatAmount(summary.totalIn, summary.currency)}
+              </Text>
+            </Card>
+          </View>
+        )}
 
         {contact.notes ? (
           <Text className="mt-3 text-right text-xs text-ink-soft">
