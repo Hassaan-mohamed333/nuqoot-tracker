@@ -32,6 +32,20 @@ type Navigation = NativeStackNavigationProp<RootStackParamList>;
  */
 type ContactFilter = 'all' | 'credit' | 'debit' | 'archived';
 
+const ARCHIVED_NOT_COUNTED = 'المؤرشفة لا تدخل في أي مجموع.';
+
+/** بحث بالاسم أو الهاتف أو الصلة؛ الاستعلام الفارغ يُرجع القائمة كما هي. */
+function searchContacts(rows: ContactWithSummary[], query: string) {
+  const term = query.trim();
+  if (!term) return rows;
+  return rows.filter(
+    (contact) =>
+      contact.full_name.includes(term) ||
+      (contact.phone ?? '').includes(term) ||
+      (contact.relation ?? '').includes(term),
+  );
+}
+
 /** قائمة جهات الاتصال: بحث، مرشّحات رصيد، وفهرس أبجدي. */
 export function ContactsListScreen() {
   const navigation = useNavigation<Navigation>();
@@ -63,16 +77,16 @@ export function ContactsListScreen() {
     return contactsWithSummary;
   }, [filter, contactsWithSummary, archivedContacts]);
 
-  const filtered = useMemo(() => {
-    const term = query.trim();
-    if (!term) return source;
-    return source.filter(
-      (contact) =>
-        contact.full_name.includes(term) ||
-        (contact.phone ?? '').includes(term) ||
-        (contact.relation ?? '').includes(term),
-    );
-  }, [source, query]);
+  const filtered = useMemo(() => searchContacts(source, query), [source, query]);
+
+  // في «الكل» فقط: بحث بلا نتائج نشطة قد يكون صاحبه في الأرشيف.
+  const archivedMatchCount = useMemo(
+    () =>
+      filter === 'all' && query.trim() && filtered.length === 0
+        ? searchContacts(archivedContacts, query).length
+        : 0,
+    [filter, query, filtered, archivedContacts],
+  );
 
   // عنصر واحد لكل حرف: صفوف الحرف كلها داخل ورقة مسطّرة واحدة.
   const sections = useMemo(
@@ -222,8 +236,30 @@ export function ContactsListScreen() {
               ))}
             </Paper>
           )}
+          ListHeaderComponent={
+            showArchived && filtered.length > 0 ? (
+              <Text className="mt-1 text-right text-caption text-ink-soft">
+                {ARCHIVED_NOT_COUNTED}
+              </Text>
+            ) : null
+          }
           ListEmptyComponent={
-            query.trim() ? (
+            archivedMatchCount > 0 ? (
+              <EmptyState
+                title={`لا نتائج نشطة، فيه ${archivedMatchCount} في الأرشيف`}
+                hint={ARCHIVED_NOT_COUNTED}
+                action={
+                  <Button
+                    title="عرض المؤرشفة"
+                    variant="outline"
+                    size="sm"
+                    block={false}
+                    className="mt-4"
+                    onPress={() => setFilter('archived')}
+                  />
+                }
+              />
+            ) : query.trim() ? (
               <Text className="mt-8 text-center text-body text-ink-soft">
                 لا توجد نتائج مطابقة.
               </Text>
