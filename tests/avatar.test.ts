@@ -11,11 +11,11 @@ function read(relative: string): string {
   return readFileSync(path.join(ROOT, relative), 'utf8');
 }
 
-/** توجيهة بعينها من وسم سياسة المحتوى في صفحة الويب. */
+/** توجيهة بعينها من وسم سياسة المحتوى الذي يحقنه المشغّل في بناء الويب. */
 function directive(name: string): string {
-  const html = read('public/index.html');
+  const source = read('scripts/expo.js');
   const policy =
-    (html.match(
+    (source.match(
       /http-equiv="Content-Security-Policy"[\s\S]*?content="([\s\S]*?)"/,
     ) ?? [])[1] ?? '';
   assert.ok(policy.length > 0, 'لم يُعثر على وسم سياسة المحتوى');

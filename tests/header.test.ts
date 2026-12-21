@@ -141,7 +141,7 @@ describe('شعار الترويسة (T71)', () => {
 });
 
 describe('قراءة الملفات المحلية على الويب', () => {
-  const CSP = readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8');
+  const CSP = readFileSync(path.join(ROOT, 'scripts', 'expo.js'), 'utf8');
   const FILES = readFileSync(path.join(ROOT, 'src', 'lib', 'files.ts'), 'utf8');
 
   test('connect-src يسمح بـ blob: و data:', () => {

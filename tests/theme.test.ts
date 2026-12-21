@@ -210,9 +210,8 @@ describe('اسم التطبيق', () => {
     assert.ok(html.includes(APP_DESCRIPTION), 'الوصف لا يطابق brand.ts');
   });
 
-  test('ملف الويب يحمل الاسم واللون والنطاق الفرعي', () => {
+  test('ملف الويب يحمل الاسم واللون ومسارات نسبية', () => {
     const manifest = JSON.parse(read('public/manifest.json'));
-    const baseUrl = JSON.parse(read('app.json')).expo.experiments.baseUrl;
 
     assert.equal(manifest.name, APP_NAME);
     assert.equal(manifest.description, APP_DESCRIPTION);
@@ -220,17 +219,60 @@ describe('اسم التطبيق', () => {
     assert.equal(manifest.background_color, palette.paper);
     assert.equal(manifest.dir, 'rtl');
     assert.equal(manifest.lang, 'ar');
-    // النشر في مجلد فرعي: بدون البادئة يفتح التطبيق المثبَّت على ٤٠٤.
-    assert.equal(manifest.start_url, `${baseUrl}/`);
-    assert.equal(manifest.scope, `${baseUrl}/`);
+    // نسبية إلى ملف الويب نفسه، فتعمل من أي مسار استضافة.
+    assert.equal(manifest.start_url, './');
+    assert.equal(manifest.scope, './');
   });
 
-  test('الصفحة تربط ملف الويب بمسارٍ يحمل البادئة', () => {
+  test('أيقونات ملف الويب نسبية، 192 و512، بغرض any وحده', () => {
+    // لا maskable حتى توجد أيقونة بهامش أمان مناسب.
+    const { icons } = JSON.parse(read('public/manifest.json'));
+    assert.deepEqual(
+      icons.map((icon: { src: string; sizes: string; purpose: string }) => [
+        icon.src,
+        icon.sizes,
+        icon.purpose,
+      ]),
+      [
+        ['icon-192.png', '192x192', 'any'],
+        ['icon-512-web.png', '512x512', 'any'],
+      ],
+    );
+  });
+
+  test('الصفحة تربط ملف الويب بمسارٍ نسبي', () => {
     const html = read('public/index.html');
-    const baseUrl = JSON.parse(read('app.json')).expo.experiments.baseUrl;
     assert.ok(
-      html.includes(`<link rel="manifest" href="${baseUrl}/manifest.json" />`),
-      'رابط ملف الويب مفقود أو بلا بادئة',
+      html.includes('<link rel="manifest" href="manifest.json" />'),
+      'رابط ملف الويب مفقود أو غير نسبي',
+    );
+  });
+
+  test('القالب بلا CSP، ومشغّل البناء يحقنها بعد التصدير', () => {
+    const html = read('public/index.html');
+    const script = read('scripts/expo.js');
+
+    // خادم التطوير يقرأ القالب نفسه، فلا سياسة فيه.
+    assert.ok(
+      !/http-equiv=["']Content-Security-Policy["']/i.test(html),
+      'وسم CSP عاد إلى القالب',
+    );
+    // موضع الحقن موجود في القالب، وإلا فشل كل تصدير.
+    assert.ok(html.includes('<meta charset="utf-8" />'));
+    assert.match(script, /const CSP_META = `<meta\s+http-equiv="Content-Security-Policy"/);
+    assert.match(script, /html\.replace\(anchor, \(\) => `\$\{anchor\}\\n    \$\{CSP_META\}`\)/);
+    // بعد نجاح تصدير الويب وحده، وفشل الحقن يُفشل البناء.
+    assert.match(
+      script,
+      /if \(code === 0 && webExport && !injectCsp\(outputDir\(args\)\)\) \{\s*process\.exit\(1\);/,
+    );
+  });
+
+  test('الصفحة تثبّت darkMode على class قبل وصول أنماط NativeWind', () => {
+    // بدونها يرمي وضع التطوير "Cannot manually set color scheme".
+    assert.match(
+      read('public/index.html'),
+      /html:root \{\s*--css-interop-darkMode: class dark;\s*\}/,
     );
   });
 

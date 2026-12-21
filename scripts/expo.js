@@ -82,6 +82,79 @@ function ensureNoJekyll() {
 }
 
 /**
+ * سياسة أمن المحتوى لبناء الويب.
+ *
+ * ما يمكن ضبطه هنا وما لا يمكن: وسم <meta> يسري على التوجيهات التي
+ * تُقيّم أثناء تحليل الصفحة، ولا يسري على `frame-ancestors` ولا على
+ * HSTS ولا على `X-Content-Type-Options` — تلك ترويسات HTTP حقيقية
+ * يضبطها المستضيف. انظر SECURITY.md لنصّها الجاهز.
+ *
+ * 'unsafe-inline' في style-src ضرورة لا تهاون: react-native-web يبني
+ * الأنماط وقت التشغيل ويحقنها عناصرَ <style>، و NativeWind يكتب
+ * متغيّرات CSS بالطريقة نفسها. بدونها لا تُرسم الصفحة إطلاقاً. ولا
+ * تُقابلها ثغرة XSS هنا: لا يوجد في التطبيق أي مسار يُدرج HTML من
+ * مدخلات المستخدم (لا dangerouslySetInnerHTML ولا innerHTML).
+ *
+ * script-src بلا 'unsafe-inline': التصدير لا يُنتج سكربتات مضمَّنة،
+ * وهذا هو التوجيه الذي يهمّ فعلاً ضد حقن السكربتات.
+ *
+ * connect-src يشمل blob: و data: — وهما ليسا شبكةً بل محتوى من
+ * الجهاز نفسه. وغيابهما كان يُسقط رفع الصور والإيصالات والصوت على
+ * الويب: قراءة الملف المنتقى تمرّ بـ fetch على عنوان blob:، و fetch
+ * يخضع لـ connect-src لا لـ img-src. فيُرفَض الطلب بـ
+ * "Failed to fetch" الذي يُقرأ «تعذّر الاتصال بالخادم» — والخادم
+ * لم يُخاطَب أصلاً.
+ *
+ * و img-src يشمل نطاق Supabase: الصورة الرمزية والإيصالات تُحفظ في
+ * التخزين وتُقرأ بعنوان عامّ على نطاق المشروع. وكان غيابه يجعل الرفع
+ * ينجح والحفظ ينجح ثم تُرسم الدائرة فارغةً بلا خطأ في الشبكة — لأن
+ * CSP يمنع قبل الشبكة، فلا طلبَ يفشل ليُشتكى منه. والوضع المحلي كان
+ * يعمل لأن عنوانه `data:` وهو مسموح.
+ *
+ * وعدّل نطاق Supabase في الموضعين أدناه إن كنت تستعمل نطاقاً مخصّصاً.
+ *
+ * تُحقن بعد التصدير لا في public/index.html: خادم التطوير يقرأ القالب
+ * نفسه، والسياسة تُعطّل فيه ما يحتاجه التطوير.
+ */
+const CSP_META = `<meta
+      http-equiv="Content-Security-Policy"
+      content="
+        default-src 'self';
+        script-src 'self';
+        style-src 'self' 'unsafe-inline';
+        img-src 'self' data: blob: https://*.supabase.co;
+        media-src 'self' data: blob: https://*.supabase.co;
+        font-src 'self' data:;
+        connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co;
+        worker-src 'self' blob:;
+        object-src 'none';
+        base-uri 'self';
+        form-action 'self';
+        frame-src 'none';
+        upgrade-insecure-requests;
+      "
+    />`;
+
+/** يحقن وسم السياسة بعد `charset`، قبل أي مورد تسري عليه. */
+function injectCsp(dir) {
+  const file = path.resolve(ROOT, dir, 'index.html');
+  const anchor = '<meta charset="utf-8" />';
+  let html;
+  try {
+    html = fs.readFileSync(file, 'utf8');
+  } catch {
+    console.error(`[env] تعذّر حقن CSP: ${dir}/index.html مفقود.`);
+    return false;
+  }
+  if (!html.includes(anchor)) {
+    console.error(`[env] تعذّر حقن CSP: ${anchor} غير موجود في ${dir}/index.html.`);
+    return false;
+  }
+  fs.writeFileSync(file, html.replace(anchor, () => `${anchor}\n    ${CSP_META}`));
+  return true;
+}
+
+/**
  * يفحص ناتج تصدير الويب قبل أن يُرفع.
  *
  * السبب من واقعة حقيقية: نُشرت حزمةٌ بُنيت قبل ضبط `baseUrl`، فكانت
@@ -287,6 +360,9 @@ function main() {
     }
     // الفحص بعد نجاح البناء وحده: البناء الفاشل يشرح نفسه، وإضافة
     // شكوى ثانية فوقه تُخفي السبب الأصلي.
+    if (code === 0 && webExport && !injectCsp(outputDir(args))) {
+      process.exit(1);
+    }
     if (code === 0 && webExport && !verifyWebBuild(outputDir(args), mode)) {
       process.exit(1);
     }
