@@ -820,7 +820,12 @@
       "goal": "تصحيح الاختيار بعد الحفظ",
       "done_test": "تغيير الجهة من الورقة بينقل المبلغ من رصيد لرصيد، والأرقام في الشاشتين بتتفق. · npm run typecheck و npm test يعدّوا.",
       "files": [
-        "src/components/TransactionEditSheet.tsx"
+        "src/components/TransactionEditSheet.tsx",
+        "src/lib/validateEntities.ts",
+        "src/lib/repository.ts",
+        "src/store/LedgerProvider.tsx",
+        "tests/entityPatch.test.ts",
+        "tests/archive.test.ts"
       ],
       "parallel_with": [
         "T29"
