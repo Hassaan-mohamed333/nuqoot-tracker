@@ -21,7 +21,7 @@
 | ٧ | متوسطة | `schema.sql` (RLS) | سياسات `event_participants` و`shared_expenses` و`expense_shares` تتحقّق من ملكية الصفّ لا ممّا يشير إليه. فحص المفتاح الأجنبي لا يمرّ عبر RLS. | أُصلح |
 | ٨ | متوسطة | `repository.ts` | لا تحقّق من طول أو شكل أي حقل. و`Number()` تقبل `0x10` و`1e5` بصمت. ومحارف التوجيه ثنائي الاتجاه تمرّ إلى الأسماء. | أُصلح |
 | ٩ | متوسطة | `_shared/gemini.ts` | `Access-Control-Allow-Origin: *` ثابتة. | أُصلح |
-| ١٠ | متوسطة | بناء الويب ودوال الحافة | لا CSP ولا `nosniff` ولا `Referrer-Policy` ولا `Permissions-Policy`. | أُصلح جزئياً — انظر §٥ |
+| ١٠ | متوسطة | بناء الويب ودوال الحافة | لا CSP ولا `nosniff` ولا `Referrer-Policy` ولا `Permissions-Policy`. | أُصلح جزئياً — CSP (وسم) مطبّقة؛ باقي الترويسات غير ممكنة على GitHub Pages وجاهزة في `public/_headers` للنقل — انظر §٥ |
 | ١١ | منخفضة | `supabase.ts` | لا فحص للمخطط على الطلبات الصادرة؛ هبوطٌ إلى `http` يمرّر رمز الجلسة نصّاً صريحاً. | أُصلح |
 
 ### تفصيل البند ١ (الأهمّ)
@@ -168,19 +168,70 @@
 
 ### استضافة بناء الويب
 
-CSP مضبوطة في `public/index.html` ومُتحقَّق منها. لكن ثلاث ترويسات **لا
-تعمل من وسم `<meta>`** ويجب ضبطها على المستضيف:
+**الوضع الحالي (GitHub Pages، والبناء للمعاينة فقط):** CSP تُحقن وسم
+`<meta>` في `dist/index.html` وقت التصدير (`scripts/expo.js`)، وهذا هو
+الحاصل فعلاً. أمّا **الترويسات التالية فغير قابلة للتحقيق على GitHub
+Pages** لأنه لا يسمح بترويسات HTTP مخصّصة، ولا يعمل بعضها من وسم `<meta>`:
+
+| الترويسة | تعمل من `<meta>`؟ | على GitHub Pages |
+|----------|-------------------|------------------|
+| `Content-Security-Policy` (بقية التوجيهات) | نعم | مطبّقة |
+| `frame-ancestors` | لا (يُتجاهل في الوسم) | غير ممكنة |
+| `Strict-Transport-Security` | لا | غير ممكنة (يفرض Pages HTTPS على `github.io` لكن دون ترويسة HSTS من عندنا) |
+| `X-Content-Type-Options: nosniff` | لا | غير ممكنة |
+| `Referrer-Policy` | جزئياً (`<meta name="referrer">`) | غير مضبوطة من المستودع |
+| `Permissions-Policy` | لا | غير ممكنة |
+
+المعنى العملي: على الاستضافة الحالية يمكن تضمين الموقع في `<iframe>` عند
+طرف آخر (clickjacking). والخطر محدود لأن البناء معاينة فقط، لكنه قائم
+ويُقبل مؤقتاً صراحةً بقرار صاحب التطبيق (البقاء على GitHub Pages الآن).
+
+**المسار المقترح:** النقل إلى Cloudflare Pages (أو Netlify). الملف
+`public/_headers` جاهز في المستودع، ويُنسخ تلقائياً إلى `dist/` عند
+`npm run export:web`، ويحوي:
 
 ```
-Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+Strict-Transport-Security: max-age=63072000; includeSubDomains
 X-Content-Type-Options: nosniff
 Content-Security-Policy: frame-ancestors 'none'
 Referrer-Policy: strict-origin-when-cross-origin
-Permissions-Policy: camera=(), microphone=(), geolocation=()
+Permissions-Policy: camera=(self), microphone=(self), geolocation=()
 ```
 
-وكذلك: **عطّل سرد المجلدات** (directory listing) على المستضيف — لا يمكن
-ضبطه من المستودع. وفعّل HTTPS وإعادة التوجيه الإجباري إليه.
+ملاحظتان على قيمه:
+- `preload` محذوفة من HSTS عمداً: الإدراج في قوائم المتصفحات شبه نهائي،
+  فيُقرَّر بعد تثبيت النطاق.
+- `camera` و`microphone` مسموحان للأصل نفسه (`self`) لا ممنوعان: الويب
+  يستعملهما فعلاً (مسح الإيصال والإدخال الصوتي). منعهما بـ `()` كما كان
+  مكتوباً هنا سابقاً كان سيكسر الميزتين.
+- `frame-ancestors` وحدها في ترويسة CSP؛ بقية السياسة تبقى في الوسم، ولا
+  تُكرَّر لتفادي انحراف نسختين (المتصفح يطبّق تقاطعهما).
+
+**خطوات النقل (لم تُنفَّذ — تنتظر قرارك):**
+
+1. أنشئ مشروعاً على Cloudflare Pages، وأمر البناء `npm run export:web`
+   ومجلد الإخراج `dist`، وأضف متغيّري البيئة
+   `EXPO_PUBLIC_SUPABASE_URL` و`EXPO_PUBLIC_SUPABASE_ANON_KEY`.
+2. **لا تضبط `EXPO_BASE_URL`** (أو اتركه فارغاً): على النطاق الجذري يكون
+   المسار `/` لا `/nuqoot-tracker`. فحص ما بعد التصدير في `scripts/expo.js`
+   يتحقّق من الأساس، فتأكّد أنه يمرّ بالقيمة الفارغة.
+3. أضف النطاق الجديد إلى Redirect URLs في Supabase وإلى `ALLOWED_ORIGINS`
+   لدوال الحافة (§٥ أعلاه)، وإلا فشل الدخول وفشلت النداءات من المتصفح.
+4. بعد أول نشر تحقّق: `curl -sI https://<النطاق>/` وتأكّد من ظهور
+   الترويسات الخمس.
+5. **ما يتغيّر في `.github/workflows/deploy-web.yml`:** خطوتا
+   `Prepare for Pages` (نسخ `404.html` و`.nojekyll`) و`upload-pages-artifact`
+   و`deploy-pages` لا لزوم لها على Cloudflare، ويُبقى منه ما قبلها
+   (typecheck والاختبارات وفحص الأسرار). وعلى Cloudflare، SPA fallback
+   تلقائي بلا `404.html`. وإن أُبقي الـworkflow كما هو بعد النقل فسيظلّ
+   ينشر نسخةً ثانية على GitHub Pages بلا ترويسات، فيجب تعطيله أو حذف
+   خطوات النشر منه. لم أعدّل الـworkflow لأنه خارج ملفات هذه المهمة.
+6. أوقف نشر GitHub Pages القديم (Settings ← Pages) بعد التأكّد، حتى لا يبقى
+   نسخة بلا ترويسات على نطاق آخر.
+
+وكذلك: **عطّل سرد المجلدات** (directory listing) إن كان المستضيف يتيحه —
+Cloudflare Pages لا يسرد المجلدات أصلاً. وفعّل HTTPS وإعادة التوجيه
+الإجباري إليه.
 
 ### CAPTCHA — ما لم يُنجَز ولماذا
 
