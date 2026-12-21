@@ -1250,7 +1250,13 @@
       "files": [
         "supabase/functions/",
         "src/lib/captcha.ts",
-        "src/store/AuthProvider.tsx"
+        "src/store/AuthProvider.tsx",
+        "src/screens/AuthScreen.tsx",
+        "src/lib/supabaseError.ts",
+        "supabase/schema.sql",
+        "supabase/functions/scan-receipt/index.ts",
+        "docs/ops.md",
+        "tests/"
       ],
       "parallel_with": [
         "T46"
@@ -1267,7 +1273,7 @@
         "المستخدم اللي عدّى الحدّ بياخد رسالة واضحة.",
         "npm run typecheck و npm test يعدّوا."
       ],
-      "body": "المهمة T41: الدخول كضيف مبني في التطبيق بلا أي تحقّق بشري، وكل حساب ضيف يقدر يرفع إيصالات لحد 6 ميجا.\n\n١. حدّد القرار: لو الدخول كضيف مش ضروري، اقفله من اللوحة وشيل الزرّ من التطبيق (أسرع وأرخص). لو هيفضل، ركّب CAPTCHA عبر WebView + setCaptchaProvider مرة عند الإقلاع وفعّل Attack Protection.\n٢. حدّ يومي لعدد رفع الإيصالات لكل مستخدم، متحقَّق في دالة الحافة (عدّاد في جدول) مش في التطبيق.\n٣. لو CAPTCHA اتفعّل في اللوحة قبل تركيب الودجة، التطبيق بيرمي خطأ، فتأكد إن الحالتين متسقتين.\n\nمعايير القبول:\n- سكربت مش قادر يعمل حسابات بلا حدّ.\n- المستخدم اللي عدّى الحدّ بياخد رسالة واضحة.\n- npm run typecheck و npm test يعدّوا."
+      "body": "المهمة T41: الدخول كضيف مبني في التطبيق بلا أي تحقّق بشري، وكل حساب ضيف يقدر يرفع إيصالات لحد 6 ميجا.\n\n١. حدّد القرار: لو الدخول كضيف مش ضروري، اقفله من اللوحة وشيل الزرّ من التطبيق (أسرع وأرخص). لو هيفضل، ركّب CAPTCHA عبر WebView + setCaptchaProvider مرة عند الإقلاع وفعّل Attack Protection.\n٢. حدّ يومي لعدد رفع الإيصالات لكل مستخدم، متحقَّق في دالة الحافة (عدّاد في جدول) مش في التطبيق.\n٣. لو CAPTCHA اتفعّل في اللوحة قبل تركيب الودجة، التطبيق بيرمي خطأ، فتأكد إن الحالتين متسقتين.\n\nمعايير القبول:\n- سكربت مش قادر يعمل حسابات بلا حدّ.\n- المستخدم اللي عدّى الحدّ بياخد رسالة واضحة.\n- npm run typecheck و npm test يعدّوا.\n\nOwner decisions (Dec 21):\n- Do NOT wire a CAPTCHA provider; there is no token provider in the app. Leave setCaptchaProvider unused. Put 'enable Attack Protection and auth rate limits in the Supabase dashboard' on the T59 pre-upload checklist instead.\n- Close the guest/anonymous sign-in entry point in src/screens/AuthScreen.tsx (~line 319) and remove the UI path that leads to it. Anonymous accounts are how a script creates accounts without limit, and the app has not shipped.\n- Implement the daily receipt-upload limit inside supabase/schema.sql (a per-user counter or a guarded insert in an RPC) so it holds even if the client is bypassed. Do not enforce it only in the client.\n- Add a clear Arabic message for a user who hits that limit, in src/lib/supabaseError.ts, mapped to the specific error the limit raises.\n- Change nothing in the Supabase dashboard from code; document those steps in docs/ops.md."
     },
     {
       "id": "T42",
