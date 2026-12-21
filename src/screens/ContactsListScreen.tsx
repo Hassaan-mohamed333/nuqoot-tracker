@@ -16,6 +16,7 @@ import { ContactRow } from '@/components/ContactRow';
 import { PressableScale } from '@/components/motion';
 import { Button, Field, Icon, IconButton, Paper } from '@/components/ui';
 import type { RootStackParamList } from '@/navigation/types';
+import { useTabBarInset } from '@/lib/tabBar';
 import { useLedger } from '@/store/LedgerProvider';
 import type { ContactWithSummary } from '@/types';
 import { buildContactSections, INDEX_ALPHABET } from '@/utils/ledger';
@@ -34,6 +35,7 @@ type ContactFilter = 'all' | 'credit' | 'debit' | 'archived';
 export function ContactsListScreen() {
   const navigation = useNavigation<Navigation>();
   const { contactsWithSummary, archivedContacts, loading, refresh } = useLedger();
+  const tabBarInset = useTabBarInset();
   const [filter, setFilter] = useState<ContactFilter>('all');
   const [query, setQuery] = useState('');
   const [selectedLetter, setSelectedLetter] = useState<string | null>(null);
@@ -187,7 +189,7 @@ export function ContactsListScreen() {
         <SectionList
           ref={listRef}
           className="flex-1"
-          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 140 }}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: tabBarInset }}
           sections={sections}
           keyExtractor={(rows) => rows[0].id}
           refreshing={loading}

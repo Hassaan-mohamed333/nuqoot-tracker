@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 
 import { palette } from '@/lib/palette';
+import { formatDateParts } from '@/utils/ledger';
 
 import { Icon } from './Icon';
 import { fromDateInputValue, toDateInputValue } from './dateValue';
@@ -239,12 +240,6 @@ function WebDateInput({
   });
 }
 
-const GREGORIAN = new Intl.DateTimeFormat('ar-EG', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-});
-
 function formatGregorian(date: Date): string {
-  return GREGORIAN.format(date);
+  return formatDateParts(date);
 }

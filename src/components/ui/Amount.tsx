@@ -2,6 +2,7 @@ import React from 'react';
 import { Text } from 'react-native';
 
 import { typeScale } from '@/lib/typography';
+import { formatNumber } from '@/utils/ledger';
 import { cx } from '@/lib/variants';
 
 const TONES = {
@@ -20,9 +21,6 @@ const SIZES = {
 } as const;
 
 export type AmountTone = keyof typeof TONES;
-
-/** أرقام لاتينية دائماً ليتراصّ عمود المبالغ. */
-const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 
 /**
  * المبلغ، والعملة بعده بحجم أصغر.
@@ -54,7 +52,7 @@ export function Amount({
       className={cx('shrink-0 font-mono', TONES[tone], className)}
       style={{ ...number, writingDirection: 'ltr', fontVariant: ['tabular-nums'] }}>
       {sign ? <Text style={{ fontSize: small }}>{sign}</Text> : null}
-      {numberFormat.format(Math.abs(value))}
+      {formatNumber(Math.abs(value))}
       <Text style={{ fontSize: small }}> {currency}</Text>
     </Text>
   );

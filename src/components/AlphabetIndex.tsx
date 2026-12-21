@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useTabBarInset } from '@/lib/tabBar';
 
 interface AlphabetIndexProps {
   /** الحروف المتاحة فعلياً في القائمة. */
@@ -21,7 +22,7 @@ export function AlphabetIndex({
   selectedLetter,
   onSelectLetter,
 }: AlphabetIndexProps) {
-  const insets = useSafeAreaInsets();
+  const bottomInset = useTabBarInset();
   const active = new Set(activeLetters);
   // الحروف الموجودة فعلاً فقط: عمود من أربعين حرفاً أغلبها باهت كان يطول
   // على الشاشة ويزاحم الكروت، ولا يُقفز إلى الباهت أصلاً.
@@ -31,7 +32,7 @@ export function AlphabetIndex({
     // الحشوة السفلية بقدر شريط التبويب العائم، حتى لا تختبئ آخر الحروف تحته.
     <View
       className="w-8 flex-none items-center"
-      style={{ paddingBottom: Math.max(insets.bottom, 12) + 76 }}>
+      style={{ paddingBottom: bottomInset }}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"

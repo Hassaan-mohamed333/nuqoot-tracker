@@ -22,7 +22,7 @@ import { isUsableParse, type ParsedTransaction } from '@/utils/parseTransactionT
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
 const EXAMPLES = [
-  'دفعت ٧٥٠ جنيه لأحمد نقوط الفرح',
+  'دفعت 750 جنيه لأحمد نقوط الفرح',
   'استلمت 1200 من سارة',
 ];
 

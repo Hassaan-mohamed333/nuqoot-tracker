@@ -35,6 +35,7 @@ import type { RootStackParamList } from '@/navigation/types';
 import { useAuth } from '@/store/AuthProvider';
 import { useLedger } from '@/store/LedgerProvider';
 import { palette } from '@/lib/palette';
+import { useTabBarInset } from '@/lib/tabBar';
 import type { Transaction } from '@/types';
 import { formatAmount, isUpcoming } from '@/utils/ledger';
 
@@ -70,6 +71,7 @@ export function HomeScreen() {
     archivedContacts,
   } = useLedger();
 
+  const tabBarInset = useTabBarInset();
   const [editing, setEditing] = useState<Transaction | null>(null);
   const { profile } = useUserProfile();
 
@@ -123,7 +125,7 @@ export function HomeScreen() {
     <SafeAreaView className="flex-1 bg-paper" edges={['top']}>
       <ScrollView
         className="flex-1"
-        contentContainerClassName="pb-36"
+        contentContainerStyle={{ paddingBottom: tabBarInset }}
         refreshControl={
           <RefreshControl refreshing={loading} onRefresh={() => void refresh()} />
         }>
@@ -136,7 +138,7 @@ export function HomeScreen() {
           </View>
 
           <View className="min-w-0 flex-1">
-            <Text numberOfLines={1} className="text-right font-display text-title text-ink">
+            <Text numberOfLines={2} className="text-right font-display text-title text-ink">
               الكراسة الصفرا
             </Text>
             <Text numberOfLines={1} className="text-right text-caption text-ink-soft">

@@ -105,6 +105,16 @@ describe('الترويسة بعد إعادة البناء', () => {
   });
 });
 
+describe('عنوان الترويسة عند 320', () => {
+  test('الاسم يأخذ سطرين ولا يُقصّ بنقاط', () => {
+    const home = readFileSync(path.join(ROOT, 'src', 'screens', 'HomeScreen.tsx'), 'utf8');
+    assert.match(
+      home,
+      /numberOfLines=\{2\}[^>]*font-display[^>]*>\s*الكراسة الصفرا/,
+    );
+  });
+});
+
 describe('قراءة الملفات المحلية على الويب', () => {
   const CSP = readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8');
   const FILES = readFileSync(path.join(ROOT, 'src', 'lib', 'files.ts'), 'utf8');

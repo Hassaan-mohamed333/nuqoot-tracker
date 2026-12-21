@@ -212,14 +212,20 @@ export function buildContactSections(
   return sections;
 }
 
-/** تنسيق المبلغ بالأرقام العربية مع رمز العملة. */
+/** المُنسِّق الوحيد للأرقام: أرقام غربية 0-9 وفاصلة عشرية نقطة، في كل الشاشات. */
+const NUMBER_FORMAT = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+
+/** رقم بأرقام غربية (مبلغ بكسور أو عدّاد). */
+export function formatNumber(value: number): string {
+  return NUMBER_FORMAT.format(value);
+}
+
+/** تنسيق المبلغ بالأرقام الغربية مع رمز العملة. */
 export function formatAmount(
   amount: number,
   currency: string = DEFAULT_CURRENCY,
 ): string {
-  const formatted = new Intl.NumberFormat('ar-EG', {
-    maximumFractionDigits: 2,
-  }).format(Math.abs(amount));
+  const formatted = formatNumber(Math.abs(amount));
   return `${formatted} ${currency}`;
 }
 
@@ -244,15 +250,22 @@ export function describeNet(summary: LedgerSummary): string {
   }
 }
 
-/** تنسيق التاريخ بصيغة عربية قصيرة. */
+/** أسماء الشهور بالعربية؛ تُكوَّن يدوياً لأن Intl على Hermes لا يضمن أرقاماً غربية. */
+const MONTHS_AR = [
+  'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+  'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+];
+
+/** «21 ديسمبر 2026»: اسم الشهر عربي والأرقام غربية. */
+export function formatDateParts(date: Date): string {
+  return `${date.getDate()} ${MONTHS_AR[date.getMonth()]} ${date.getFullYear()}`;
+}
+
+/** تنسيق التاريخ بصيغة عربية قصيرة بأرقام غربية. */
 export function formatDate(isoDate: string): string {
   const date = new Date(isoDate);
   if (Number.isNaN(date.getTime())) return '—';
-  return new Intl.DateTimeFormat('ar-EG', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  }).format(date);
+  return formatDateParts(date);
 }
 
 /** بداية اليوم المحلي (00:00) للحظة أو تاريخ ISO. NaN لو التاريخ غير صالح. */

@@ -31,6 +31,7 @@ import { ArchiveScreen } from '@/screens/ArchiveScreen';
 import { HomeScreen } from '@/screens/HomeScreen';
 import { APP_NAME } from '@/lib/brand';
 import { palette } from '@/lib/palette';
+import { TAB_BAR_HEIGHT, tabBarMarginBottom } from '@/lib/tabBar';
 
 /**
  * هذه الشاشات وحدها تلمس وحدات أصلية (منتقي التاريخ، الكاميرا،
@@ -102,8 +103,8 @@ function TabsNavigator() {
         tabBarStyle: {
           position: 'absolute',
           marginHorizontal: 16,
-          marginBottom: Math.max(insets.bottom, 12),
-          height: 76,
+          marginBottom: tabBarMarginBottom(insets.bottom),
+          height: TAB_BAR_HEIGHT,
           borderRadius: 36,
           borderTopWidth: 0,
           paddingBottom: 10,

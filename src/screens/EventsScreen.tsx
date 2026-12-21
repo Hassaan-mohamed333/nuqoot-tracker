@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { EventCard } from '@/components/EventCard';
 import { Button, Icon, IconButton } from '@/components/ui';
 import type { RootStackParamList } from '@/navigation/types';
+import { useTabBarInset } from '@/lib/tabBar';
 import { useLedger } from '@/store/LedgerProvider';
 import type { Event } from '@/types';
 import { eventSpendBreakdown, isUpcoming } from '@/utils/ledger';
@@ -20,6 +21,7 @@ export function EventsScreen() {
   const navigation = useNavigation<Navigation>();
   const { events, transactions, contacts, sharedTotalsByEvent, loading, refresh } =
     useLedger();
+  const tabBarInset = useTabBarInset();
   const [tab, setTab] = useState<Tab>('upcoming');
 
   const contactNames = useMemo(
@@ -93,7 +95,8 @@ export function EventsScreen() {
 
       <FlatList
         className="mt-3 flex-1"
-        contentContainerClassName="px-4 pb-36"
+        contentContainerClassName="px-4"
+        contentContainerStyle={{ paddingBottom: tabBarInset }}
         data={visibleEvents}
         keyExtractor={(item) => item.id}
         refreshing={loading}
