@@ -4,13 +4,12 @@ import {
   NavigationContainer,
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { CalendarDays, Home, Plus, Sparkles, Users } from 'lucide-react-native';
+import { CalendarDays, Home, Sparkles, Users } from 'lucide-react-native';
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AssistantLauncher, openAssistant } from '@/components/Assistant';
-import { PressableScale } from '@/components/motion';
 import { Icon } from '@/components/ui/Icon';
 import { isAssistantAvailable } from '@/lib/gemini';
 import { lazyScreen } from '@/navigation/LazyScreen';
@@ -141,25 +140,6 @@ function TabsNavigator() {
             <TabIcon focused={focused}>
               <Icon as={Users} size={24} tone={focused ? 'ink' : 'ink-soft'} />
             </TabIcon>
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="Add"
-        component={NoScreen}
-        options={{
-          title: 'إضافة حركة',
-          tabBarButton: () => (
-            <View className="flex-1 items-center justify-center">
-              <PressableScale
-                onPress={() => navigationRef.isReady() && navigationRef.navigate('AddTransaction')}
-                accessibilityRole="button"
-                accessibilityLabel="إضافة حركة جديدة"
-                activeScale={0.92}
-                className="h-14 w-14 items-center justify-center rounded-full bg-cover shadow-float">
-                <Icon as={Plus} size={24} tone="cover-fg" />
-              </PressableScale>
-            </View>
           ),
         }}
       />

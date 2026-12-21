@@ -20,7 +20,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BrandFace, BrandWordmark } from '@/components/brand/BrandLogo';
-import { Avatar, Button, Card } from '@/components/ui';
+import { Avatar, Card } from '@/components/ui';
 import { Icon } from '@/components/ui/Icon';
 import { Paper } from '@/components/ui/Paper';
 import { SectionTitle } from '@/components/ui/SectionTitle';
@@ -112,6 +112,13 @@ export function HomeScreen() {
       reportError('تعذّرت الأرشفة', error);
     }
   }
+
+  // بطاقة البداية فيها «إضافة مناسبة»، فتختفي خانتها من الإجراءات السريعة
+  // ما دامت البطاقة ظاهرة: طريق واحد للشاشة نفسها.
+  const showEmptyStart = !loading && contacts.length === 0;
+  const quickActions = showEmptyStart
+    ? QUICK_ACTIONS.filter((action) => action.route !== 'AddEvent')
+    : QUICK_ACTIONS;
 
   const upcomingEvents = useMemo(
     () =>
@@ -210,7 +217,7 @@ export function HomeScreen() {
           </Card>
         ) : null}
 
-        {!loading && contacts.length === 0 ? (
+        {showEmptyStart ? (
           <Card animate={false} className="mt-4">
             <Text className="text-right text-base font-sans-semibold text-ink">
               لنبدأ من الصفر
@@ -245,7 +252,7 @@ export function HomeScreen() {
 
         <Paper className="mt-4">
           <View className="gap-3 flex-row p-3">
-            {QUICK_ACTIONS.map((action) => (
+            {quickActions.map((action) => (
               <PressableScale
                 key={action.route}
                 onPress={() => navigation.navigate(action.route)}
@@ -275,19 +282,9 @@ export function HomeScreen() {
 
         <SectionTitle className="mt-8">مناسبات قادمة</SectionTitle>
         {upcomingEvents.length === 0 ? (
-          <View className="gap-2 items-center">
-            <Text className="text-center text-sm text-ink-faint">
-              لا توجد مناسبات قادمة.
-            </Text>
-            <Button
-              title="إضافة مناسبة"
-              variant="ghost"
-              size="sm"
-              block={false}
-              className="self-center"
-              onPress={() => navigation.navigate('AddEvent')}
-            />
-          </View>
+          <Text className="text-center text-sm text-ink-faint">
+            لا توجد مناسبات قادمة.
+          </Text>
         ) : (
           <Paper ruled>
             {upcomingEvents.map((event) => (
@@ -309,19 +306,9 @@ export function HomeScreen() {
         {loading && transactions.length === 0 ? (
           <ActivityIndicator color={palette.ink} />
         ) : recentTransactions.length === 0 ? (
-          <View className="gap-2 items-center">
-            <Text className="text-center text-sm text-ink-faint">
-              لم تُسجَّل أي حركة بعد.
-            </Text>
-            <Button
-              title="تسجيل حركة"
-              variant="ghost"
-              size="sm"
-              block={false}
-              className="self-center"
-              onPress={() => navigation.navigate('AddTransaction')}
-            />
-          </View>
+          <Text className="text-center text-sm text-ink-faint">
+            لم تُسجَّل أي حركة بعد.
+          </Text>
         ) : (
           <Paper ruled>
             {recentTransactions.map((transaction) => (
