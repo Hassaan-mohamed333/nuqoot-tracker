@@ -1324,6 +1324,14 @@ export async function updateTransaction(
 ): Promise<Transaction> {
   const patch = validateTransactionPatch(updates);
 
+  // صفّ خادم لا يشير إلى صفّ محلي: الخادم يردّه بخطأ صيغة 22P02.
+  if (
+    rowLivesOnServer(transactionId) &&
+    !refsLiveOnServer([patch.contact_id, patch.event_id])
+  ) {
+    throw new Error('الاختيار محفوظ على الجهاز فقط، فلا يمكن ربط الحركة به.');
+  }
+
   // نفس الحارس: تحديثٌ لا يطابق صفّاً ينجح بصفر صفوف، فيبدو ناجحاً.
   const updated = rowLivesOnServer(transactionId)
     ? await updateRow<Transaction>(

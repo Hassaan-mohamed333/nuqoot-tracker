@@ -1,15 +1,69 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { register } from 'node:module';
 import path from 'node:path';
 import { describe, test } from 'node:test';
 
 import { ValidationError } from '../src/lib/validation.ts';
 import {
+  eventLinkBlockReason,
   validateContactPatch,
   validateTransactionPatch,
 } from '../src/lib/validateEntities.ts';
 
 const ROOT = path.join(import.meta.dirname, '..');
+
+/** بدائل في الذاكرة لما لا يعمل تحت node، ليُختبر المستودع نفسه محلياً. */
+const STUBS: Record<string, string> = {
+  'expo-crypto': 'export const randomUUID = () => "id";',
+  '@/lib/files':
+    'export const extensionForMime = () => ""; export const readLocalFile = async () => null;',
+  '@/lib/storage': `
+    export const store = new Map();
+    export const STORAGE_KEYS = new Proxy({}, { get: (_, key) => key });
+    export const readJson = async (key, fallback) => store.get(key) ?? fallback;
+    export const writeJson = async (key, value) => { store.set(key, value); };
+    export const dropStaleServerCache = async () => {};
+    export const markServerSync = async () => {};
+  `,
+  '@/lib/supabase': `
+    export const TABLES = {};
+    export const usesServerData = () => false;
+    export const isSupabaseReady = () => false;
+    export const isSupabaseKeyError = () => false;
+    export const markSupabaseKeyRejected = () => {};
+    export const requireSupabase = () => { throw new Error('لا خادم'); };
+  `,
+  '@/lib/supabaseError':
+    'export const logStepFailure = () => {}; export const logSupabaseFailure = () => {};',
+  '@/lib/aiReports': 'export const recordAiReport = async () => {};',
+  '@react-navigation/native': 'export const useFocusEffect = () => {};',
+};
+
+const urls = Object.fromEntries(
+  Object.entries(STUBS).map(([name, code]) => [
+    name,
+    `data:text/javascript,${encodeURIComponent(code)}`,
+  ]),
+);
+
+register(
+  `data:text/javascript,${encodeURIComponent(`
+    const urls = ${JSON.stringify(urls)};
+    export const resolve = (specifier, context, next) =>
+      urls[specifier]
+        ? { url: urls[specifier], shortCircuit: true }
+        : next(specifier, context);
+  `)}`,
+);
+
+const { createContact, createTransaction, fetchContactLedger, updateTransaction } =
+  await import('../src/lib/repository.ts');
+const { applyToLedger } = await import('../src/hooks/useContactLedger.ts');
+const { attachSummaries, summarize } = await import('../src/utils/ledger.ts');
+const { store } = (await import(urls['@/lib/storage'])) as {
+  store: Map<string, any>;
+};
 
 /**
  * التعديل الجزئي يختلف عن الإنشاء في قاعدة واحدة تُنسى بسهولة: الحقل
@@ -65,6 +119,96 @@ describe('تعديل الحركة جزئياً', () => {
     // U+202E يقلب عرض ما بعده: ملاحظة تحمله تُقرأ غير ما هي مخزَّنة.
     const clean = validateTransactionPatch({ note: '  ‮دفعت   نقداً  ' });
     assert.equal(clean.note, 'دفعت نقداً');
+  });
+});
+
+describe('تصحيح الجهة والمناسبة', () => {
+  test('contact_id يمرّ، وفراغه أو null مرفوض', () => {
+    assert.deepEqual(validateTransactionPatch({ contact_id: 'c2' }), {
+      contact_id: 'c2',
+    });
+    for (const contact_id of ['', null]) {
+      assert.throws(
+        () => validateTransactionPatch({ contact_id: contact_id as string }),
+        ValidationError,
+      );
+    }
+  });
+
+  test('تغيير الجهة ينقل المبلغ من رصيد لرصيد', async () => {
+    store.clear();
+    const wrong = await createContact({ full_name: 'سامي' });
+    const right = await createContact({ full_name: 'منى' });
+    const row = await createTransaction({
+      contact_id: wrong.id,
+      event_id: null,
+      direction: 'OUT',
+      amount: 500,
+    });
+
+    await updateTransaction(row.id, { contact_id: right.id, event_id: 'e1' });
+
+    const saved = store.get('transactions')[0];
+    assert.equal(saved.event_id, 'e1');
+    const nets = Object.fromEntries(
+      attachSummaries([wrong, right], store.get('transactions')).map((c) => [
+        c.id,
+        c.summary.net,
+      ]),
+    );
+    assert.equal(nets[wrong.id], 0);
+    assert.equal(nets[right.id], 500);
+  });
+
+  test('رصيد ملف الشخص ينقص بعد نقل الحركة عنه', async () => {
+    store.clear();
+    const wrong = await createContact({ full_name: 'سامي' });
+    const right = await createContact({ full_name: 'منى' });
+    const base = { event_id: null, direction: 'OUT' as const };
+    await createTransaction({ ...base, contact_id: wrong.id, amount: 100 });
+    const row = await createTransaction({
+      ...base,
+      contact_id: wrong.id,
+      amount: 500,
+    });
+    const profile = await fetchContactLedger(wrong.id);
+    assert.equal(summarize(profile.transactions).net, 600);
+
+    // تعديل بلا نقل يبقى في الدفتر بقيمته الجديدة.
+    const edited = await updateTransaction(row.id, { amount: 300 });
+    const afterEdit = applyToLedger(profile, wrong.id, edited);
+    assert.equal(summarize(afterEdit.transactions).net, 400);
+
+    const moved = await updateTransaction(row.id, { contact_id: right.id });
+    const afterMove = applyToLedger(afterEdit, wrong.id, moved);
+    assert.equal(summarize(afterMove.transactions).net, 100);
+    // ما في الشاشة يطابق ما يُجلب من جديد، للجهتين.
+    assert.deepEqual(
+      afterMove.transactions,
+      (await fetchContactLedger(wrong.id)).transactions,
+    );
+    assert.equal(
+      summarize((await fetchContactLedger(right.id)).transactions).net,
+      300,
+    );
+  });
+
+  test('سبب منع الربط بالمناسبة واضح، والمسموحة بلا سبب', () => {
+    const none = new Set<string>();
+    const mine = { user_id: 'u1', host_contact_id: null };
+    assert.equal(eventLinkBlockReason(mine, 'u1', none), null);
+    assert.equal(
+      eventLinkBlockReason({ user_id: null, host_contact_id: null }, 'u1', none),
+      null,
+    );
+    assert.match(
+      eventLinkBlockReason({ ...mine, user_id: 'u2' }, 'u1', none) ?? '',
+      /مشتركة/,
+    );
+    assert.match(
+      eventLinkBlockReason({ ...mine, host_contact_id: 'c1' }, 'u1', new Set(['c1'])) ?? '',
+      /مؤرشف/,
+    );
   });
 });
 

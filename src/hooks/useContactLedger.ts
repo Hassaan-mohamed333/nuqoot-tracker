@@ -9,12 +9,31 @@ interface UseContactLedgerResult {
   loading: boolean;
   error: string | null;
   refresh: () => Promise<void>;
-  /** يستبدل حركة في النسخة المعروضة بعد نجاح تعديلها. */
+  /** يستبدل حركة في النسخة المعروضة بعد تعديلها، ويُسقطها إن نُقلت لغير صاحبها. */
   applyTransaction: (transaction: Transaction) => void;
   /** يُسقط حركة من النسخة المعروضة بعد نجاح حذفها. */
   dropTransaction: (transactionId: string) => void;
   /** يستبدل بيانات صاحب الدفتر بعد نجاح تعديلها. */
   applyContact: (contact: Contact) => void;
+}
+
+/**
+ * يطبّق حركة معدّلة على دفتر شخص: تُستبدل، أو تخرج منه إن نُقلت إلى غيره.
+ */
+export function applyToLedger(
+  ledger: ContactLedger,
+  contactId: string,
+  transaction: Transaction,
+): ContactLedger {
+  return {
+    ...ledger,
+    transactions:
+      transaction.contact_id === contactId
+        ? ledger.transactions.map((row) =>
+            row.id === transaction.id ? transaction : row,
+          )
+        : ledger.transactions.filter((row) => row.id !== transaction.id),
+  };
 }
 
 /**
@@ -53,18 +72,14 @@ export function useContactLedger(contactId: string): UseContactLedgerResult {
    * الكتابة على النسخة المعروضة أيضاً، فيُعاد حساب `summarize` منها.
    */
 
-  const applyTransaction = useCallback((transaction: Transaction) => {
-    setData((current) =>
-      current
-        ? {
-            ...current,
-            transactions: current.transactions.map((row) =>
-              row.id === transaction.id ? transaction : row,
-            ),
-          }
-        : current,
-    );
-  }, []);
+  const applyTransaction = useCallback(
+    (transaction: Transaction) => {
+      setData((current) =>
+        current ? applyToLedger(current, contactId, transaction) : current,
+      );
+    },
+    [contactId],
+  );
 
   const dropTransaction = useCallback((transactionId: string) => {
     setData((current) =>

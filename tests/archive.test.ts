@@ -382,6 +382,26 @@ describe('تشخيص فشل الأرشفة', () => {
   });
 });
 
+describe('تعديل الحركة لا يمسّ المؤرشف', () => {
+  const read = (file: string) => readFileSync(path.join(ROOT, file), 'utf8');
+
+  test('لا تُنقل حركة إلى جهة مؤرشفة', () => {
+    const provider = read('src/store/LedgerProvider.tsx');
+    const edit = provider.slice(
+      provider.indexOf('const editTransaction = useCallback'),
+      provider.indexOf('const removeTransaction = useCallback'),
+    );
+    const guard = edit.indexOf('assertNotArchived([updates.contact_id])');
+    assert.ok(guard > 0 && guard < edit.indexOf('await updateTransaction('));
+  });
+
+  test('ورقة التعديل تعرض النشطين وحدهم', () => {
+    const sheet = read('src/components/TransactionEditSheet.tsx');
+    assert.match(sheet, /\[\.\.\.contactsWithSummary\]/);
+    assert.doesNotMatch(sheet, /\[\.\.\.contacts\]/);
+  });
+});
+
 describe('ملف الشخص المؤرشف', () => {
   const SRC = readFileSync(
     path.join(ROOT, 'src/screens/ContactProfileScreen.tsx'),

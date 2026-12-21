@@ -336,9 +336,30 @@ export function validateEventMembers(
 export type TransactionPatch = Partial<
   Pick<
     NewTransactionInput,
-    'amount' | 'direction' | 'note' | 'occurred_at' | 'event_id'
+    'amount' | 'direction' | 'note' | 'occurred_at' | 'contact_id' | 'event_id'
   >
 >;
+
+/**
+ * سبب منع ربط حركة بمناسبة، أو `null` لو الربط مسموح.
+ *
+ * يُعرض للمستخدم بدل إخفاء المناسبة بصمت. المنع الأول تفرضه RLS
+ * (`transactions_owner` تقبل مناسبات صاحب الحركة وحده)، والثاني قاعدة
+ * المؤرشف التي يحرسها المزوّد.
+ */
+export function eventLinkBlockReason(
+  event: { user_id: string | null; host_contact_id: string | null },
+  userId: string | null,
+  archivedContactIds: ReadonlySet<string>,
+): string | null {
+  if (userId && event.user_id && event.user_id !== userId) {
+    return 'مناسبة مشتركة معك، وصاحبها وحده يربط حركاته بها.';
+  }
+  if (event.host_contact_id && archivedContactIds.has(event.host_contact_id)) {
+    return 'مضيف المناسبة مؤرشف، استعيده الأول عشان تسجّل عليها';
+  }
+  return null;
+}
 
 export function validateTransactionPatch(patch: TransactionPatch): TransactionPatch {
   const issues: ValidationIssue[] = [];
@@ -373,6 +394,13 @@ export function validateTransactionPatch(patch: TransactionPatch): TransactionPa
     });
     if (note.ok) clean.note = note.value;
     else issues.push(...note.issues);
+  }
+
+  if (patch.contact_id !== undefined) {
+    // لا `null` هنا: الحركة بلا صاحب لا تدخل رصيد أحد.
+    const contact = checkRowId('contact_id', patch.contact_id, 'جهة الاتصال');
+    if (contact.ok) clean.contact_id = contact.value;
+    else issues.push(...contact.issues);
   }
 
   if (patch.event_id !== undefined) {

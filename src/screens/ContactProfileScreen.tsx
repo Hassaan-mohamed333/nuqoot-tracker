@@ -161,6 +161,10 @@ export function ContactProfileScreen() {
   ) {
     const saved = await editTransaction(transactionId, updates);
     applyTransaction(saved);
+    // نقل الجهة أو المناسبة يغيّر «المناسبات المرتبطة» وعناوينها أيضاً.
+    if (updates.contact_id !== undefined || updates.event_id !== undefined) {
+      void refresh();
+    }
     return saved;
   }
 

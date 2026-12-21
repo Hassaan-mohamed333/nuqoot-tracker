@@ -257,13 +257,17 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
 
   const editTransaction = useCallback(
     async (transactionId: string, updates: TransactionPatch) => {
-      // حركة شخص مؤرشف للقراءة فقط، ولا تُنقل حركة إلى مناسبة مضيفها مؤرشف.
+      // حركة شخص مؤرشف للقراءة فقط، ولا تُنقل حركة إلى شخص مؤرشف ولا إلى
+      // مناسبة مضيفها مؤرشف.
       const target = allTransactions.find((row) => row.id === transactionId);
       if (
         target &&
         contacts.some((c) => c.id === target.contact_id && c.is_archived)
       ) {
         throw new Error('الحساب مؤرشف، فلا يمكن تعديل حركاته.');
+      }
+      if (updates.contact_id && updates.contact_id !== target?.contact_id) {
+        assertNotArchived([updates.contact_id]);
       }
       if (updates.event_id && updates.event_id !== target?.event_id) {
         assertNotArchived([], updates.event_id);
