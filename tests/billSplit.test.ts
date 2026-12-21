@@ -332,7 +332,7 @@ describe('ربط الواجهة', () => {
   test('القسمة تغني عن اختيار جهة اتصال واحدة', () => {
     assert.match(
       screen,
-      /const isValid = amountValid && \(activeSplit !== null \|\| contactId !== null\)/,
+      /const isValid =\s*amountValid &&\s*!eventHostArchived &&\s*\(activeSplit !== null \|\| \(contactId !== null && !selectedArchived\)\)/,
     );
   });
 

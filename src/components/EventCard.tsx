@@ -1,19 +1,19 @@
-import { CalendarDays } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { Amount } from '@/components/ui/Amount';
-import { Icon } from '@/components/ui/Icon';
 import { Paper } from '@/components/ui/Paper';
 import { Stamp } from '@/components/ui/Stamp';
 import type { Event, EventType } from '@/types';
-import { formatDate } from '@/utils/ledger';
+import { formatDate, isUpcoming } from '@/utils/ledger';
 
 interface EventCardProps {
   event: Event;
   hostName?: string | null;
   /** إجمالي ما دُفع في هذه المناسبة. */
   totalPaid?: number;
+  /** سطر يشرح ما في الرقم، تحت المبلغ في البطاقة. */
+  totalCaption?: string;
   currency?: string;
   onPress?: () => void;
   /** صفّ داخل `Paper ruled`: أيقونة وسطران، بلا صندوق تاريخ ولا إطار. */
@@ -38,11 +38,12 @@ export function EventCard({
   event,
   hostName,
   totalPaid,
+  totalCaption,
   currency = 'EGP',
   onPress,
   row = false,
 }: EventCardProps) {
-  const isUpcoming = new Date(event.event_date).getTime() > Date.now();
+  const upcoming = isUpcoming(event.event_date);
 
   if (row) {
     const details = [
@@ -60,9 +61,6 @@ export function EventCard({
         accessibilityRole={onPress ? 'button' : undefined}
         accessibilityLabel={`${event.title}، ${EVENT_LABELS[event.event_type]}، ${formatDate(event.event_date)}`}
         className="gap-3 flex-row items-center p-3">
-        <View className="h-8 w-8 items-center justify-center">
-          <Icon as={CalendarDays} size={20} tone="ink-soft" />
-        </View>
         <View className="min-w-0 flex-1">
           <Text
             numberOfLines={1}
@@ -112,7 +110,12 @@ export function EventCard({
             {typeof totalPaid === 'number' && totalPaid > 0 ? (
               <Amount value={totalPaid} currency={currency} />
             ) : null}
-            <Stamp label={isUpcoming ? 'قادمة' : 'سابقة'} />
+            {totalCaption && typeof totalPaid === 'number' && totalPaid > 0 ? (
+              <Text numberOfLines={1} className="text-caption text-ink-faint">
+                {totalCaption}
+              </Text>
+            ) : null}
+            <Stamp label={upcoming ? 'قادمة' : 'سابقة'} />
           </View>
         </View>
       </Paper>

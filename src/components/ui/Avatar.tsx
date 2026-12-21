@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Image, Text, View } from 'react-native';
 
 import { initialOf } from '@/lib/displayName';
-import { palette } from '@/lib/palette';
+import { Icon } from './Icon';
 
 interface AvatarProps {
   /** رابط الصورة المحفوظ، أو `null` حين لا صورة. */
@@ -68,7 +68,7 @@ export function Avatar({
           }}
         />
       ) : fallback === 'icon' ? (
-        <User size={Math.round(size * 0.4)} color={palette.inkFaint} />
+        <Icon as={User} size={size >= 56 ? 24 : size >= 36 ? 20 : 16} tone="ink-faint" />
       ) : (
         <Text
           style={{ fontSize: Math.round(size * 0.4) }}

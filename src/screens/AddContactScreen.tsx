@@ -4,11 +4,9 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { BookUser } from 'lucide-react-native';
 import { Button, Field, Screen } from '@/components/ui';
 import { isContactPickerSupported, pickDeviceContact } from '@/lib/contactPicker';
 import { reportError } from '@/lib/alerts';
-import { palette } from '@/lib/palette';
 import type { RootStackParamList } from '@/navigation/types';
 import { useLedger } from '@/store/LedgerProvider';
 
@@ -103,7 +101,6 @@ export function AddContactScreen() {
             variant="outline"
             onPress={() => void pickFromPhone()}
             loading={picking}
-            icon={<BookUser size={20} color={palette.ink} />}
             className="mb-2"
           />
           <Text className="mb-6 text-center text-caption text-ink-soft">

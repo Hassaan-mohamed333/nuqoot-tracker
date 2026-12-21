@@ -1,11 +1,9 @@
-import { ShieldCheck } from 'lucide-react-native';
 import React, { useReducer, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { PressableScale } from '@/components/motion';
 import { Button, Field, Sheet } from '@/components/ui';
 import { logger } from '@/lib/logger';
-import { palette } from '@/lib/palette';
 import {
   COUNTRY_CODES,
   DEFAULT_COUNTRY,
@@ -102,8 +100,7 @@ export function PhoneLinkSheet({
       dismissable={!busy}>
       {state.stage === 'linked' ? (
         <View className="items-center py-4">
-          <ShieldCheck size={36} color={palette.credit} />
-          <Text className="mt-3 text-center text-base font-sans-semibold text-ink">
+          <Text className="text-center text-base font-sans-semibold text-ink">
             تمّ ربط الرقم
           </Text>
           <Text className="mt-1 text-center text-sm text-ink-soft">

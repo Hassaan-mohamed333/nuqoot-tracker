@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AssistantLauncher, openAssistant } from '@/components/Assistant';
 import { PressableScale } from '@/components/motion';
+import { Icon } from '@/components/ui/Icon';
 import { isAssistantAvailable } from '@/lib/gemini';
 import { lazyScreen } from '@/navigation/LazyScreen';
 import { navigationRef } from '@/navigation/navigationRef';
@@ -58,7 +59,7 @@ const Tab = createBottomTabNavigator<TabParamList>();
 const NoScreen = () => null;
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-/** حبّة ذهبية خلف أيقونة التبويب النشط، وشفافة فيما عداه. */
+/** أيقونة التبويب، وتحت النشط منها خطّ `cover` بسماكة 2px. */
 function TabIcon({
   focused,
   children,
@@ -67,11 +68,9 @@ function TabIcon({
   children: React.ReactNode;
 }) {
   return (
-    <View
-      className={`items-center justify-center rounded-[8px] px-5 py-1 ${
-        focused ? 'bg-cover-deep' : 'bg-transparent'
-      }`}>
+    <View className="items-center justify-center">
       {children}
+      <View className={`mt-1 h-[2px] w-6 ${focused ? 'bg-cover' : 'bg-transparent'}`} />
     </View>
   );
 }
@@ -83,12 +82,8 @@ function TabsNavigator() {
       screenOptions={{
         headerShown: false,
         /*
-         * الحبّة الذهبية تُرسم داخل الأيقونة لا عبر
-         * `tabBarActiveBackgroundColor`: تلك تملأ مستطيل العنصر كاملاً،
-         * فتتجاوز استدارة الشريط وتظهر مربّعة عند الحافة، ومعها اختفت
-         * التسميات لضيق ما تبقّى من ارتفاع.
-         *
-         * والتسمية النشطة حبرية لا ذهبية: الذهب على سطح فاتح تباينه
+         * التبويب النشط يُعلَّم بخطّ `cover` تحت أيقونته (داخل `TabIcon`)
+         * لا بتعبئة خلفية. والتسمية النشطة حبرية لا ذهبية: الذهب على سطح فاتح تباينه
          * ‎1.4:1‎ فلا يصلح لوناً لنصّ.
          */
         tabBarActiveTintColor: palette.ink,
@@ -127,9 +122,9 @@ function TabsNavigator() {
         component={HomeScreen}
         options={{
           title: 'الرئيسية',
-          tabBarIcon: ({ color, size, focused }) => (
+          tabBarIcon: ({ focused }) => (
             <TabIcon focused={focused}>
-              <Home size={size} color={focused ? palette.onCover : color} />
+              <Icon as={Home} size={24} tone={focused ? 'ink' : 'ink-soft'} />
             </TabIcon>
           ),
         }}
@@ -141,9 +136,9 @@ function TabsNavigator() {
           title: 'جهات الاتصال',
           // اسم قصير في الشريط: «جهات الاتصال» تُقصّ على 320px.
           tabBarLabel: 'الجهات',
-          tabBarIcon: ({ color, size, focused }) => (
+          tabBarIcon: ({ focused }) => (
             <TabIcon focused={focused}>
-              <Users size={size} color={focused ? palette.onCover : color} />
+              <Icon as={Users} size={24} tone={focused ? 'ink' : 'ink-soft'} />
             </TabIcon>
           ),
         }}
@@ -161,7 +156,7 @@ function TabsNavigator() {
                 accessibilityLabel="إضافة حركة جديدة"
                 activeScale={0.92}
                 className="h-14 w-14 items-center justify-center rounded-full bg-cover shadow-float">
-                <Plus size={26} color={palette.onCover} />
+                <Icon as={Plus} size={24} tone="cover-fg" />
               </PressableScale>
             </View>
           ),
@@ -172,9 +167,9 @@ function TabsNavigator() {
         component={EventsScreen}
         options={{
           title: 'المناسبات',
-          tabBarIcon: ({ color, size, focused }) => (
+          tabBarIcon: ({ focused }) => (
             <TabIcon focused={focused}>
-              <CalendarDays size={size} color={focused ? palette.onCover : color} />
+              <Icon as={CalendarDays} size={24} tone={focused ? 'ink' : 'ink-soft'} />
             </TabIcon>
           ),
         }}
@@ -191,9 +186,9 @@ function TabsNavigator() {
           }}
           options={{
             title: 'المساعد',
-            tabBarIcon: ({ color, size }) => (
+            tabBarIcon: () => (
               <TabIcon focused={false}>
-                <Sparkles size={size} color={color} />
+                <Icon as={Sparkles} size={24} tone="ink-soft" />
               </TabIcon>
             ),
           }}

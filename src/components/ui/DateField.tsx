@@ -5,6 +5,7 @@ import { Platform, Pressable, Text, View } from 'react-native';
 
 import { palette } from '@/lib/palette';
 
+import { Icon } from './Icon';
 import { fromDateInputValue, toDateInputValue } from './dateValue';
 
 // ما زال يُستورد من هنا في بقية التطبيق.
@@ -85,7 +86,7 @@ export function DateField({
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           className={`h-[48px] flex-row items-center rounded-field bg-card ${frame}`}>
-          <CalendarDays size={18} color={palette.inkSoft} />
+          <Icon as={CalendarDays} size={20} tone="ink-soft" />
           <View className="flex-1">
             <WebDateInput
               value={value}
@@ -131,7 +132,7 @@ export function DateField({
             }`}>
             {display}
           </Text>
-          <CalendarDays size={18} color={palette.inkSoft} />
+          <Icon as={CalendarDays} size={20} tone="ink-soft" />
         </Pressable>
 
         {isWeb ? (

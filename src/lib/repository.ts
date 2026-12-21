@@ -54,7 +54,7 @@ import type {
   UserProfile,
   UserProfileInput,
 } from '@/types';
-import { DEFAULT_CURRENCY } from '@/utils/ledger';
+import { DEFAULT_CURRENCY, sumSharedByEvent } from '@/utils/ledger';
 
 export interface LedgerData {
   contacts: Contact[];
@@ -164,6 +164,31 @@ export async function fetchLedgerData(): Promise<LedgerData> {
     // نسجّل السبب أولاً، وإلا صار الرجوع الصامت يخفي أخطاء حقيقية.
     noteServerFailure('تحميل الدفتر', error);
     return loadLocal();
+  }
+}
+
+/**
+ * إجمالي المصاريف الجماعية لكل مناسبة في استدعاء واحد (event_id → المجموع).
+ * عند التعذّر يرجع إلى النسخة المحلية، ولا يُسقط تحميل الدفتر.
+ */
+export async function fetchSharedTotalsByEvent(): Promise<Record<string, number>> {
+  const loadLocalTotals = async () =>
+    sumSharedByEvent(await readJson<SharedExpense[]>(STORAGE_KEYS.sharedExpenses, []));
+
+  if (!usesServerData()) return loadLocalTotals();
+
+  try {
+    const client = requireSupabase();
+    const { data, error } = await client
+      .from(TABLES.sharedExpenses)
+      .select('event_id, amount');
+    if (error) throw error;
+    return sumSharedByEvent(
+      (data ?? []) as Pick<SharedExpense, 'event_id' | 'amount'>[],
+    );
+  } catch (error) {
+    noteServerFailure('تحميل إجمالي مصاريف المناسبات', error);
+    return loadLocalTotals();
   }
 }
 
@@ -1468,6 +1493,22 @@ export async function createSplitBill(
 ): Promise<Transaction[]> {
   if (input.entries.length === 0) {
     throw new Error('لا مشاركين في القسمة.');
+  }
+
+  // المؤرشف للقراءة فقط: يُفحص قبل أي كتابة كي لا تُنشأ حركات جزئية.
+  const cachedContacts = await readJson<Contact[]>(STORAGE_KEYS.contacts, []);
+  const archivedIds = new Set(
+    cachedContacts.filter((c) => c.is_archived).map((c) => c.id),
+  );
+  if (input.entries.some((entry) => entry.contactId && archivedIds.has(entry.contactId))) {
+    throw new Error('الحساب مؤرشف، فلا يمكن تسجيل حركات عليه.');
+  }
+  if (input.event_id) {
+    const cachedEvents = await readJson<Event[]>(STORAGE_KEYS.events, []);
+    const host = cachedEvents.find((e) => e.id === input.event_id)?.host_contact_id;
+    if (host && archivedIds.has(host)) {
+      throw new Error('مضيف المناسبة مؤرشف، فلا يمكن تسجيل حركات عليها.');
+    }
   }
 
   // معرّف المجموعة يُولَّد مرّة: بدونه تبدو حركاتٍ متفرّقة وقع أن لها

@@ -27,6 +27,8 @@ import { formatDate, getNetTheme } from '@/utils/ledger';
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 type AddRoute = RouteProp<RootStackParamList, 'AddTransaction'>;
 
+const ARCHIVED_MESSAGE = 'الحساب مؤرشف، استعيده الأول عشان تسجّل عليه';
+
 /** حقل المبلغ من اليسار لليمين. `dir` يفهمه الويب، وليس ضمن أنواع TextInput. */
 const LTR_INPUT = { dir: 'ltr' };
 
@@ -39,7 +41,14 @@ const DIRECTION_OPTIONS = [
 export function AddTransactionScreen() {
   const navigation = useNavigation<Navigation>();
   const { params } = useRoute<AddRoute>();
-  const { contacts, events, totals, addTransaction, addSplitBill } = useLedger();
+  const {
+    contactsWithSummary,
+    archivedContacts,
+    events,
+    totals,
+    addTransaction,
+    addSplitBill,
+  } = useLedger();
 
   const [direction, setDirection] = useState<TransactionDirection>('OUT');
   const [contactId, setContactId] = useState<string | null>(
@@ -89,9 +98,24 @@ export function AddTransactionScreen() {
 
   const sortedContacts = useMemo(
     () =>
-      [...contacts].sort((a, b) => a.full_name.localeCompare(b.full_name, 'ar')),
-    [contacts],
+      [...contactsWithSummary].sort((a, b) =>
+        a.full_name.localeCompare(b.full_name, 'ar'),
+      ),
+    [contactsWithSummary],
   );
+
+  // الوصول لجهة مؤرشفة ممكن عبر معاملات التنقل (contactId)، لا عبر القائمة.
+  const selectedArchived =
+    contactId !== null && archivedContacts.some((c) => c.id === contactId);
+
+  // مناسبة مضيفها مؤرشف: تعديلها مسموح من شاشتها، أما حركة جديدة عليها فلا.
+  const eventHostId = eventId
+    ? (events.find((e) => e.id === eventId)?.host_contact_id ?? null)
+    : null;
+  const eventHostArchived =
+    eventHostId !== null && archivedContacts.some((c) => c.id === eventHostId);
+  const EVENT_HOST_ARCHIVED_MESSAGE =
+    'مضيف المناسبة مؤرشف، استعيده الأول عشان تسجّل عليها';
 
   const parsedAmount = Number(amount.replace(',', '.'));
   const amountValid = Number.isFinite(parsedAmount) && parsedAmount > 0;
@@ -101,7 +125,10 @@ export function AddTransactionScreen() {
       ? split
       : null;
   // القسمة تختار مشاركيها بنفسها، فلا تُطلب جهة اتصال واحدة معها.
-  const isValid = amountValid && (activeSplit !== null || contactId !== null);
+  const isValid =
+    amountValid &&
+    !eventHostArchived &&
+    (activeSplit !== null || (contactId !== null && !selectedArchived));
 
   /** معاينة أثر الحركة على الصافي: OUT يزيده، IN ينقصه. */
   const previewTheme = getNetTheme(direction === 'OUT' ? 1 : -1);
@@ -124,6 +151,10 @@ export function AddTransactionScreen() {
   }
 
   async function handleSave() {
+    if (selectedArchived && !activeSplit) {
+      reportError('تعذّر الحفظ', new Error(ARCHIVED_MESSAGE));
+      return;
+    }
     if (!isValid) return;
     setSaving(true);
     try {
@@ -178,7 +209,11 @@ export function AddTransactionScreen() {
           disabledReason={
             !amountValid
               ? 'أدخل مبلغاً أكبر من صفر لإكمال الحفظ'
-              : 'اختر جهة اتصال لإكمال الحفظ'
+              : eventHostArchived
+                ? EVENT_HOST_ARCHIVED_MESSAGE
+                : selectedArchived
+                  ? ARCHIVED_MESSAGE
+                  : 'اختر جهة اتصال لإكمال الحفظ'
           }
           loading={saving}
           size="lg"
@@ -304,6 +339,12 @@ export function AddTransactionScreen() {
             }
           />
         </View>
+
+        {selectedArchived ? (
+          <Text className="mb-2 text-right text-caption text-ink-soft">
+            {ARCHIVED_MESSAGE}
+          </Text>
+        ) : null}
 
         <Card variant="recess" padded={false} animate={false} className="p-2">
           {sortedContacts.length === 0 ? (

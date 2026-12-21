@@ -37,6 +37,7 @@ import {
   computeEventBalances,
   participantName,
   settleBalances,
+  splitArchivedBalances,
   splitEqually,
   totalEventSpend,
 } from '@/utils/split';
@@ -266,11 +267,25 @@ export function useAppAssistant(onRequestClose?: () => void): AppAssistant {
            * ما كتبه للتوّ. والإنشاء هنا ليس صامتاً: بطاقة التأكيد التي
            * وافق عليها قبل قليل تقول صراحةً إن جهة الاتصال جديدة.
            */
+          // المؤرشفون خارج المطابقة: التسجيل لا يصل لحساب مؤرشف، ولا يُنشأ
+          // له نسخة ثانية بنفس الاسم بالصدفة.
+          const activeContacts = contacts.filter((item) => !item.is_archived);
           const existing = matchByName(
-            contacts,
+            activeContacts,
             (item) => item.full_name,
             action.contactName,
           );
+
+          if (
+            !existing &&
+            matchByName(
+              archivedContacts,
+              (item) => item.full_name,
+              action.contactName,
+            )
+          ) {
+            return 'الحساب مؤرشف، استعيده الأول عشان تسجّل عليه';
+          }
 
           const contact =
             existing ?? (await addContact({ full_name: action.contactName }));
@@ -554,15 +569,27 @@ export function useAppAssistant(onRequestClose?: () => void): AppAssistant {
         contacts,
         userId,
       );
-      const settlements = settleBalances(balances);
+      // المؤرشف خارج الحساب: لا يدخل خطة التسوية، كما في دفتر المناسبة.
+      const archivedContactIds = new Set(
+        contacts.filter((contact) => contact.is_archived).map((c) => c.id),
+      );
+      const { active: activeBalances, archived: archivedBalances } =
+        splitArchivedBalances(balances, archivedContactIds);
+      const settlements = settleBalances(activeBalances);
+      const archivedNote =
+        archivedBalances.length > 0
+          ? ` (مؤرشف وخارج التسوية: ${archivedBalances.map((row) => row.name).join('، ')})`
+          : '';
       const head = `«${event.title}»: ${ledger.participants.length} مشارك، وإجمالي المصروفات ${formatAmount(total, DEFAULT_CURRENCY)}.`;
-      if (settlements.length === 0) return `${head} لا تسويات مطلوبة.`;
+      if (settlements.length === 0) {
+        return `${head} لا تسويات مطلوبة.${archivedNote}`;
+      }
       return `${head} التسوية: ${settlements
         .map(
           (row) =>
             `${row.fromName} يدفع لـ${row.toName} ${formatAmount(row.amount, DEFAULT_CURRENCY)}`,
         )
-        .join('، ')}.`;
+        .join('، ')}.${archivedNote}`;
     },
     [contacts, contactsWithSummary, events, totals, userId],
   );

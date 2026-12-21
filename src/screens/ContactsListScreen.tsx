@@ -1,6 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Archive, Plus, Search, UserPlus, X } from 'lucide-react-native';
+import { Plus, X } from 'lucide-react-native';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   Pressable,
@@ -14,8 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AlphabetIndex } from '@/components/AlphabetIndex';
 import { ContactRow } from '@/components/ContactRow';
 import { PressableScale } from '@/components/motion';
-import { Button, Field, IconButton, Paper } from '@/components/ui';
-import { palette } from '@/lib/palette';
+import { Button, Field, Icon, IconButton, Paper } from '@/components/ui';
 import type { RootStackParamList } from '@/navigation/types';
 import { useLedger } from '@/store/LedgerProvider';
 import type { ContactWithSummary } from '@/types';
@@ -120,7 +119,7 @@ export function ContactsListScreen() {
         <IconButton
           onPress={() => navigation.navigate('AddContact')}
           accessibilityLabel="إضافة جهة اتصال">
-          <Plus size={20} color={palette.ink} />
+          <Icon as={Plus} size={20} />
         </IconButton>
       </View>
 
@@ -131,7 +130,6 @@ export function ContactsListScreen() {
         onChangeText={setQuery}
         placeholder="ابحث بالاسم أو الهاتف"
         returnKeyType="search"
-        icon={<Search size={16} color={palette.inkSoft} />}
         trailing={
           query.length > 0 ? (
             <Pressable
@@ -139,7 +137,7 @@ export function ContactsListScreen() {
               accessibilityRole="button"
               accessibilityLabel="مسح البحث"
               hitSlop={10}>
-              <X size={16} color={palette.inkSoft} />
+              <Icon as={X} size={16} tone="ink-soft" />
             </Pressable>
           ) : null
         }
@@ -225,29 +223,21 @@ export function ContactsListScreen() {
               </Text>
             ) : showArchived ? (
               <EmptyState
-                icon={<Archive size={26} color={palette.inkSoft} />}
-                tone="muted"
                 title="لا توجد جهات مؤرشفة"
                 hint="تظهر هنا الحسابات التي سوّيتها وأرشفتها."
               />
             ) : filter === 'credit' ? (
               <EmptyState
-                icon={<UserPlus size={26} color={palette.credit} />}
-                tone="success"
                 title="لا أحد يدين لك حالياً"
                 hint="كل من دفعتَ لهم ردّوا ما عليهم."
               />
             ) : filter === 'debit' ? (
               <EmptyState
-                icon={<UserPlus size={26} color={palette.debit} />}
-                tone="danger"
                 title="لا شيء عليك لأحد"
                 hint="لا توجد واجبات مستحقّة عليك الآن."
               />
             ) : (
               <EmptyState
-                icon={<UserPlus size={26} color={palette.ink} />}
-                tone="primary"
                 title="ابدأ بإضافة أول جهة اتصال"
                 hint="بعدها يمكنك تسجيل النقوط والواجبات الخاصة بها."
                 action={
@@ -270,29 +260,16 @@ export function ContactsListScreen() {
 }
 
 interface EmptyStateProps {
-  icon: React.ReactNode;
   title: string;
   hint: string;
-  tone: 'primary' | 'success' | 'danger' | 'muted';
   action?: React.ReactNode;
 }
 
-const TONE_RING: Record<EmptyStateProps['tone'], string> = {
-  primary: 'bg-cover/15',
-  success: 'bg-credit/15',
-  danger: 'bg-debit/15',
-  muted: 'bg-rule/60',
-};
-
 /** حالة فارغة موحّدة: نغمتها تتبع المرشّح المختار. */
-function EmptyState({ icon, title, hint, tone, action }: EmptyStateProps) {
+function EmptyState({ title, hint, action }: EmptyStateProps) {
   return (
     <View className="mt-10 items-center">
-      <View
-        className={`h-14 w-14 items-center justify-center rounded-full ${TONE_RING[tone]}`}>
-        {icon}
-      </View>
-      <Text className="mt-3 text-center text-body font-sans-semibold text-ink">
+      <Text className="text-center text-body font-sans-semibold text-ink">
         {title}
       </Text>
       <Text className="mt-1 text-center text-caption text-ink-soft">

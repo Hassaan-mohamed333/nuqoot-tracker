@@ -1,12 +1,10 @@
 import * as ImagePicker from 'expo-image-picker';
 import type { LucideIcon } from 'lucide-react-native';
 import {
-  Camera,
   CloudOff,
   Download,
   FileText,
   Fingerprint,
-  ImagePlus,
   LogIn,
   LogOut,
   Mail,
@@ -640,7 +638,7 @@ export function ProfileScreen() {
       }>
       {authDisabled ? (
         <Card variant="recess" animate={false} className="gap-2 mb-4 flex-row items-center">
-          <CloudOff size={16} color={palette.warn} />
+          <Icon as={CloudOff} size={16} tone="warn" />
           <Text className="flex-1 text-right text-xs text-ink-soft">
             وضع محلي: بياناتك محفوظة على هذا الجهاز ولا تُرفع الصورة إلى الخادم.
           </Text>
@@ -685,7 +683,6 @@ export function ProfileScreen() {
             accessibilityLabel="اختيار صورة من الجهاز"
             activeScale={0.95}
             className="gap-2 min-h-[44px] flex-row items-center rounded-[8px] border border-rule-strong bg-card px-4">
-            <ImagePlus size={16} color={palette.ink} />
             <Text className="text-sm font-sans-semibold text-ink">
               اختيار صورة
             </Text>
@@ -700,7 +697,6 @@ export function ProfileScreen() {
               accessibilityLabel="التقاط صورة بالكاميرا"
               activeScale={0.95}
               className="gap-2 min-h-[44px] flex-row items-center rounded-[8px] border border-rule-strong bg-card px-4">
-              <Camera size={16} color={palette.ink} />
               <Text className="text-sm font-sans-semibold text-ink">التقاط</Text>
             </PressableScale>
           )}

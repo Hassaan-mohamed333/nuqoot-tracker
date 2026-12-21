@@ -1,4 +1,3 @@
-import { Sparkles } from 'lucide-react-native';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Text } from 'react-native';
 
@@ -7,7 +6,6 @@ import { AssistantModal } from '@/components/Assistant/AssistantModal';
 import { PressableScale } from '@/components/motion';
 import { useAppAssistant } from '@/hooks/useAppAssistant';
 import { isAssistantAvailable } from '@/lib/gemini';
-import { palette } from '@/lib/palette';
 
 /**
  * نافذة المساعد وسجلّ محادثته.
@@ -38,7 +36,6 @@ export function AssistantHeaderButton({ onPress }: { onPress: () => void }) {
       accessibilityLabel="فتح المساعد الذكي"
       activeScale={0.94}
       className="gap-2 flex-row items-center rounded-[8px] border border-rule-strong bg-card px-3 py-2">
-      <Sparkles size={14} color={palette.ink} />
       <Text className="text-caption font-sans-semibold text-ink">المساعد</Text>
     </PressableScale>
   );

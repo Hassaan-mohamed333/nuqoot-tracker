@@ -118,7 +118,7 @@ describe('مكوّن الصورة الرمزية', () => {
     assert.match(AVATAR, /const showImage = Boolean\(url\) && !failed/);
     // البديل: الحرف الأوّل أو أيقونة شخص.
     assert.match(AVATAR, /initialOf\(\{ profileName, metadataName \}\)/);
-    assert.match(AVATAR, /<User size=/);
+    assert.match(AVATAR, /<Icon as=\{User\}/);
   });
 
   test('رابط جديد يستحقّ محاولةً جديدة', () => {

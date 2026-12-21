@@ -15,6 +15,7 @@ import {
   deleteContact,
   deleteTransaction,
   fetchLedgerData,
+  fetchSharedTotalsByEvent,
   setContactArchived,
   setTransactionArchived,
   updateContact,
@@ -59,10 +60,17 @@ interface LedgerContextValue {
   transactions: Transaction[];
   /** الحركات المؤرشفة، لشاشة الأرشيف. */
   archivedTransactions: Transaction[];
+  /**
+   * كل حركات الحسابات المؤرشفة (النشطة قبل أرشفة صاحبها والمؤرشفة منها):
+   * هي ما يُحذف مع الحساب في الحذف النهائي، فمنها يُعدّ التحذير.
+   */
+  archivedContactTransactions: Transaction[];
   /** جهات الاتصال النشطة مع ملخص كل واحدة (بدون المؤرشفة). */
   contactsWithSummary: ContactWithSummary[];
   /** جهات الاتصال المؤرشفة مع ملخصاتها. */
   archivedContacts: ContactWithSummary[];
+  /** مجموع المصاريف الجماعية لكل مناسبة (event_id → المجموع). */
+  sharedTotalsByEvent: Record<string, number>;
   /** أقسام مرتبة أبجدياً لعرضها في SectionList (النشطة فقط). */
   sections: ContactSection[];
   /** الملخص الإجمالي لكل الحركات. */
@@ -74,6 +82,12 @@ interface LedgerContextValue {
   addContact: (input: NewContactInput) => Promise<Contact>;
   addEvent: (input: NewEventInput) => Promise<Event>;
   addTransaction: (input: NewTransactionInput) => Promise<Transaction>;
+  /** يسجّل حركة عكسية بقيمة الرصيد المتبقي (net = الصادر − الوارد). */
+  settleContact: (
+    contactId: string,
+    net: number,
+    currency?: string,
+  ) => Promise<Transaction>;
   /** يسجّل فاتورة مقسومة: حركة لكل مشارك. */
   addSplitBill: (input: SplitBillInput) => Promise<Transaction[]>;
   /** يعدّل حركة قائمة؛ الحقول الغائبة تبقى كما هي. */
@@ -102,6 +116,9 @@ interface LedgerContextValue {
   getEventById: (eventId: string) => Event | undefined;
 }
 
+/** وصف حركة التسوية العكسية. */
+export const SETTLEMENT_NOTE = 'تسوية وإغلاق الحساب';
+
 const LedgerContext = createContext<LedgerContextValue | null>(null);
 
 export function LedgerProvider({ children }: { children: React.ReactNode }) {
@@ -109,6 +126,9 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
   const [allTransactions, setTransactions] = useState<Transaction[]>([]);
+  const [sharedTotalsByEvent, setSharedTotalsByEvent] = useState<
+    Record<string, number>
+  >({});
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(true);
 
@@ -129,6 +149,7 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
       setEvents(data.events);
       setTransactions(data.transactions);
       setOffline(data.offline);
+      setSharedTotalsByEvent(await fetchSharedTotalsByEvent());
     } finally {
       setLoading(false);
     }
@@ -151,13 +172,69 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
     return saved;
   }, []);
 
-  const addTransaction = useCallback(async (input: NewTransactionInput) => {
-    const saved = await createTransaction(input);
-    setTransactions((current) => [saved, ...current]);
-    return saved;
-  }, []);
+  /**
+   * حارس المؤرشف: للقراءة فقط، لا كتابة جديدة من أي مسار.
+   * يرمي لو أي جهة في `contactIds` مؤرشفة، أو لو المناسبة مضيفها مؤرشف
+   * (تعديل المناسبة نفسها مسموح من شاشتها، أما حركة جديدة عليها فلا).
+   */
+  const assertNotArchived = useCallback(
+    (contactIds: readonly (string | null | undefined)[], eventId?: string | null) => {
+      if (
+        contactIds.some(
+          (id) => id && contacts.some((c) => c.id === id && c.is_archived),
+        )
+      ) {
+        throw new Error('الحساب مؤرشف، فلا يمكن تسجيل حركات عليه.');
+      }
+      const event = eventId ? events.find((e) => e.id === eventId) : undefined;
+      if (
+        event?.host_contact_id &&
+        contacts.some((c) => c.id === event.host_contact_id && c.is_archived)
+      ) {
+        throw new Error('مضيف المناسبة مؤرشف، فلا يمكن تسجيل حركات عليها.');
+      }
+    },
+    [contacts, events],
+  );
+
+  const addTransaction = useCallback(
+    async (input: NewTransactionInput) => {
+      assertNotArchived([input.contact_id], input.event_id);
+      const saved = await createTransaction(input);
+      setTransactions((current) => [saved, ...current]);
+      return saved;
+    },
+    [assertNotArchived],
+  );
+
+  /**
+   * يسجّل حركة عكسية بقيمة الرصيد المتبقي فيصير صفراً، والحساب نشط.
+   * net = الصادر − الوارد؛ موجب (دائن) يُصفَّر بحركة IN «استلمت»،
+   * وسالب (مدين) بحركة OUT «دفعت».
+   */
+  const settleContact = useCallback(
+    async (contactId: string, net: number, currency?: string) => {
+      const amount = Math.round(Math.abs(net) * 100) / 100;
+      if (amount === 0) {
+        throw new Error('الرصيد صفر، لا شيء لتسويته.');
+      }
+      return addTransaction({
+        contact_id: contactId,
+        event_id: null,
+        direction: net > 0 ? 'IN' : 'OUT',
+        amount,
+        currency,
+        note: SETTLEMENT_NOTE,
+      });
+    },
+    [addTransaction],
+  );
 
   const addSplitBill = useCallback(async (input: SplitBillInput) => {
+    assertNotArchived(
+      input.entries.map((entry) => entry.contactId),
+      input.event_id,
+    );
     const saved = await createSplitBill(input);
     setTransactions((current) => [...saved, ...current]);
     // الأسماء الجديدة أُنشئت جهاتِ اتصال داخل المستودع، فنعيد القراءة
@@ -166,10 +243,21 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
       await refresh();
     }
     return saved;
-  }, [refresh]);
+  }, [assertNotArchived, refresh]);
 
   const editTransaction = useCallback(
     async (transactionId: string, updates: TransactionPatch) => {
+      // حركة شخص مؤرشف للقراءة فقط، ولا تُنقل حركة إلى مناسبة مضيفها مؤرشف.
+      const target = allTransactions.find((row) => row.id === transactionId);
+      if (
+        target &&
+        contacts.some((c) => c.id === target.contact_id && c.is_archived)
+      ) {
+        throw new Error('الحساب مؤرشف، فلا يمكن تعديل حركاته.');
+      }
+      if (updates.event_id && updates.event_id !== target?.event_id) {
+        assertNotArchived([], updates.event_id);
+      }
       const saved = await updateTransaction(transactionId, updates);
       // استبدال الصف في المصفوفة يكفي: `allWithSummary` و`totals` مشتقّان
       // منها عبر useMemo، فالأرصدة تُحسب من جديد في نفس التصيير بلا تحديث
@@ -179,7 +267,7 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
       );
       return saved;
     },
-    [],
+    [allTransactions, contacts, assertNotArchived],
   );
 
   const removeTransaction = useCallback(async (transactionId: string) => {
@@ -254,15 +342,37 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
     [],
   );
 
-  /** الفصل مرّة واحدة، وكل ما بعده مشتقّ منه. */
+  /*
+   * الفصل مرّة واحدة، وكل ما بعده مشتقّ منه. القاعدة: الحساب المؤرشف خارج
+   * الحساب بالكامل، فحركاته لا تدخل `transactions` ولا `totals` ولا ملخّص
+   * صفّه ولا «آخر الحركات» ولا عدّادها. الاستعادة تعيد حركاته فوراً لأن كل
+   * شيء مشتقّ من `allTransactions` و`contacts`.
+   */
+  const archivedContactIds = useMemo(
+    () =>
+      new Set(
+        contacts.filter((contact) => contact.is_archived).map((c) => c.id),
+      ),
+    [contacts],
+  );
+
   const transactions = useMemo(
-    () => allTransactions.filter((row) => !row.is_archived),
-    [allTransactions],
+    () =>
+      allTransactions.filter(
+        (row) => !row.is_archived && !archivedContactIds.has(row.contact_id),
+      ),
+    [allTransactions, archivedContactIds],
   );
 
   const archivedTransactions = useMemo(
     () => allTransactions.filter((row) => row.is_archived),
     [allTransactions],
+  );
+
+  const archivedContactTransactions = useMemo(
+    () =>
+      allTransactions.filter((row) => archivedContactIds.has(row.contact_id)),
+    [allTransactions, archivedContactIds],
   );
 
   const allWithSummary = useMemo(
@@ -285,21 +395,8 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
     [contactsWithSummary],
   );
 
-  // الإجماليات تتجاهل المؤرشفين: حساباتهم مسوّاة ولا تؤثر على الوضع الحالي.
-  const activeContactIds = useMemo(
-    () => new Set(contactsWithSummary.map((contact) => contact.id)),
-    [contactsWithSummary],
-  );
-
-  const totals = useMemo(
-    () =>
-      summarize(
-        transactions.filter((transaction) =>
-          activeContactIds.has(transaction.contact_id),
-        ),
-      ),
-    [transactions, activeContactIds],
-  );
+  // `transactions` هي المجموعة النشطة أصلاً، فالإجماليات منها مباشرة.
+  const totals = useMemo(() => summarize(transactions), [transactions]);
 
   const value = useMemo<LedgerContextValue>(
     () => ({
@@ -307,8 +404,10 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
       events,
       transactions,
       archivedTransactions,
+      archivedContactTransactions,
       contactsWithSummary,
       archivedContacts,
+      sharedTotalsByEvent,
       sections,
       totals,
       loading,
@@ -317,6 +416,7 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
       addContact,
       addEvent,
       addTransaction,
+      settleContact,
       addSplitBill,
       editTransaction,
       removeTransaction,
@@ -349,9 +449,11 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
       events,
       transactions,
       archivedTransactions,
+      archivedContactTransactions,
       allWithSummary,
       contactsWithSummary,
       archivedContacts,
+      sharedTotalsByEvent,
       sections,
       totals,
       loading,
@@ -360,6 +462,7 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
       addContact,
       addEvent,
       addTransaction,
+      settleContact,
       addSplitBill,
       editTransaction,
       removeTransaction,

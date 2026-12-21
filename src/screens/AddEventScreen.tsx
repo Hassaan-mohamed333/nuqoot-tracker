@@ -9,6 +9,7 @@ import { reportError } from '@/lib/alerts';
 import type { RootStackParamList } from '@/navigation/types';
 import { useLedger } from '@/store/LedgerProvider';
 import type { EventType } from '@/types';
+import { toLocalNoon } from '@/utils/ledger';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 type AddEventRoute = RouteProp<RootStackParamList, 'AddEvent'>;
@@ -22,11 +23,13 @@ const EVENT_TYPES: { key: EventType; label: string }[] = [
   { key: 'other', label: 'أخرى' },
 ];
 
+const ARCHIVED_MESSAGE = 'الحساب مؤرشف، استعيده الأول عشان تسجّل عليه';
+
 /** شاشة إضافة مناسبة جديدة. */
 export function AddEventScreen() {
   const navigation = useNavigation<Navigation>();
   const { params } = useRoute<AddEventRoute>();
-  const { contacts, addEvent, editEvent, getEventById } = useLedger();
+  const { contactsWithSummary, archivedContacts, addEvent, editEvent, getEventById } = useLedger();
 
   /** وضع التعديل: المناسبة القائمة، أو undefined للإنشاء. */
   const editingId = params?.eventId;
@@ -48,11 +51,20 @@ export function AddEventScreen() {
 
   const sortedContacts = useMemo(
     () =>
-      [...contacts].sort((a, b) => a.full_name.localeCompare(b.full_name, 'ar')),
-    [contacts],
+      [...contactsWithSummary].sort((a, b) =>
+        a.full_name.localeCompare(b.full_name, 'ar'),
+      ),
+    [contactsWithSummary],
   );
 
-  const isValid = title.trim().length >= 2;
+  // مضيف مؤرشف جاء من معاملات التنقل. في التعديل نسمح بمضيف المناسبة
+  // الحالي كما هو، ونمنع اختيار مؤرشف جديد.
+  const hostArchived =
+    hostContactId !== null &&
+    hostContactId !== existing?.host_contact_id &&
+    archivedContacts.some((c) => c.id === hostContactId);
+
+  const isValid = title.trim().length >= 2 && !hostArchived;
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -69,7 +81,7 @@ export function AddEventScreen() {
           title,
           event_type: eventType,
           host_contact_id: hostContactId,
-          event_date: eventDate.toISOString(),
+          event_date: toLocalNoon(eventDate),
           location,
           notes,
         });
@@ -81,7 +93,7 @@ export function AddEventScreen() {
         title,
         event_type: eventType,
         host_contact_id: hostContactId,
-        event_date: eventDate.toISOString(),
+        event_date: toLocalNoon(eventDate),
         location,
         notes,
       });
@@ -106,7 +118,13 @@ export function AddEventScreen() {
           onPress={() => void handleSave()}
           disabled={!isValid || saving}
           loading={saving}
-          disabledReason={!isValid ? 'اكتب عنوان المناسبة (حرفان على الأقل) لإكمال الحفظ' : undefined}
+          disabledReason={
+            hostArchived
+              ? ARCHIVED_MESSAGE
+              : !isValid
+                ? 'اكتب عنوان المناسبة (حرفان على الأقل) لإكمال الحفظ'
+                : undefined
+          }
           size="lg"
         />
       }>
@@ -162,6 +180,11 @@ export function AddEventScreen() {
       <Text className="mb-2 mt-6 text-right font-sans-medium text-label text-ink-soft">
         صاحب المناسبة (اختياري)
       </Text>
+      {hostArchived ? (
+        <Text className="mb-2 text-right text-caption text-ink-soft">
+          {ARCHIVED_MESSAGE}
+        </Text>
+      ) : null}
       <Card padded={false} animate={false} className="p-2">
         <RadioRow
           label="بدون تحديد"

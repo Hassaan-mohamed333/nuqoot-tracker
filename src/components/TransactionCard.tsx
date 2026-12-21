@@ -1,16 +1,12 @@
 import {
   ArrowDownLeft,
   ArrowUpRight,
-  CalendarDays,
-  Pencil,
-  Trash2,
 } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { Amount } from '@/components/ui/Amount';
 import { Icon } from '@/components/ui/Icon';
-import { palette } from '@/lib/palette';
 import type { Transaction } from '@/types';
 import { formatDate } from '@/utils/ledger';
 
@@ -45,7 +41,6 @@ export function TransactionCard({
   const DirectionIcon = isIncoming ? ArrowDownLeft : ArrowUpRight;
   const chipBg = isIncoming ? 'bg-debit/10' : 'bg-cover/15';
   // دلالي لا جمالي: الوارد يزيد ما عليّ (أحمر)، والصادر يزيد ما لي (أخضر).
-  const iconColor = isIncoming ? palette.debit : palette.credit;
 
   return (
     <View
@@ -57,7 +52,7 @@ export function TransactionCard({
         </View>
       ) : (
         <View className={`h-10 w-10 items-center justify-center rounded-full ${chipBg}`}>
-          <DirectionIcon size={20} color={iconColor} />
+          <Icon as={DirectionIcon} size={20} tone={isIncoming ? 'debit' : 'credit'} />
         </View>
       )}
 
@@ -76,7 +71,6 @@ export function TransactionCard({
         </Text>
         {!row && eventTitle ? (
           <View className="gap-1 mt-1 flex-row items-center">
-            <CalendarDays size={12} color={palette.inkSoft} />
             <Text numberOfLines={1} className="text-right text-xs text-ink-soft">
               {eventTitle}
             </Text>
@@ -108,7 +102,6 @@ export function TransactionCard({
               accessibilityLabel="تعديل الحركة"
               hitSlop={8}
               className="gap-2 h-8 flex-row items-center rounded-[8px] bg-recess px-3">
-              <Pencil size={14} color={palette.inkSoft} />
               <Text className="text-caption font-sans-semibold text-ink-soft">تعديل</Text>
             </Pressable>
           ) : null}
@@ -119,7 +112,6 @@ export function TransactionCard({
               accessibilityLabel="حذف الحركة"
               hitSlop={8}
               className="gap-2 h-8 flex-row items-center rounded-[8px] bg-debit/10 px-3">
-              <Trash2 size={14} color={palette.debit} />
               <Text className="text-caption font-sans-semibold text-debit">أرشفة</Text>
             </Pressable>
           ) : null}

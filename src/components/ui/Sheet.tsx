@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MOTION } from '@/components/motion';
 import '@/components/motion/animated';
-import { palette } from '@/lib/palette';
+import { Icon } from './Icon';
 
 interface SheetProps {
   visible: boolean;
@@ -69,7 +69,7 @@ export function Sheet({
                   accessibilityRole="button"
                   accessibilityLabel="إغلاق"
                   hitSlop={10}>
-                  <X size={20} color={palette.inkSoft} />
+                  <Icon as={X} size={20} tone="ink-soft" />
                 </Pressable>
               ) : null}
             </View>

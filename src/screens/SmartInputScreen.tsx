@@ -13,8 +13,7 @@ import { Platform, Pressable, Text, View } from 'react-native';
 import { notify, reportError } from '@/lib/alerts';
 import { smartParse } from '@/lib/ai';
 import { readLocalFile } from '@/lib/files';
-import { Amount, Button, Card, Field, Screen } from '@/components/ui';
-import { palette } from '@/lib/palette';
+import { Amount, Button, Card, Field, Icon, Screen } from '@/components/ui';
 import type { RootStackParamList } from '@/navigation/types';
 import { useLedger } from '@/store/LedgerProvider';
 import { formatAmount } from '@/utils/ledger';
@@ -198,9 +197,9 @@ export function SmartInputScreen() {
             recording ? 'bg-debit' : 'border border-rule-strong bg-card'
           }`}>
           {recording ? (
-            <Square size={20} color={palette.card} />
+            <Icon as={Square} size={20} tone="card" />
           ) : (
-            <Mic size={20} color={palette.ink} />
+            <Icon as={Mic} size={20} />
           )}
         </Pressable>
 

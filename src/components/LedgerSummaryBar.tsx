@@ -1,4 +1,3 @@
-import { Scale, TrendingDown, TrendingUp } from 'lucide-react-native';
 import React from 'react';
 import { Text, View } from 'react-native';
 
@@ -20,10 +19,6 @@ interface LedgerSummaryBarProps {
   variant?: 'hero' | 'compact';
 }
 
-function statusIcon(status: LedgerSummary['status']) {
-  return status === 'credit' ? TrendingUp : status === 'debit' ? TrendingDown : Scale;
-}
-
 /** ختم الحالة في بطاقة الرصيد. */
 const STATUS_STAMP: Record<LedgerStatus, { label: string; tone: StampTone }> = {
   credit: { label: 'لك', tone: 'credit' },
@@ -37,7 +32,6 @@ export function LedgerSummaryBar({
   variant = 'hero',
 }: LedgerSummaryBarProps) {
   const theme = getStatusTheme(summary.status);
-  const StatusIcon = statusIcon(summary.status);
 
   if (variant === 'compact') {
     return (
@@ -46,10 +40,6 @@ export function LedgerSummaryBar({
         accessibilityLabel={`${formatNet(summary.net, summary.currency)}، ${describeNet(summary)}`}
         className="flex-row items-center justify-between rounded-none border border-rule-strong bg-card px-4 py-3">
         <View className="gap-3 flex-row items-center">
-          <View
-            className={`h-9 w-9 items-center justify-center rounded-full ${theme.bgClass}`}>
-            <StatusIcon size={18} color={theme.color} />
-          </View>
           <View>
             <Amount
               value={summary.net}

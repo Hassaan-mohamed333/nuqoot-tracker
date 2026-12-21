@@ -2,12 +2,10 @@ import type { RouteProp } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
-  Archive,
+  Check,
   MoreHorizontal,
   ArchiveRestore,
   CloudOff,
-  Pencil,
-  Phone,
   Plus,
   Trash2,
   TriangleAlert,
@@ -30,12 +28,12 @@ import { NetBalanceBadge } from '@/components/NetBalanceBadge';
 import { TransactionCard } from '@/components/TransactionCard';
 import { TransactionEditSheet } from '@/components/TransactionEditSheet';
 import { useContactLedger } from '@/hooks/useContactLedger';
-import { Card, Sheet } from '@/components/ui';
+import { Card, Icon, Sheet } from '@/components/ui';
 import { palette } from '@/lib/palette';
 import type { RootStackParamList } from '@/navigation/types';
-import { useLedger } from '@/store/LedgerProvider';
+import { SETTLEMENT_NOTE, useLedger } from '@/store/LedgerProvider';
 import type { Transaction, TransactionDirection } from '@/types';
-import { formatAmount, summarize } from '@/utils/ledger';
+import { emptySummary, formatAmount, summarize } from '@/utils/ledger';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 type ProfileRoute = RouteProp<RootStackParamList, 'ContactProfile'>;
@@ -47,6 +45,9 @@ const FILTERS: { key: Filter; label: string }[] = [
   { key: 'OUT', label: 'دفعت' },
   { key: 'IN', label: 'استلمت' },
 ];
+
+const ARCHIVED_ADD_REASON =
+  'الحساب مؤرشف وخارج الدفتر، فلا يمكن تسجيل حركات عليه. استعده أولاً من قائمة ⋯.';
 
 /** ملف جهة الاتصال: الرصيد، سجل الحركات (وارد/صادر)، والمناسبات المرتبطة. */
 export function ContactProfileScreen() {
@@ -74,6 +75,7 @@ export function ContactProfileScreen() {
   const {
     getContactById,
     setArchived,
+    settleContact,
     editTransaction,
     setTransactionArchivedState,
     editContact,
@@ -84,7 +86,14 @@ export function ContactProfileScreen() {
   const transactions = useMemo(() => data?.transactions ?? [], [data]);
   const events = useMemo(() => data?.events ?? [], [data]);
 
-  const summary = useMemo(() => summarize(transactions), [transactions]);
+  const isArchived = contact?.is_archived ?? false;
+
+  // المؤرشف خارج الحساب: حركاته تُعرض سجلاً للقراءة، وأرقامه صفر كما في
+  // الرئيسية والقائمة. الاستعادة تُرجع الأرقام لأن الملخّص مشتقّ هنا.
+  const summary = useMemo(
+    () => (isArchived ? emptySummary() : summarize(transactions)),
+    [isArchived, transactions],
+  );
 
   const eventTitles = useMemo(
     () => new Map(events.map((event) => [event.id, event.title])),
@@ -99,26 +108,34 @@ export function ContactProfileScreen() {
     [filter, transactions],
   );
 
-  const isArchived = contact?.is_archived ?? false;
-  // التسوية متاحة فقط عند صافي صفر: لا حقوق معلّقة في الاتجاهين.
-  const canSettle =
-    !isArchived && summary.net === 0 && summary.transactionCount > 0;
+  // الرصيد مقرَّباً لخانتين كما يُخزَّن، حتى لا يخدعنا فتات الفاصلة العائمة.
+  const net = Math.round(summary.net * 100) / 100;
+  // التسوية لرصيد غير صفري فقط؛ الصفري يُؤرشف مباشرة.
+  const canSettle = !isArchived && net !== 0;
+  const netText = formatAmount(Math.abs(net), summary.currency);
 
-  async function confirmArchive() {
-    if (!contact) return;
+  // التسوية وحدها: تُسجَّل الحركة العكسية والحساب يبقى نشطاً. الأرشفة إجراء منفصل.
+  async function confirmSettle() {
+    if (!contact || net === 0) return;
+    const reverse = net > 0 ? 'استلمت' : 'دفعت';
+    const owed =
+      net > 0
+        ? `${contact.full_name} عليه لك ${netText}`
+        : `عليك لـ${contact.full_name} ${netText}`;
     const approved = await confirmAction({
-      title: 'تسوية وأرشفة',
-      message: `سيتم إخفاء ${contact.full_name} من القائمة النشطة. الحركات تبقى محفوظة ويمكن الاستعادة في أي وقت.`,
-      confirmLabel: 'تسوية وأرشفة',
+      title: 'تسوية فقط',
+      message: `${owed}.\nسيُسجَّل حركة «${reverse}» بمبلغ ${netText} بوصف «${SETTLEMENT_NOTE}» فيصير الرصيد صفراً. يبقى الحساب نشطاً، ويمكنك أرشفته بعدها إن أردت.`,
+      confirmLabel: `تسجيل ${reverse} ${netText}`,
     });
     if (!approved) return;
 
     try {
-      await setArchived(contact.id, true);
-      navigation.goBack();
+      await settleContact(contact.id, net, summary.currency);
     } catch (error) {
-      reportError('تعذّر الأرشفة', error);
+      reportError('تعذّرت التسوية', error);
+      return;
     }
+    await refresh();
   }
 
   /*
@@ -171,15 +188,19 @@ export function ContactProfileScreen() {
     if (!contact) return;
 
     const count = transactions.length;
+    const pending =
+      net !== 0
+        ? `\nالرصيد ${netText} سيبقى معلّقاً ولن يُسجَّل له سداد. الأفضل أن تختار «تسوية فقط» أولاً ثم ترجع للأرشفة.`
+        : '';
     const message =
       count > 0
-        ? `سيُنقل ${contact.full_name} و${count} حركة في دفتره إلى الأرشيف، ويخرجون من أرصدتك. يمكنك استعادتهم في أي وقت، أو حذفهم نهائياً من شاشة الأرشيف.`
-        : `سيُنقل ${contact.full_name} إلى الأرشيف. يمكنك استعادته في أي وقت.`;
+        ? `سيُؤرشف ${contact.full_name} و${count} حركة في دفتره، ويخرجون من أرصدتك. يمكنك استعادتهم في أي وقت، أو حذفهم نهائياً من شاشة الأرشيف.${pending}`
+        : `سيُؤرشف ${contact.full_name}. يمكنك استعادته في أي وقت.${pending}`;
 
     const approved = await confirmAction({
-      title: 'نقل إلى الأرشيف',
+      title: 'أرشفة الحساب',
       message,
-      confirmLabel: 'نقل إلى الأرشيف',
+      confirmLabel: 'أرشفة الحساب',
     });
     if (!approved) return;
 
@@ -224,7 +245,7 @@ export function ContactProfileScreen() {
         }>
         {error ? (
           <Card variant="recess" animate={false} className="gap-2 mb-3 flex-row items-center">
-            <TriangleAlert size={16} color={palette.debit} />
+            <Icon as={TriangleAlert} size={16} tone="debit" />
             <Text className="flex-1 text-right text-xs text-debit">
               {error}
             </Text>
@@ -237,7 +258,7 @@ export function ContactProfileScreen() {
           </Card>
         ) : data?.offline ? (
           <Card variant="recess" animate={false} className="gap-2 mb-3 flex-row items-center">
-            <CloudOff size={16} color={palette.warn} />
+            <Icon as={CloudOff} size={16} tone="warn" />
             <Text className="flex-1 text-right text-xs text-ink-soft">
               تُعرض نسخة محفوظة على الجهاز.
             </Text>
@@ -258,14 +279,19 @@ export function ContactProfileScreen() {
           </Text>
 
           {contact.phone ? (
-            <View className="gap-1 mt-1 flex-row items-center">
-              <Phone size={13} color={palette.inkSoft} />
-              <Text className="text-xs text-ink-soft">{contact.phone}</Text>
-            </View>
+            <Text className="mt-1 text-xs text-ink-soft">{contact.phone}</Text>
           ) : null}
 
           <View className="mt-3">
-            <NetBalanceBadge summary={summary} size="lg" />
+            {isArchived ? (
+              <View className="rounded-[8px] bg-rule/60 px-3 py-1">
+                <Text className="text-caption font-sans-semibold text-ink-soft">
+                  مؤرشف
+                </Text>
+              </View>
+            ) : (
+              <NetBalanceBadge summary={summary} size="lg" />
+            )}
           </View>
 
           {/* إجراء رئيسي واحد وثانوي واحد؛ الباقي (تسوية، أرشفة، استعادة)
@@ -275,9 +301,13 @@ export function ContactProfileScreen() {
               onPress={() =>
                 navigation.navigate('AddTransaction', { contactId: contact.id })
               }
+              disabled={isArchived}
               accessibilityRole="button"
-              className="gap-2 h-12 flex-1 flex-row items-center justify-center rounded-[8px] border border-cover-deep/70 bg-cover">
-              <Plus size={18} color={palette.onCover} />
+              accessibilityState={{ disabled: isArchived }}
+              className={`gap-2 h-12 flex-1 flex-row items-center justify-center rounded-[8px] border border-cover-deep/70 bg-cover ${
+                isArchived ? 'opacity-40' : ''
+              }`}>
+              <Icon as={Plus} size={20} tone="cover-fg" />
               <Text className="text-sm font-sans-semibold text-cover-fg">
                 إضافة حركة
               </Text>
@@ -288,7 +318,6 @@ export function ContactProfileScreen() {
               accessibilityRole="button"
               accessibilityLabel="تعديل بيانات جهة الاتصال"
               className="gap-2 h-12 flex-row items-center rounded-[8px] border border-rule-strong bg-card px-4">
-              <Pencil size={15} color={palette.ink} />
               <Text className="text-sm font-sans-semibold text-ink">تعديل</Text>
             </Pressable>
 
@@ -297,16 +326,14 @@ export function ContactProfileScreen() {
               accessibilityRole="button"
               accessibilityLabel="المزيد من الإجراءات"
               className="h-12 w-12 items-center justify-center rounded-full border border-rule-strong bg-card">
-              <MoreHorizontal size={20} color={palette.ink} />
+              <Icon as={MoreHorizontal} size={20} />
             </Pressable>
           </View>
 
           {isArchived ? (
-            <View className="mt-3 rounded-[8px] bg-rule/60 px-3 py-1">
-              <Text className="text-caption font-sans-semibold text-ink-soft">
-                مؤرشف — الحساب مسوّى
-              </Text>
-            </View>
+            <Text className="mt-2 text-center text-caption text-ink-soft">
+              {ARCHIVED_ADD_REASON}
+            </Text>
           ) : null}
         </Card>
 
@@ -378,8 +405,12 @@ export function ContactProfileScreen() {
                     contactId: contact.id,
                   })
                 }
+                disabled={isArchived}
                 accessibilityRole="button"
-                className="mt-3 rounded-[8px] bg-cover px-5 py-2">
+                accessibilityState={{ disabled: isArchived }}
+                className={`mt-3 rounded-[8px] bg-cover px-5 py-2 ${
+                  isArchived ? 'opacity-40' : ''
+                }`}>
                 <Text className="text-sm font-sans-semibold text-cover-fg">
                   تسجيل أول حركة
                 </Text>
@@ -430,20 +461,9 @@ export function ContactProfileScreen() {
       />
 
       <Sheet visible={menuOpen} onClose={() => setMenuOpen(false)} title="إجراءات الحساب">
-        {canSettle ? (
-          <MenuRow
-            icon={<Archive size={20} color={palette.ink} />}
-            label="تسوية وأرشفة"
-            hint="الرصيد صفر: انقل الحساب إلى الأرشيف"
-            onPress={() => {
-              setMenuOpen(false);
-              void confirmArchive();
-            }}
-          />
-        ) : null}
         {isArchived ? (
           <MenuRow
-            icon={<ArchiveRestore size={20} color={palette.ink} />}
+            icon={<Icon as={ArchiveRestore} size={20} />}
             label="استعادة"
             hint="أعد الحساب إلى القائمة"
             onPress={() => {
@@ -451,17 +471,35 @@ export function ContactProfileScreen() {
               void restore();
             }}
           />
-        ) : null}
-        <MenuRow
-          icon={<Trash2 size={20} color={palette.debit} />}
-          label="نقل الحساب إلى الأرشيف"
-          hint="يخرج من القوائم ويمكن استعادته لاحقاً"
-          danger
-          onPress={() => {
-            setMenuOpen(false);
-            void confirmArchiveContact();
-          }}
-        />
+        ) : (
+          <>
+            {canSettle ? (
+              <MenuRow
+                icon={<Icon as={Check} size={20} />}
+                label="تسوية فقط (مقترح)"
+                hint={`سجّل حركة عكسية بمبلغ ${netText} ليصير الرصيد صفراً، والحساب يبقى نشطاً`}
+                onPress={() => {
+                  setMenuOpen(false);
+                  void confirmSettle();
+                }}
+              />
+            ) : null}
+            <MenuRow
+              icon={<Icon as={Trash2} size={20} tone="debit" />}
+              label="أرشفة الحساب"
+              hint={
+                canSettle
+                  ? `الرصيد ${netText} سيبقى معلّقاً؛ الأفضل التسوية أولاً`
+                  : 'يخرج من القوائم ويمكن استعادته لاحقاً'
+              }
+              danger
+              onPress={() => {
+                setMenuOpen(false);
+                void confirmArchiveContact();
+              }}
+            />
+          </>
+        )}
       </Sheet>
     </SafeAreaView>
   );

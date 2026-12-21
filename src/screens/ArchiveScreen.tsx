@@ -31,7 +31,7 @@ export function ArchiveScreen() {
     removeTransaction,
     setArchived,
     removeContact,
-    transactions,
+    archivedContactTransactions,
   } = useLedger();
 
   const [busy, setBusy] = useState<string | null>(null);
@@ -92,9 +92,9 @@ export function ArchiveScreen() {
     // العدد في التحذير لا شرحٌ عام: «ستُحذف المعاملات المرتبطة» لا تقول
     // للمستخدم حجم ما يخسره، و«٧ حركات» تقوله. والعدّ يشمل المؤرشفة
     // منها، فهي تذهب مع صاحبها أيضاً.
-    const count =
-      transactions.filter((row) => row.contact_id === contact.id).length +
-      archivedTransactions.filter((row) => row.contact_id === contact.id).length;
+    const count = archivedContactTransactions.filter(
+      (row) => row.contact_id === contact.id,
+    ).length;
 
     const approved = await confirmAction({
       title: 'حذف نهائي',

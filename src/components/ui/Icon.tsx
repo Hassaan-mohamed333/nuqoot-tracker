@@ -12,6 +12,8 @@ const TONES = {
   'cover-fg': palette.onCover,
   credit: palette.credit,
   debit: palette.debit,
+  card: palette.card,
+  warn: palette.warn,
   margin: palette.margin,
 } as const;
 

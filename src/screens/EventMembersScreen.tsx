@@ -1,6 +1,6 @@
 import type { RouteProp } from '@react-navigation/native';
 import { useFocusEffect, useRoute } from '@react-navigation/native';
-import { Copy, Link2, Share2, Trash2, UserMinus } from 'lucide-react-native';
+import { UserMinus } from 'lucide-react-native';
 import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 
-import { Avatar, Button, Card, SegmentedControl } from '@/components/ui';
+import { Avatar, Button, Card, Icon, SegmentedControl } from '@/components/ui';
 import { confirmAction, notify, reportError } from '@/lib/alerts';
 import { inviteBaseUrl } from '@/lib/appLinks';
 import { palette } from '@/lib/palette';
@@ -238,7 +238,7 @@ export function EventMembersScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={`إزالة ${name}`}
                     hitSlop={8}>
-                    <UserMinus size={18} color={palette.debit} />
+                    <Icon as={UserMinus} size={20} tone="debit" />
                   </Pressable>
                 ) : null}
               </View>
@@ -261,7 +261,6 @@ export function EventMembersScreen() {
           className="mt-4"
           title="مغادرة المناسبة"
           variant="outline"
-          icon={<Trash2 size={16} color={palette.debit} />}
           onPress={() => {
             const me = members.find((row) => row.user_id === userId);
             if (me) void handleRemove(me, true);
@@ -290,7 +289,6 @@ export function EventMembersScreen() {
 
           <Button
             title={inviteCode ? 'دعوة جديدة' : 'إنشاء رابط دعوة'}
-            icon={<Link2 size={16} color={palette.onCover} />}
             onPress={() => void handleCreateInvite()}
             loading={inviting}
           />
@@ -313,7 +311,6 @@ export function EventMembersScreen() {
                 <Button
                   title="مشاركة"
                   size="sm"
-                  icon={<Share2 size={14} color={palette.onCover} />}
                   onPress={() => void handleShare()}
                 />
                 <View className="w-2" />
@@ -321,7 +318,6 @@ export function EventMembersScreen() {
                   title="نسخ الكود"
                   size="sm"
                   variant="outline"
-                  icon={<Copy size={14} color={palette.ink} />}
                   onPress={() => void handleCopyCode()}
                 />
               </View>

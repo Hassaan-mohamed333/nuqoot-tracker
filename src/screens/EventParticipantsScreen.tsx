@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 
 import { reportError } from '@/lib/alerts';
-import { Button, Card, CheckRow, Field } from '@/components/ui';
+import { Button, Card, CheckRow, Field, Icon } from '@/components/ui';
 import { palette } from '@/lib/palette';
 import { fetchEventLedger, setEventParticipants } from '@/lib/repository';
 import { logStepFailure, userMessage } from '@/lib/supabaseError';
@@ -205,9 +205,10 @@ export function EventParticipantsScreen() {
                 ? 'bg-recess'
                 : 'border border-cover-deep/70 bg-cover'
             }`}>
-            <UserPlus
+            <Icon
+              as={UserPlus}
               size={20}
-              color={guestDraft.trim().length === 0 ? palette.inkFaint : palette.onCover}
+              tone={guestDraft.trim().length === 0 ? 'ink-faint' : 'cover-fg'}
             />
           </Pressable>
         </View>
@@ -226,7 +227,7 @@ export function EventParticipantsScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={`إزالة ${name}`}
                   hitSlop={8}>
-                  <X size={16} color={palette.inkSoft} />
+                  <Icon as={X} size={16} tone="ink-soft" />
                 </Pressable>
               </View>
             ))}

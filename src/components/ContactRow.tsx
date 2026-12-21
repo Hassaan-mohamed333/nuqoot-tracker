@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { PressableScale } from '@/components/motion';
 import { Amount } from '@/components/ui/Amount';
 import { Avatar } from '@/components/ui/Avatar';
+import { Stamp } from '@/components/ui/Stamp';
 import type { ContactWithSummary } from '@/types';
 
 interface ContactRowProps {
@@ -14,6 +15,7 @@ interface ContactRowProps {
 /** صفّ جهة اتصال داخل ورقة الحرف (`Paper ruled`)، فلا حدّ له ولا خلفية. */
 export function ContactRow({ contact, onPress }: ContactRowProps) {
   const count = contact.summary.transactionCount;
+  const archived = Boolean(contact.is_archived);
   const { net, currency, status } = contact.summary;
 
   return (
@@ -22,7 +24,7 @@ export function ContactRow({ contact, onPress }: ContactRowProps) {
       accessibilityRole="button"
       accessibilityLabel={`${contact.full_name}، ${
         contact.phone ?? 'بلا رقم'
-      }، ${count} حركة`}
+      }، ${archived ? 'مؤرشف' : `${count} حركة`}`}
       activeScale={0.985}
       className="flex-row items-center gap-3 p-3">
       <Avatar
@@ -43,11 +45,15 @@ export function ContactRow({ contact, onPress }: ContactRowProps) {
         </Text>
       </View>
 
-      <Amount
-        value={net}
-        currency={currency}
-        tone={status === 'settled' ? 'ink' : status}
-      />
+      {archived ? (
+        <Stamp label="مؤرشف" tone="ink-soft" />
+      ) : (
+        <Amount
+          value={net}
+          currency={currency}
+          tone={status === 'settled' ? 'ink' : status}
+        />
+      )}
     </PressableScale>
   );
 }

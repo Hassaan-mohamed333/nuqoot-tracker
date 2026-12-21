@@ -1,4 +1,4 @@
-import { Fingerprint, LockKeyhole } from 'lucide-react-native';
+import { Fingerprint } from 'lucide-react-native';
 import React from 'react';
 import { ActivityIndicator, Modal, Text, View } from 'react-native';
 
@@ -6,6 +6,7 @@ import { PressableScale } from '@/components/motion';
 import { AppLogo } from '@/components/brand/AppLogo';
 import type { BiometricLock } from '@/hooks/useBiometricLock';
 import { APP_NAME } from '@/lib/brand';
+import { Icon } from '@/components/ui/Icon';
 import { palette } from '@/lib/palette';
 
 /**
@@ -26,10 +27,7 @@ export function BiometricGate({ lock }: { lock: BiometricLock }) {
       <View className="flex-1 items-center justify-center bg-paper px-8">
         <AppLogo size={64} variant="badge" />
 
-        <View className="gap-2 mt-6 flex-row items-center">
-          <LockKeyhole size={18} color={palette.inkSoft} />
-          <Text className="font-display text-title text-ink">{APP_NAME} مقفل</Text>
-        </View>
+        <Text className="mt-6 font-display text-title text-ink">{APP_NAME} مقفل</Text>
 
         <Text className="mt-2 text-center text-sm text-ink-soft">
           افتح بالبصمة أو الوجه لعرض دفترك.
@@ -54,7 +52,7 @@ export function BiometricGate({ lock }: { lock: BiometricLock }) {
           {lock.checking ? (
             <ActivityIndicator color={palette.onCover} size="small" />
           ) : (
-            <Fingerprint size={18} color={palette.onCover} />
+            <Icon as={Fingerprint} size={20} tone="cover-fg" />
           )}
           <Text className="text-sm font-sans-semibold text-cover-fg">
             {lock.checking ? 'جارٍ التحقّق…' : 'فتح'}

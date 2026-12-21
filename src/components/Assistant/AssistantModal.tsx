@@ -11,7 +11,7 @@ import {
 
 import { useAiConsent } from '@/components/AiConsentGate';
 import { ReportAiButton } from '@/components/Assistant/ReportAiButton';
-import { Button, Card, Field, IconButton, Sheet } from '@/components/ui';
+import { Button, Card, Field, Icon, IconButton, Sheet } from '@/components/ui';
 import type { AppAssistant, AssistantMessage } from '@/hooks/useAppAssistant';
 import { palette } from '@/lib/palette';
 
@@ -63,7 +63,7 @@ export function AssistantModal({
       <View className="flex-row items-center justify-between">
         <Text className="text-right font-display text-title text-ink">المساعد</Text>
         <IconButton onPress={onClose} accessibilityLabel="إغلاق المساعد">
-          <X size={18} color={palette.inkSoft} />
+          <Icon as={X} size={20} tone="ink-soft" />
         </IconButton>
       </View>
 
@@ -138,7 +138,7 @@ export function AssistantModal({
               disabled={loading || draft.trim().length === 0}
               accessibilityLabel="إرسال"
               variant="primary">
-              <Send size={16} color={palette.onCover} />
+              <Icon as={Send} size={20} tone="cover-fg" />
             </IconButton>
           }
         />
@@ -185,9 +185,9 @@ function ActionCard({ message }: { message: AssistantMessage }) {
         {message.status === 'running' ? (
           <ActivityIndicator size="small" color={palette.ink} />
         ) : failed || cancelled ? (
-          <CircleAlert size={16} color={failed ? palette.debit : palette.inkSoft} />
+          <Icon as={CircleAlert} size={16} tone={failed ? 'debit' : 'ink-soft'} />
         ) : (
-          <Check size={16} color={palette.credit} />
+          <Icon as={Check} size={16} tone="credit" />
         )}
         <Text className="flex-1 text-right text-caption text-ink">
           {message.text}

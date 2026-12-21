@@ -122,6 +122,28 @@ export function computeEventBalances(
 }
 
 /**
+ * يفصل أرصدة المشاركين النشطين عن مشاركي الحسابات المؤرشفة.
+ *
+ * المؤرشف خارج الحساب: لا يدخل خطة التسوية ولا مرجع الأشرطة، لكن سجلّه
+ * يبقى ظاهراً في الدفتر. العضو بلا جهة اتصال (أنا أو اسم حر) نشط دائماً.
+ */
+export function splitArchivedBalances(
+  balances: ParticipantBalance[],
+  archivedContactIds: ReadonlySet<string>,
+): { active: ParticipantBalance[]; archived: ParticipantBalance[] } {
+  const active: ParticipantBalance[] = [];
+  const archived: ParticipantBalance[] = [];
+  for (const balance of balances) {
+    if (balance.contactId && archivedContactIds.has(balance.contactId)) {
+      archived.push(balance);
+    } else {
+      active.push(balance);
+    }
+  }
+  return { active, archived };
+}
+
+/**
  * يحوّل الأرصدة إلى أقل عدد معقول من التحويلات.
  *
  * خوارزمية جشعة: نقابل دائماً أكبر مدين بأكبر دائن. هذا لا يضمن الحد

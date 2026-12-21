@@ -254,3 +254,70 @@ export function formatDate(isoDate: string): string {
     day: 'numeric',
   }).format(date);
 }
+
+/** بداية اليوم المحلي (00:00) للحظة أو تاريخ ISO. NaN لو التاريخ غير صالح. */
+export function startOfLocalDay(value: string | number | Date): number {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return Number.NaN;
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+}
+
+/** هل المناسبة قادمة؟ المقارنة باليوم المحلي لا باللحظة، فمناسبة اليوم قادمة. */
+export function isUpcoming(iso: string, now: number = Date.now()): boolean {
+  return startOfLocalDay(iso) >= startOfLocalDay(now);
+}
+
+/** الساعة 12:00 ظهرًا بالتوقيت المحلي لليوم المختار، كنص ISO للتخزين. */
+export function toLocalNoon(date: Date): string {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0, 0).toISOString();
+}
+
+/** تفصيل إجمالي مناسبة: مصاريف جماعية + نقوط مسجّلة على المستخدم. */
+export interface EventSpendBreakdown {
+  /** مجموع المصاريف الجماعية (shared_expenses). */
+  shared: number;
+  /** مجموع الحركات الشخصية الصادرة (OUT) المسجّلة على المناسبة. */
+  personal: number;
+  /** shared + personal: الرقم الوحيد المعروض كإجمالي في البطاقة والدفتر. */
+  total: number;
+}
+
+const roundMoney = (value: number): number => Math.round(value * 100) / 100;
+
+/** يجمّع مصاريف جماعية حسب المناسبة (لاستدعاء واحد يخدم كل البطاقات). */
+export function sumSharedByEvent(
+  rows: ReadonlyArray<{ event_id: string; amount: number }>,
+): Record<string, number> {
+  const totals: Record<string, number> = {};
+  for (const row of rows) {
+    totals[row.event_id] = (totals[row.event_id] ?? 0) + Math.abs(row.amount);
+  }
+  for (const id of Object.keys(totals)) totals[id] = roundMoney(totals[id]);
+  return totals;
+}
+
+/**
+ * المكان الوحيد الذي يُحسب فيه إجمالي المناسبة.
+ *
+ * `transactions` هي الحركات النشطة من المزوّد (المؤرشف خارجها أصلاً)،
+ * فلا يدخل المؤرشف في الرقم الشخصي في أي شاشة.
+ */
+export function eventSpendBreakdown(
+  eventId: string,
+  sharedTotal: number,
+  transactions: ReadonlyArray<Transaction>,
+): EventSpendBreakdown {
+  let personal = 0;
+  for (const transaction of transactions) {
+    if (transaction.event_id !== eventId || transaction.direction !== 'OUT') continue;
+    if (transaction.is_archived) continue;
+    personal += Math.abs(transaction.amount);
+  }
+  const shared = roundMoney(Math.abs(sharedTotal));
+  const personalRounded = roundMoney(personal);
+  return {
+    shared,
+    personal: personalRounded,
+    total: roundMoney(shared + personalRounded),
+  };
+}

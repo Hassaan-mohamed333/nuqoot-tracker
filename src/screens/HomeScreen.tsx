@@ -7,7 +7,6 @@ import {
   Plus,
   ScanLine,
   Sparkles,
-  UserPlus,
 } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import {
@@ -37,7 +36,7 @@ import { useAuth } from '@/store/AuthProvider';
 import { useLedger } from '@/store/LedgerProvider';
 import { palette } from '@/lib/palette';
 import type { Transaction } from '@/types';
-import { formatAmount } from '@/utils/ledger';
+import { formatAmount, isUpcoming } from '@/utils/ledger';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -114,7 +113,7 @@ export function HomeScreen() {
   const upcomingEvents = useMemo(
     () =>
       events
-        .filter((event) => new Date(event.event_date).getTime() >= Date.now())
+        .filter((event) => isUpcoming(event.event_date))
         .sort((a, b) => a.event_date.localeCompare(b.event_date))
         .slice(0, 3),
     [events],
@@ -200,7 +199,7 @@ export function HomeScreen() {
 
         {offline ? (
           <Card variant="recess" animate={false} className="gap-2 mt-3 flex-row items-center">
-            <CloudOff size={16} color={palette.warn} />
+            <Icon as={CloudOff} size={16} tone="warn" />
             <Text className="flex-1 text-right text-xs text-ink-soft">
               {authDisabled
                 ? 'وضع محلي: البيانات محفوظة على الجهاز. اضبط مفاتيح Supabase للمزامنة.'
@@ -222,7 +221,6 @@ export function HomeScreen() {
               onPress={() => navigation.navigate('AddContact')}
               accessibilityRole="button"
               className="gap-2 mt-4 flex-row items-center justify-center rounded-[8px] bg-cover py-3">
-              <UserPlus size={18} color={palette.onCover} />
               <Text className="text-sm font-sans-semibold text-cover-fg">
                 إضافة جهة اتصال
               </Text>
@@ -232,7 +230,6 @@ export function HomeScreen() {
               onPress={() => navigation.navigate('AddEvent')}
               accessibilityRole="button"
               className="gap-2 mt-2 flex-row items-center justify-center rounded-[8px] border border-rule-strong bg-card py-3">
-              <CalendarPlus size={18} color={palette.ink} />
               <Text className="text-sm font-sans-semibold text-ink">
                 إضافة مناسبة
               </Text>

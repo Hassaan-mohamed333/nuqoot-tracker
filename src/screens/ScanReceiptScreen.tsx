@@ -1,7 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import * as ImagePicker from 'expo-image-picker';
-import { Camera } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { ActivityIndicator, Image, Text, View } from 'react-native';
 
@@ -117,7 +116,6 @@ export function ScanReceiptScreen() {
   const captureButton = {
     title: 'تصوير إيصال',
     onPress: () => void capture(),
-    icon: <Camera size={20} color={canContinue ? palette.ink : palette.onCover} />,
   };
 
   return (

@@ -3,18 +3,14 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   CloudOff,
-  Pencil,
-  Plus,
-  Send,
   TriangleAlert,
-  Users,
 } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BalanceBar, FadeSlideIn, staggerDelay } from '@/components/motion';
-import { Amount, Button, Card, Icon, Paper, SectionTitle } from '@/components/ui';
+import { Amount, Button, Card, Icon, Paper, SectionTitle, Stamp } from '@/components/ui';
 import { useEventLedger } from '@/hooks/useEventLedger';
 import { palette } from '@/lib/palette';
 import { notify, reportError } from '@/lib/alerts';
@@ -25,11 +21,12 @@ import { useAuth } from '@/store/AuthProvider';
 import { useLedger } from '@/store/LedgerProvider';
 import type { EventRole } from '@/types';
 import { canEditEvent } from '@/utils/eventInvite';
-import { formatDate } from '@/utils/ledger';
+import { eventSpendBreakdown, formatDate } from '@/utils/ledger';
 import {
   computeEventBalances,
   participantName,
   settleBalances,
+  splitArchivedBalances,
   totalEventSpend,
 } from '@/utils/split';
 
@@ -40,7 +37,7 @@ type LedgerRoute = RouteProp<RootStackParamList, 'EventLedger'>;
 export function EventLedgerScreen() {
   const navigation = useNavigation<Navigation>();
   const { params } = useRoute<LedgerRoute>();
-  const { contacts, getEventById } = useLedger();
+  const { contacts, transactions, getEventById } = useLedger();
   const { data, loading, error, refresh } = useEventLedger(params.eventId);
 
   const event = data?.event ?? getEventById(params.eventId) ?? null;
@@ -87,14 +84,52 @@ export function EventLedgerScreen() {
     [participants, expenses, contacts, userId],
   );
 
-  const settlements = useMemo(() => settleBalances(balances), [balances]);
-  const total = useMemo(() => totalEventSpend(expenses), [expenses]);
+  // المؤرشف خارج الحساب: سجلّه ظاهر، لكن لا تسوية ولا رصيد نشط له.
+  const archivedContactIds = useMemo(
+    () =>
+      new Set(
+        contacts.filter((contact) => contact.is_archived).map((c) => c.id),
+      ),
+    [contacts],
+  );
+  const archivedParticipantIds = useMemo(
+    () =>
+      new Set(
+        splitArchivedBalances(balances, archivedContactIds).archived.map(
+          (row) => row.participantId,
+        ),
+      ),
+    [balances, archivedContactIds],
+  );
+  const activeBalances = useMemo(
+    () => splitArchivedBalances(balances, archivedContactIds).active,
+    [balances, archivedContactIds],
+  );
+
+  const settlements = useMemo(
+    () => settleBalances(activeBalances),
+    [activeBalances],
+  );
+  // نفس الدالة التي تعتمدها بطاقة المناسبة: رقم واحد لا رقمان.
+  const breakdown = useMemo(
+    () =>
+      eventSpendBreakdown(params.eventId, totalEventSpend(expenses), transactions),
+    [params.eventId, expenses, transactions],
+  );
+  const personalRows = useMemo(
+    () =>
+      transactions
+        .filter((row) => row.event_id === params.eventId && row.direction === 'OUT')
+        .sort((a, b) => b.occurred_at.localeCompare(a.occurred_at)),
+    [transactions, params.eventId],
+  );
   const currency = expenses[0]?.currency ?? 'EGP';
 
   // مرجع تطبيع أشرطة الأرصدة: أكبر رصيد مطلق يملأ الشريط كاملاً.
   const maxAbsNet = useMemo(
-    () => balances.reduce((max, row) => Math.max(max, Math.abs(row.net)), 0),
-    [balances],
+    () =>
+      activeBalances.reduce((max, row) => Math.max(max, Math.abs(row.net)), 0),
+    [activeBalances],
   );
 
   const contactNames = useMemo(
@@ -144,7 +179,7 @@ export function EventLedgerScreen() {
         {error ? (
           <Card variant="recess" className="mb-3" padded={false}>
             <View className="gap-2 flex-row items-center p-3">
-              <TriangleAlert size={16} color={palette.debit} />
+              <Icon as={TriangleAlert} size={16} tone="debit" />
               <Text className="flex-1 text-right text-caption text-debit">
                 {error}
               </Text>
@@ -153,7 +188,7 @@ export function EventLedgerScreen() {
         ) : data?.offline ? (
           <Card variant="recess" className="mb-3" padded={false}>
             <View className="gap-2 flex-row items-center p-3">
-              <CloudOff size={16} color={palette.warn} />
+              <Icon as={CloudOff} size={16} tone="warn" />
               <Text className="flex-1 text-right text-caption text-ink-soft">
                 تُعرض نسخة محفوظة على الجهاز.
               </Text>
@@ -172,9 +207,9 @@ export function EventLedgerScreen() {
 
         <View className="mt-3 flex-row items-center gap-2 border-y border-rule-strong py-2">
           <Text numberOfLines={1} className="shrink text-caption text-ink-soft">
-            إجمالي المصروف
+            إجمالي المناسبة
           </Text>
-          <Amount value={total} currency={currency} />
+          <Amount value={breakdown.total} currency={currency} />
           <Text className="text-caption text-ink-faint">·</Text>
           <Text numberOfLines={1} className="text-caption text-ink-soft">
             <Text className="font-mono tabular-nums">{participants.length}</Text> مشارك
@@ -190,7 +225,6 @@ export function EventLedgerScreen() {
             onPress={() =>
               navigation.navigate('AddSharedExpense', { eventId: event.id })
             }
-            icon={<Icon as={Plus} size={16} tone="cover-fg" />}
             className="flex-1"
           />
           {canEdit ? (
@@ -202,7 +236,6 @@ export function EventLedgerScreen() {
               onPress={() =>
                 navigation.navigate('EventParticipants', { eventId: event.id })
               }
-              icon={<Icon as={Users} size={16} />}
               className="flex-1"
             />
           ) : null}
@@ -213,7 +246,6 @@ export function EventLedgerScreen() {
             title="إرسال المناسبة للأعضاء"
             variant="outline"
             size="sm"
-            icon={<Icon as={Send} size={16} />}
             onPress={() => void handleSend()}
             loading={sending}
             className="mt-2"
@@ -230,7 +262,6 @@ export function EventLedgerScreen() {
               onPress={() =>
                 navigation.navigate('EventMembers', { eventId: event.id })
               }
-              icon={<Icon as={Users} size={16} />}
               className="flex-1"
             />
           ) : null}
@@ -241,7 +272,6 @@ export function EventLedgerScreen() {
               size="sm"
               block={false}
               onPress={() => navigation.navigate('AddEvent', { eventId: event.id })}
-              icon={<Icon as={Pencil} size={16} />}
               className="flex-1"
             />
           ) : null}
@@ -299,6 +329,7 @@ export function EventLedgerScreen() {
         {balances.length > 0 ? (
           <Paper ruled>
             {balances.map((balance, index) => {
+              const isArchived = archivedParticipantIds.has(balance.participantId);
               const positive = balance.net > 0;
               const settled = balance.net === 0;
               return (
@@ -318,17 +349,25 @@ export function EventLedgerScreen() {
                           <Amount value={balance.owed} currency={currency} size="sm" tone="ink-soft" />
                         </View>
                       </View>
-                      <Amount
-                        value={balance.net}
-                        currency={currency}
-                        tone={settled ? 'ink' : positive ? 'credit' : 'debit'}
-                      />
+                      {isArchived ? (
+                        <Stamp label="مؤرشف" tone="ink-soft" />
+                      ) : (
+                        <Amount
+                          value={balance.net}
+                          currency={currency}
+                          tone={settled ? 'ink' : positive ? 'credit' : 'debit'}
+                        />
+                      )}
                     </View>
 
                     {/* شريط الرصيد: يجعل حجم الفروق مقروءاً دون قراءة كل رقم. */}
                     <View className="mt-2">
                       <BalanceBar
-                        ratio={maxAbsNet === 0 ? 0 : Math.abs(balance.net) / maxAbsNet}
+                        ratio={
+                          isArchived || maxAbsNet === 0
+                            ? 0
+                            : Math.abs(balance.net) / maxAbsNet
+                        }
                         color={settled ? palette.inkSoft : positive ? palette.credit : palette.debit}
                         trackColor={palette.ruleStrong}
                         delay={staggerDelay(index)}
@@ -341,7 +380,11 @@ export function EventLedgerScreen() {
           </Paper>
         ) : null}
 
-        <SectionTitle className="mb-2 mt-6">المصاريف</SectionTitle>
+        <SectionTitle
+          className="mb-2 mt-6"
+          action={<Amount value={breakdown.shared} currency={currency} />}>
+          مصاريف جماعية
+        </SectionTitle>
         {loading && expenses.length === 0 ? (
           <ActivityIndicator color={palette.ink} />
         ) : expenses.length === 0 ? (
@@ -370,6 +413,40 @@ export function EventLedgerScreen() {
                     {formatDate(expense.occurred_at)} · مقسومة على{' '}
                     {expense.shares.length}
                   </Text>
+                </View>
+              </FadeSlideIn>
+            ))}
+          </Paper>
+        )}
+
+        <SectionTitle
+          className="mb-2 mt-6"
+          action={<Amount value={breakdown.personal} currency={currency} />}>
+          نقوط مسجّلة عليك في المناسبة
+        </SectionTitle>
+        {personalRows.length === 0 ? (
+          <Card variant="recess" index={0}>
+            <Text className="text-center text-body text-ink-soft">
+              لا نقوط مسجّلة عليك في هذه المناسبة.
+            </Text>
+          </Card>
+        ) : (
+          <Paper ruled>
+            {personalRows.map((row, index) => (
+              <FadeSlideIn key={row.id} index={index}>
+                <View className="flex-row items-center gap-3 p-3">
+                  <View className="min-w-0 flex-1">
+                    <Text
+                      numberOfLines={1}
+                      className="text-right text-body font-sans-semibold text-ink">
+                      {contactNames.get(row.contact_id) ?? 'غير معروف'}
+                    </Text>
+                    <Text numberOfLines={1} className="text-right text-caption text-ink-soft">
+                      {formatDate(row.occurred_at)}
+                      {row.note ? ` · ${row.note}` : ''}
+                    </Text>
+                  </View>
+                  <Amount value={row.amount} currency={row.currency} />
                 </View>
               </FadeSlideIn>
             ))}

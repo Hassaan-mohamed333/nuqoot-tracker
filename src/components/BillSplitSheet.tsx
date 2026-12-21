@@ -1,9 +1,9 @@
-import { Check, Plus, UserRound, X } from 'lucide-react-native';
+import { Check, Plus } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 
 import { PressableScale } from '@/components/motion';
-import { Button, Card, Field, SegmentedControl, Sheet } from '@/components/ui';
+import { Button, Card, Field, Icon, SegmentedControl, Sheet } from '@/components/ui';
 import {
   SPLIT_MODES,
   billableShares,
@@ -172,11 +172,7 @@ export function BillSplitSheet({
                 className={`h-8 w-8 items-center justify-center rounded-full ${
                   selected ? 'bg-cover' : 'border border-rule-strong bg-card'
                 }`}>
-                {selected ? (
-                  <Check size={16} color={palette.onCover} />
-                ) : (
-                  <UserRound size={15} color={palette.inkFaint} />
-                )}
+                {selected ? <Icon as={Check} size={16} tone="cover-fg" /> : null}
               </PressableScale>
 
               <Text className="flex-1 text-right text-base text-ink">
@@ -238,7 +234,7 @@ export function BillSplitSheet({
           className={`h-11 w-11 items-center justify-center rounded-full bg-cover ${
             sanitizeLine(guestName).length < 2 ? 'opacity-40' : ''
           }`}>
-          <Plus size={18} color={palette.onCover} />
+          <Icon as={Plus} size={20} tone="cover-fg" />
         </PressableScale>
       </View>
 
@@ -291,7 +287,6 @@ export function BillSplitSheet({
           onPress={onClose}
           block={false}
           className="flex-1"
-          icon={<X size={14} color={palette.ink} />}
         />
       </View>
     </Sheet>

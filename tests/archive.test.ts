@@ -166,7 +166,7 @@ describe('الأرشفة في المخطّط والمستودع والمزوّد
     // إلى رصيد. الاستبعاد مرّة واحدة في المزوّد يمنع ذلك بنيوياً.
     assert.match(
       PROVIDER,
-      /const transactions = useMemo\(\s*\(\) => allTransactions\.filter\(\(row\) => !row\.is_archived\)/,
+      /const transactions = useMemo\(\s*\(\) =>\s*allTransactions\.filter\(\s*\(row\) => !row\.is_archived && !archivedContactIds\.has\(row\.contact_id\)/,
     );
     assert.match(
       PROVIDER,
@@ -179,7 +179,8 @@ describe('الأرشفة في المخطّط والمستودع والمزوّد
       PROVIDER.indexOf('const totals = useMemo'),
       PROVIDER.indexOf('const value = useMemo'),
     );
-    assert.ok(totals.includes('transactions.filter'), 'الإجماليات لا ترشّح');
+    // `transactions` نفسها مستبعَدٌ منها المؤرشف (حركةً وحساباً).
+    assert.ok(totals.includes('summarize(transactions)'), 'الإجماليات لا تقرأ المجموعة النشطة');
     assert.ok(
       !totals.includes('allTransactions'),
       'الإجماليات تقرأ المصفوفة الكاملة، فتعدّ المؤرشف',
@@ -208,7 +209,10 @@ describe('شاشة الأرشيف', () => {
 
   test('حذف الحساب يذكر عدد حركاته، والمؤرشفة منها محسوبة', () => {
     const fn = SCREEN.slice(SCREEN.indexOf('async function purgeContact'));
-    assert.ok(fn.includes('archivedTransactions.filter'), 'العدّ يغفل المؤرشفة');
+    assert.ok(
+      fn.includes('archivedContactTransactions.filter'),
+      'العدّ لا يقرأ حركات الحسابات المؤرشفة',
+    );
     assert.match(fn, /\$\{count\} حركة/);
   });
 
@@ -375,5 +379,30 @@ describe('تشخيص فشل الأرشفة', () => {
   test('صفر صفوف يقول إن الصفّ ليس ضمن حسابك', async () => {
     const { userMessage } = await import('../src/lib/supabaseError.ts');
     assert.match(userMessage({ code: 'PGRST116' }), /صلاحية|حساب/);
+  });
+});
+
+describe('ملف الشخص المؤرشف', () => {
+  const SRC = readFileSync(
+    path.join(ROOT, 'src/screens/ContactProfileScreen.tsx'),
+    'utf8',
+  );
+  const sheet = SRC.slice(SRC.indexOf('<Sheet visible={menuOpen}'));
+
+  test('القائمة تُبنى من isArchived: الاستعادة أو الأرشفة، لا الاثنتان', () => {
+    const restoreAt = sheet.indexOf('label="استعادة"');
+    const archiveAt = sheet.indexOf('label="أرشفة الحساب"');
+    assert.ok(sheet.startsWith('<Sheet visible={menuOpen}'));
+    assert.ok(/\{isArchived \? \(\s*<MenuRow/.test(sheet));
+    assert.ok(restoreAt > 0 && archiveAt > restoreAt, 'الأرشفة يجب أن تقع في فرع غير المؤرشف');
+    assert.ok(sheet.indexOf(') : (') > restoreAt && sheet.indexOf(') : (') < archiveAt);
+  });
+
+  test('أزرار التسجيل معطّلة على المؤرشف برسالة سبب', () => {
+    assert.ok(SRC.includes('disabled={isArchived}'));
+    assert.ok(SRC.includes('ARCHIVED_ADD_REASON'));
+    // زر «تسجيل أول حركة» يبقى ظاهراً لكنه معطّل على المؤرشف.
+    assert.ok(SRC.includes('accessibilityState={{ disabled: isArchived }}'));
+    assert.ok(!SRC.includes('transactions.length === 0 && !isArchived'));
   });
 });
