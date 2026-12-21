@@ -216,7 +216,6 @@ interface AuthContextValue {
   signInWithEmail: (email: string, password: string) => Promise<void>;
   /** يعيد true إذا لزم تأكيد البريد قبل إنشاء الجلسة. */
   signUpWithEmail: (email: string, password: string) => Promise<boolean>;
-  signInAnonymously: () => Promise<void>;
   /** دخول عبر Google. يرمي خطأً واضحاً عند الإلغاء أو الفشل. */
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -621,15 +620,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // onAuthStateChange يلتقط الجلسة الجديدة ويحدّث الحالة.
   }, [failAuth]);
 
-  const signInAnonymously = useCallback(async () => {
-    await guarded('anonymous', undefined, async () => {
-      const { error } = await requireSupabase().auth.signInAnonymously({
-        options: { captchaToken: await captchaToken() },
-      });
-      if (error) failAuth(error);
-    });
-  }, [failAuth, guarded]);
-
   const requestPasswordReset = useCallback(
     async (email: string) => {
       const address = checkEmail(email);
@@ -748,7 +738,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       authDisabled: isSupabaseUnconfigured || demoMode,
       signInWithEmail,
       signUpWithEmail,
-      signInAnonymously,
       signInWithGoogle,
       signOut,
       signOutOthers,
@@ -773,7 +762,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       demoMode,
       signInWithEmail,
       signUpWithEmail,
-      signInAnonymously,
       signInWithGoogle,
       signOut,
       signOutOthers,

@@ -265,6 +265,72 @@ create policy "receipts_delete_own" on storage.objects
     and (storage.foldername(name))[1] = auth.uid()::text
   );
 
+-- ===================== الحدّ اليومي لرفع الإيصالات (T41) =====================
+-- إضافي: جدول عدّاد ودالّة وسياسة رفع جديدة. إعادة تشغيل القسم آمنة.
+--
+-- لماذا: سقف حجم الملف (6 ميغابايت) لا يحدّ العدد، فكان أي حساب يرفع بلا نهاية
+-- حتى تنفد حصة التخزين. التحقّق هنا داخل قاعدة البيانات فيصمد لو تجاوز سكربت
+-- التطبيق وكلّم الـAPI مباشرة.
+--
+-- كيف: سياسة الرفع تستدعي consume_receipt_quota() فتزيد عدّاد اليوم (UTC) للمستخدم
+-- وترفض بخطأ `receipt_daily_limit_exceeded` (SQLSTATE P0429) عند تجاوز الحدّ.
+-- العدّاد لا يُنقص عند حذف الملف، فلا يُلتفّ عليه بالحذف وإعادة الرفع. ولو فشل
+-- الرفع لسبب آخر تتراجع العملية كلها ويتراجع العدّ معها.
+-- لتغيير الحدّ: عدّل الرقم 30 في الدالّة ثم أعد تشغيل هذا القسم.
+
+create table if not exists public.receipt_upload_counters (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  day date not null,
+  uploads integer not null default 0,
+  primary key (user_id, day)
+);
+
+-- مفعّل بلا أي سياسة: لا يقرؤه ولا يكتبه العميل. الدالّة وحدها (security definer).
+alter table public.receipt_upload_counters enable row level security;
+
+create or replace function public.consume_receipt_quota()
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  uid uuid := auth.uid();
+  used integer;
+begin
+  if uid is null then
+    return false;
+  end if;
+
+  -- تنظيف صفوف الأيام القديمة لهذا المستخدم فقط، فلا ينمو الجدول بلا حدّ.
+  delete from public.receipt_upload_counters
+  where user_id = uid and day < (now() at time zone 'utc')::date - 7;
+
+  insert into public.receipt_upload_counters as c (user_id, day, uploads)
+  values (uid, (now() at time zone 'utc')::date, 1)
+  on conflict (user_id, day) do update set uploads = c.uploads + 1
+  returning c.uploads into used;
+
+  if used > 30 then
+    raise exception 'receipt_daily_limit_exceeded' using errcode = 'P0429';
+  end if;
+
+  return true;
+end;
+$$;
+
+revoke all on function public.consume_receipt_quota() from public;
+revoke all on function public.consume_receipt_quota() from anon;
+grant execute on function public.consume_receipt_quota() to authenticated;
+
+drop policy if exists "receipts_insert_own" on storage.objects;
+create policy "receipts_insert_own" on storage.objects
+  for insert with check (
+    bucket_id = 'receipts'
+    and (storage.foldername(name))[1] = auth.uid()::text
+    and public.consume_receipt_quota()
+  );
+
 -- =====================================================================
 -- تشديد أمني (٢٠٢٦-٠٩): إعادة تشغيل هذا القسم آمنة.
 --

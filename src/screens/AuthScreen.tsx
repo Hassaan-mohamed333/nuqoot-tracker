@@ -230,7 +230,6 @@ export function AuthScreen() {
   const {
     signInWithEmail,
     signUpWithEmail,
-    signInAnonymously,
     signInWithGoogle,
     initError,
     configIssue,
@@ -307,18 +306,6 @@ export function AuthScreen() {
         setFormError(userMessage(error));
         reportError('تعذّر تسجيل الدخول بحساب Google', error);
       }
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handleAnonymous() {
-    if (busy || blocked) return;
-    setBusy(true);
-    try {
-      await signInAnonymously();
-    } catch (error) {
-      reportError('تعذّر تسجيل الدخول', error);
     } finally {
       setBusy(false);
     }
@@ -480,19 +467,6 @@ export function AuthScreen() {
             accessibilityLabel="تسجيل الدخول بحساب Google"
             icon={<GoogleMark />}
           />
-
-          <Button
-            title="متابعة كضيف"
-            variant="outline"
-            onPress={() => void handleAnonymous()}
-            disabled={busy || blocked}
-            className="mt-2"
-          />
-
-          <Text className="mt-3 text-center text-caption text-ink-soft">
-            حساب الضيف يحفظ بياناتك على هذا الجهاز فقط. اربطه ببريد لاحقاً
-            للمزامنة.
-          </Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

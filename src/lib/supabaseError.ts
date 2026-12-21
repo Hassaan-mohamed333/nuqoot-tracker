@@ -84,6 +84,12 @@ const SCHEMA_HINT =
  */
 const SIGNUP_UNIFIED = 'أرسلنا رسالة تأكيد إلى بريدك. افتح الرابط ثم سجّل الدخول.';
 
+const RECEIPT_LIMIT =
+  'وصلت للحدّ اليومي لرفع الإيصالات. حاول مرة أخرى غداً.';
+
+/** اسم الخطأ الذي يرفعه الحدّ اليومي؛ قد يصل في الرسالة لا في الرمز. */
+const RECEIPT_LIMIT_MARKER = 'receipt_daily_limit_exceeded';
+
 const BY_CODE: Record<string, string> = {
   invalid_credentials: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
   invalid_login_credentials: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
@@ -101,6 +107,8 @@ const BY_CODE: Record<string, string> = {
   session_expired: 'انتهت جلستك. سجّل الدخول من جديد.',
   session_not_found: 'انتهت جلستك. سجّل الدخول من جديد.',
   // PostgREST / PostgreSQL
+  // الحدّ اليومي لرفع الإيصالات (consume_receipt_quota في schema.sql).
+  P0429: RECEIPT_LIMIT,
   '23505': 'هذا السجل موجود مسبقاً.',
   '23503': 'العنصر المرتبط غير موجود أو حُذف.',
   '23514': 'إحدى القيم غير مقبولة. راجع المبلغ والتاريخ.',
@@ -164,6 +172,11 @@ export function userMessage(error: unknown): string {
   if (error && typeof error === 'object') {
     const shape = error as SupabaseErrorShape;
     const code = asText(shape.code) ?? asText(shape.statusCode);
+
+    // Storage يلفّ أخطاء قاعدة البيانات أحياناً فيضيع الرمز ويبقى اسم الخطأ.
+    if ((asText(shape.message) ?? '').includes(RECEIPT_LIMIT_MARKER)) {
+      return RECEIPT_LIMIT;
+    }
 
     /*
      * خلل المخطّط: رسالة الخادم أولى من أي نصّ نكتبه.

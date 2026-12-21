@@ -40,6 +40,19 @@ Google Play بيشترط API 36 للتطبيقات الجديدة والتحدي
    - تسجيل الدخول بحساب حقيقي، والحساب يظهر في لوحة Supabase ← Authentication ← Users.
    - الأيقونة والسبلاش هم الكريمي.
 
+## أمان إنشاء الحسابات والإيصالات (T41)
+
+قرار صاحب التطبيق: مفيش دخول كضيف، ومفيش مزوّد CAPTCHA في التطبيق (`setCaptchaProvider` متساب من غير استدعاء).
+
+خطوات اللوحة على صاحب التطبيق (الكود مابيغيّرش اللوحة):
+1. Authentication ← Sign In / Providers ← **اقفل Allow anonymous sign-ins** (الكود شال الزرّ، لكن الـAPI العام لسه يقبل لو متساب مفتوح).
+2. **متفعّلش CAPTCHA** في Attack Protection طول ما مفيش ودجة في التطبيق، وإلا الدخول بالبريد هيفشل بـ `captcha_failed`.
+3. Authentication ← Rate Limits: راجع حدود التسجيل والدخول وإرسال البريد.
+4. شغّل `supabase/schema.sql` على المشروع: بيضيف الجدول `receipt_upload_counters` والدالّة `consume_receipt_quota()` وسياسة `receipts_insert_own` الجديدة.
+5. بند T59 قبل الرفع: «فعّل Attack Protection وحدود الـAuth rate limits من اللوحة» (لما يتركّب CAPTCHA بعدين، الترتيب: الودجة ثم مفتاح الموقع ثم نشر النسخة ثم التفعيل).
+
+الحدّ اليومي للإيصالات: 30 رفعة لكل مستخدم في اليوم (UTC)، متحقَّق منه في قاعدة البيانات. التعديل: غيّر الرقم في `consume_receipt_quota` وأعد تشغيل الملف.
+
 ## سجل البناء
 
 | التاريخ | النسخة | versionCode | targetSdk من اللوج | دخل على Supabase الحقيقي؟ |
