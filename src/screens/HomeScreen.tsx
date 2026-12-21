@@ -11,6 +11,7 @@ import {
 import React, { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  type GestureResponderEvent,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -111,6 +112,20 @@ export function HomeScreen() {
     } catch (error) {
       reportError('تعذّرت الأرشفة', error);
     }
+  }
+
+  /**
+   * ضغطة صفّ الحركة: تعديلها، أو ملف صاحبها إن كانت للقراءة فقط.
+   * حركة الحساب المؤرشف هي ما يرفض `editTransaction` تعديلَه.
+   */
+  function openTransaction(transaction: Transaction) {
+    if (archivedContacts.some((c) => c.id === transaction.contact_id)) {
+      navigation.navigate('ContactProfile', {
+        contactId: transaction.contact_id,
+      });
+      return;
+    }
+    setEditing(transaction);
   }
 
   // بطاقة البداية فيها «إضافة مناسبة»، فتختفي خانتها من الإجراءات السريعة
@@ -297,6 +312,9 @@ export function HomeScreen() {
                     ? contactNames.get(event.host_contact_id)
                     : null
                 }
+                onPress={() =>
+                  navigation.navigate('EventLedger', { eventId: event.id })
+                }
               />
             ))}
           </Paper>
@@ -312,19 +330,33 @@ export function HomeScreen() {
         ) : (
           <Paper ruled>
             {recentTransactions.map((transaction) => (
-              <TransactionCard
+              /* بلا `accessibilityRole="button"`: على الويب يصير `<button>`
+                 يحوي زرَّي «تعديل» و«أرشفة». و`accessible={false}` كي لا
+                 يبتلعهما الصفّ عن قارئ الشاشة. */
+              <Pressable
                 key={transaction.id}
-                row
-                transaction={transaction}
-                contactName={contactNames.get(transaction.contact_id)}
-                eventTitle={
-                  transaction.event_id
-                    ? (getEventById(transaction.event_id)?.title ?? null)
-                    : null
-                }
-                onEdit={() => setEditing(transaction)}
-                onDelete={() => void confirmArchiveTransaction(transaction)}
-              />
+                accessible={false}
+                onPress={() => openTransaction(transaction)}
+                className="active:bg-recess">
+                <TransactionCard
+                  row
+                  transaction={transaction}
+                  contactName={contactNames.get(transaction.contact_id)}
+                  eventTitle={
+                    transaction.event_id
+                      ? (getEventById(transaction.event_id)?.title ?? null)
+                      : null
+                  }
+                  onEdit={(event?: GestureResponderEvent) => {
+                    event?.stopPropagation();
+                    setEditing(transaction);
+                  }}
+                  onDelete={(event?: GestureResponderEvent) => {
+                    event?.stopPropagation();
+                    void confirmArchiveTransaction(transaction);
+                  }}
+                />
+              </Pressable>
             ))}
           </Paper>
         )}
