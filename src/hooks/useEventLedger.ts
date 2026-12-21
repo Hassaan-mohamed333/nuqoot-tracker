@@ -2,9 +2,12 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useState } from 'react';
 
 import { fetchEventLedger, type EventLedger } from '@/lib/repository';
+import { logStepFailure, userMessage } from '@/lib/supabaseError';
 
 interface UseEventLedgerResult {
   data: EventLedger | null;
+  /** عدد المشاركين المحفوظين: المصدر الواحد للعدّاد في شاشات المناسبة. */
+  participantCount: number;
   loading: boolean;
   error: string | null;
   refresh: () => Promise<void>;
@@ -22,9 +25,8 @@ export function useEventLedger(eventId: string): UseEventLedgerResult {
       setData(await fetchEventLedger(eventId));
       setError(null);
     } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : 'تعذّر تحميل دفتر المناسبة.',
-      );
+      logStepFailure('تحميل دفتر المناسبة', caught);
+      setError(userMessage(caught));
     } finally {
       setLoading(false);
     }
@@ -36,5 +38,7 @@ export function useEventLedger(eventId: string): UseEventLedgerResult {
     }, [refresh]),
   );
 
-  return { data, loading, error, refresh };
+  const participantCount = data?.participants.length ?? 0;
+
+  return { data, participantCount, loading, error, refresh };
 }

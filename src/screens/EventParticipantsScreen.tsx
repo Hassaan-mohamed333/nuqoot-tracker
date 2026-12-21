@@ -12,11 +12,11 @@ import {
   View,
 } from 'react-native';
 
+import { useEventLedger } from '@/hooks/useEventLedger';
 import { reportError } from '@/lib/alerts';
 import { Button, Card, CheckRow, Field, Icon } from '@/components/ui';
 import { palette } from '@/lib/palette';
-import { fetchEventLedger, setEventParticipants } from '@/lib/repository';
-import { logStepFailure, userMessage } from '@/lib/supabaseError';
+import { setEventParticipants } from '@/lib/repository';
 import type { RootStackParamList } from '@/navigation/types';
 import { useLedger } from '@/store/LedgerProvider';
 import type { NewEventMember } from '@/types';
@@ -36,8 +36,15 @@ export function EventParticipantsScreen() {
   /** أعضاء بأسماء حرة، خارج دفتر جهات الاتصال. */
   const [guests, setGuests] = useState<string[]>([]);
   const [guestDraft, setGuestDraft] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const {
+    data,
+    participantCount: savedCount,
+    loading,
+    error: loadError,
+    refresh,
+  } = useEventLedger(params.eventId);
+  /** الاختيار يُملأ من المحفوظ مرة واحدة؛ إعادة الجلب لا تمسح تعديلات المستخدم. */
+  const [seeded, setSeeded] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const sortedContacts = useMemo(
@@ -50,43 +57,58 @@ export function EventParticipantsScreen() {
 
   // نبدأ من المشاركين المحفوظين حتى يكون الحفظ تعديلاً لا استبدالاً أعمى.
   useEffect(() => {
-    let active = true;
-    void fetchEventLedger(params.eventId)
-      .then((ledger) => {
-        if (!active) return;
-        setSelected(
-          new Set(
-            ledger.participants
-              .map((row) => row.contact_id)
-              .filter((id): id is string => id !== null),
-          ),
-        );
-        setIncludeMe(
-          ledger.participants.length === 0 ||
-            ledger.participants.some(
-              (row) => !row.contact_id && !row.display_name,
-            ),
-        );
-        setGuests(
-          ledger.participants
-            // الأعضاء الحقيقيون يُدارون من شاشة الأعضاء، لا كأسماء حرة هنا.
-            .filter((row) => !row.member_user_id)
-            .map((row) => row.display_name)
-            .filter((name): name is string => Boolean(name)),
-        );
-      })
-      .catch((error: unknown) => {
-        // بلا هذا المعالج يبقى الرفض صامتاً وتظهر الشاشة فارغة بلا سبب.
-        logStepFailure('تحميل مشاركي المناسبة', error);
-        if (active) setLoadError(userMessage(error));
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [params.eventId]);
+    if (seeded || !data) return;
+    setSelected(
+      new Set(
+        data.participants
+          .map((row) => row.contact_id)
+          .filter((id): id is string => id !== null),
+      ),
+    );
+    setIncludeMe(
+      data.participants.length === 0 ||
+        data.participants.some((row) => !row.contact_id && !row.display_name),
+    );
+    setGuests(
+      data.participants
+        // الأعضاء الحقيقيون يُدارون من شاشة الأعضاء، لا كأسماء حرة هنا.
+        .filter((row) => !row.member_user_id)
+        .map((row) => row.display_name)
+        .filter((name): name is string => Boolean(name)),
+    );
+    setSeeded(true);
+  }, [data, seeded]);
+
+  // الأعضاء المنضمّون بدعوة لا يظهرون في القوائم هنا، لكن الحفظ يُبقيهم.
+  const memberCount = (data?.participants ?? []).filter(
+    (row) => row.member_user_id && row.display_name && !row.contact_id,
+  ).length;
+  const selectedCount =
+    selected.size + guests.length + (includeMe ? 1 : 0) + memberCount;
+
+  // مقارنة الأشخاص لا العدد: استبدال شخص بآخر تغيير غير محفوظ أيضاً.
+  const hasUnsavedChanges = useMemo(() => {
+    if (!data) return false;
+    const saved = new Set(
+      data.participants
+        .filter((row) => row.contact_id || !row.member_user_id || !row.display_name)
+        .map((row) =>
+          row.contact_id
+            ? `contact:${row.contact_id}`
+            : row.display_name
+              ? `guest:${row.display_name}`
+              : 'self',
+        ),
+    );
+    const current = [
+      ...(includeMe ? ['self'] : []),
+      ...[...selected].map((id) => `contact:${id}`),
+      ...guests.map((name) => `guest:${name}`),
+    ];
+    return (
+      current.length !== saved.size || current.some((key) => !saved.has(key))
+    );
+  }, [data, includeMe, selected, guests]);
 
   function addGuest() {
     const name = guestDraft.trim();
@@ -127,12 +149,14 @@ export function EventParticipantsScreen() {
       navigation.goBack();
     } catch (error) {
       reportError('تعذّر الحفظ', error);
+      // قد ينجح الحذف وتفشل الإضافة: نعيد قراءة المحفوظ حتى لا يبقى العدّاد قديماً.
+      void refresh();
     } finally {
       setSaving(false);
     }
   }
 
-  if (loading) {
+  if (!seeded && (loading || data)) {
     return (
       <View className="flex-1 items-center justify-center bg-paper">
         <ActivityIndicator color={palette.ink} />
@@ -142,7 +166,7 @@ export function EventParticipantsScreen() {
 
   return (
     <View className="flex-1 bg-paper">
-      <ScrollView className="flex-1" contentContainerClassName="p-4 pb-28">
+      <ScrollView className="flex-1" contentContainerClassName="p-4 pb-40">
         <Text className="mb-2 text-right text-sm font-sans-semibold text-ink">
           من يشارك في هذه المناسبة؟
         </Text>
@@ -233,18 +257,23 @@ export function EventParticipantsScreen() {
             ))}
           </Card>
         ) : null}
-
-        <Text className="mt-4 text-right text-caption text-ink-soft">
-          المجموع: {selected.size + guests.length + (includeMe ? 1 : 0)} مشارك.
-        </Text>
       </ScrollView>
 
       <View className="absolute inset-x-0 bottom-0 border-t border-rule-strong bg-card p-4 pb-6">
+        <Text className="text-right text-caption text-ink-soft">
+          محدَّد: {selectedCount} · محفوظ: {savedCount}
+        </Text>
+        {hasUnsavedChanges ? (
+          <Text className="text-right text-caption text-warn">
+            التغييرات لم تُحفظ
+          </Text>
+        ) : null}
         <Button
           title="حفظ المشاركين"
           onPress={() => void handleSave()}
           loading={saving}
           size="lg"
+          className="mt-2"
         />
       </View>
     </View>
