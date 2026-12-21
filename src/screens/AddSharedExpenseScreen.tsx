@@ -198,6 +198,16 @@ export function AddSharedExpenseScreen() {
     });
   }
 
+  function changeMode(next: SplitMode) {
+    // الرجوع إلى «بالتساوي» يعيد تحديد الجميع. الضغط عليه وهو مختار أصلاً
+    // لا يمسّ من استبعده المستخدم.
+    if (next === 'equal' && mode !== 'equal') {
+      setIncludedKeys(new Set(participants.map((row) => row.id)));
+    }
+    setMode(next);
+    if (next === 'custom') seedCustomFromEqual();
+  }
+
   /** يملأ الحصص المخصّصة بقيم التقسيم بالتساوي كنقطة بداية. */
   function seedCustomFromEqual() {
     if (!amountValid || includedList.length === 0) return;
@@ -251,7 +261,9 @@ export function AddSharedExpenseScreen() {
                 ? 'أدخل المبلغ الإجمالي لإكمال الحفظ'
                 : payerId === ''
                   ? 'اختر من دفع لإكمال الحفظ'
-                  : 'اختر من تُقسم عليهم ليتطابق مجموع الحصص مع المبلغ'
+                  : includedList.length === 0
+                    ? undefined // رسالته تحت قائمة المشاركين.
+                    : 'اجعل مجموع الحصص مطابقاً للمبلغ لإكمال الحفظ'
           }
           loading={saving}
           size="lg"
@@ -335,10 +347,7 @@ export function AddSharedExpenseScreen() {
             <SegmentedControl
               options={SPLIT_MODES}
               value={mode}
-              onChange={(next) => {
-                setMode(next);
-                if (next === 'custom') seedCustomFromEqual();
-              }}
+              onChange={changeMode}
             />
           </FadeSlideIn>
 
@@ -388,6 +397,12 @@ export function AddSharedExpenseScreen() {
                 );
               })}
             </Card>
+
+            {includedList.length === 0 ? (
+              <Text className="mt-2 text-right text-caption text-debit">
+                حدّد مشاركاً واحداً على الأقل لإكمال الحفظ.
+              </Text>
+            ) : null}
 
             {/* شريط المطابقة: يُظهر بُعد مجموع الحصص عن المبلغ بلا حساب ذهني. */}
             {amountValid && shares.length > 0 ? (
