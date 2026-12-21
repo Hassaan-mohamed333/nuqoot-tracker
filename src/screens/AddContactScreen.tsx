@@ -8,6 +8,12 @@ import { Button, Field, Screen } from '@/components/ui';
 import { isContactPickerSupported, pickDeviceContact } from '@/lib/contactPicker';
 import { reportError } from '@/lib/alerts';
 import { findDuplicateContact, type CreateContactInput } from '@/lib/repository';
+import {
+  checkContactFields,
+  contactFieldErrors,
+  type ContactFieldErrors,
+} from '@/lib/validateEntities';
+import { ValidationError } from '@/lib/validation';
 import type { RootStackParamList } from '@/navigation/types';
 import { useLedger } from '@/store/LedgerProvider';
 
@@ -36,12 +42,29 @@ export function AddContactScreen() {
   const [saving, setSaving] = useState(false);
   const [picking, setPicking] = useState(false);
   const [pickedFromPhone, setPickedFromPhone] = useState(false);
+  const [errors, setErrors] = useState<ContactFieldErrors>({});
 
   const isValid = fullName.trim().length >= 2;
   // الرقم الذي نُبّه المستخدم إلى تكراره؛ تغيير الرقم يُسقط التنبيه.
   const [warnedPhone, setWarnedPhone] = useState<string | null>(null);
   const duplicate =
     warnedPhone === phone ? findDuplicateContact(contacts, phone) : null;
+
+  /** يفحص الحقل عند الخروج منه. */
+  function checkField(field: keyof ContactFieldErrors, value: string) {
+    const message = checkContactFields({ [field]: value })[field];
+    setErrors((current) => ({ ...current, [field]: message }));
+  }
+
+  /** يكتب القيمة ويُخفي خطأ الحقل إلى أن يخرج منه المستخدم. */
+  function edit(
+    field: keyof ContactFieldErrors,
+    setValue: (value: string) => void,
+    value: string,
+  ) {
+    setValue(value);
+    setErrors((current) => ({ ...current, [field]: undefined }));
+  }
 
   /** يفتح دفتر هاتف المستخدم ويملأ الاسم والرقم من الجهة المختارة. */
   async function pickFromPhone() {
@@ -50,8 +73,8 @@ export function AddContactScreen() {
     try {
       const picked = await pickDeviceContact();
       if (!picked) return;
-      if (picked.name) setFullName(picked.name);
-      setPhone(picked.phone);
+      if (picked.name) edit('full_name', setFullName, picked.name);
+      edit('phone', setPhone, picked.phone);
       setPickedFromPhone(true);
     } catch (error) {
       reportError('تعذّر فتح جهات الاتصال', error);
@@ -62,6 +85,14 @@ export function AddContactScreen() {
 
   async function handleSave(allowDuplicate = false) {
     if (!isValid || saving) return;
+    const found = checkContactFields({
+      full_name: fullName,
+      phone,
+      relation,
+      notes,
+    });
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
     if (!allowDuplicate && findDuplicateContact(contacts, phone)) {
       setWarnedPhone(phone);
       return;
@@ -84,7 +115,10 @@ export function AddContactScreen() {
         navigation.goBack();
       }
     } catch (error) {
-      reportError('تعذّر الحفظ', error);
+      const fields =
+        error instanceof ValidationError ? contactFieldErrors(error.issues) : {};
+      if (Object.keys(fields).length > 0) setErrors(fields);
+      else reportError('تعذّر الحفظ', error);
     } finally {
       setSaving(false);
     }
@@ -151,14 +185,18 @@ export function AddContactScreen() {
       <Field
         label="الاسم"
         value={fullName}
-        onChangeText={setFullName}
+        onChangeText={(value) => edit('full_name', setFullName, value)}
+        onBlur={() => checkField('full_name', fullName)}
+        error={errors.full_name}
         placeholder="الاسم كاملاً"
       />
       <Field
         label="رقم الهاتف (اختياري)"
         className="mt-4"
         value={phone}
-        onChangeText={setPhone}
+        onChangeText={(value) => edit('phone', setPhone, value)}
+        onBlur={() => checkField('phone', phone)}
+        error={errors.phone}
         keyboardType="phone-pad"
         placeholder="01xxxxxxxxx"
       />
@@ -166,14 +204,16 @@ export function AddContactScreen() {
         label="صلة القرابة (اختياري)"
         className="mt-4"
         value={relation}
-        onChangeText={setRelation}
+        onChangeText={(value) => edit('relation', setRelation, value)}
+        onBlur={() => checkField('relation', relation)}
+        error={errors.relation}
         placeholder="مثال: ابن العم"
       />
       <View className="gap-2 mt-2 flex-row flex-wrap">
         {RELATION_SUGGESTIONS.map((suggestion) => (
           <Pressable
             key={suggestion}
-            onPress={() => setRelation(suggestion)}
+            onPress={() => edit('relation', setRelation, suggestion)}
             accessibilityRole="button"
             accessibilityState={{ selected: relation === suggestion }}
             className={`h-11 items-center justify-center rounded-[8px] border px-4 ${
@@ -195,7 +235,9 @@ export function AddContactScreen() {
         label="ملاحظات (اختياري)"
         className="mt-4"
         value={notes}
-        onChangeText={setNotes}
+        onChangeText={(value) => edit('notes', setNotes, value)}
+        onBlur={() => checkField('notes', notes)}
+        error={errors.notes}
         placeholder="أي تفاصيل تساعدك على تذكّره"
       />
     </Screen>

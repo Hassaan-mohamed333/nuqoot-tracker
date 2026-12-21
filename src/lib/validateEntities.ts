@@ -63,7 +63,9 @@ function requireEnum<T extends string>(
   return value as T;
 }
 
-/** رقم هاتف: أرقام وفواصل شائعة فقط، بعد تعقيم السطر. */
+const PHONE_MIN_DIGITS = 7;
+
+/** رقم هاتف: أرقام وفواصل شائعة فقط، و7 أرقام على الأقل، بعد تعقيم السطر. */
 function checkPhone(raw: unknown) {
   const base = checkText('phone', raw, { label: 'رقم الهاتف', max: LIMITS.phone });
   if (!base.ok || base.value === null) return base;
@@ -75,6 +77,19 @@ function checkPhone(raw: unknown) {
           field: 'phone',
           code: 'invalid',
           message: 'رقم الهاتف يقبل الأرقام وعلامات + ( ) - فقط.',
+        },
+      ],
+    };
+  }
+  // العدّ للأرقام وحدها: الفواصل والأقواس لا تُطيل رقماً.
+  if (base.value.replace(/\D/g, '').length < PHONE_MIN_DIGITS) {
+    return {
+      ok: false as const,
+      issues: [
+        {
+          field: 'phone',
+          code: 'too_short',
+          message: `رقم الهاتف قصير: اكتب ${PHONE_MIN_DIGITS} أرقام على الأقل.`,
         },
       ],
     };
@@ -472,6 +487,41 @@ export function validateContactPatch(patch: ContactPatch): ContactPatch {
     ]);
   }
   return clean;
+}
+
+/** رسالة واحدة لكل حقل من حقول نموذج الجهة، لتُعرض تحته. */
+export type ContactFieldErrors = Partial<Record<keyof NewContactInput, string>>;
+
+const CONTACT_FIELDS: ReadonlySet<string> = new Set([
+  'full_name',
+  'phone',
+  'relation',
+  'notes',
+]);
+
+/** يوزّع أخطاء التحقّق على الحقول؛ ما لا يخصّ حقلاً في النموذج يُترك. */
+export function contactFieldErrors(
+  issues: readonly ValidationIssue[],
+): ContactFieldErrors {
+  const errors: ContactFieldErrors = {};
+  for (const { field, message } of issues) {
+    if (CONTACT_FIELDS.has(field)) {
+      errors[field as keyof NewContactInput] ??= message;
+    }
+  }
+  return errors;
+}
+
+/** فحص الحقول المُمرَّرة وحدها قبل الحفظ، بقواعد المستودع نفسها. */
+export function checkContactFields(patch: ContactPatch): ContactFieldErrors {
+  if (Object.keys(patch).length === 0) return {};
+  try {
+    validateContactPatch(patch);
+    return {};
+  } catch (error) {
+    if (error instanceof ValidationError) return contactFieldErrors(error.issues);
+    throw error;
+  }
 }
 
 /** تعديل مناسبة: الحقول الغائبة تبقى كما هي. */

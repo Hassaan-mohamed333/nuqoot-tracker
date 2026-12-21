@@ -3,7 +3,13 @@ import { View } from 'react-native';
 
 import { Button, Field, Sheet } from '@/components/ui';
 import { reportError } from '@/lib/alerts';
-import type { ContactPatch } from '@/lib/validateEntities';
+import {
+  checkContactFields,
+  contactFieldErrors,
+  type ContactFieldErrors,
+  type ContactPatch,
+} from '@/lib/validateEntities';
+import { ValidationError } from '@/lib/validation';
 import type { Contact } from '@/types';
 
 interface ContactEditSheetProps {
@@ -24,6 +30,7 @@ export function ContactEditSheet({
   const [relation, setRelation] = useState('');
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
+  const [errors, setErrors] = useState<ContactFieldErrors>({});
 
   useEffect(() => {
     if (!contact) return;
@@ -31,9 +38,32 @@ export function ContactEditSheet({
     setPhone(contact.phone ?? '');
     setRelation(contact.relation ?? '');
     setNotes(contact.notes ?? '');
+    setErrors({});
   }, [contact]);
 
   const nameValid = fullName.trim().length >= 2;
+
+  /**
+   * يفحص الحقل عند الخروج منه، لو تغيّر فقط: القيمة المحفوظة من قبل لا
+   * تُرسل عند الحفظ، فلا يُشتكى منها.
+   */
+  function checkField(field: keyof ContactFieldErrors, value: string) {
+    const changed = value.trim() !== (contact?.[field] ?? '');
+    const message = changed
+      ? checkContactFields({ [field]: value })[field]
+      : undefined;
+    setErrors((current) => ({ ...current, [field]: message }));
+  }
+
+  /** يكتب القيمة ويُخفي خطأ الحقل إلى أن يخرج منه المستخدم. */
+  function edit(
+    field: keyof ContactFieldErrors,
+    setValue: (value: string) => void,
+    value: string,
+  ) {
+    setValue(value);
+    setErrors((current) => ({ ...current, [field]: undefined }));
+  }
 
   async function handleSave() {
     if (!contact || !nameValid || saving) return;
@@ -58,12 +88,19 @@ export function ContactEditSheet({
       return;
     }
 
+    const found = checkContactFields(updates);
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
+
     setSaving(true);
     try {
       await onSave(contact.id, updates);
       onClose();
     } catch (error) {
-      reportError('تعذّر حفظ التعديل', error);
+      const fields =
+        error instanceof ValidationError ? contactFieldErrors(error.issues) : {};
+      if (Object.keys(fields).length > 0) setErrors(fields);
+      else reportError('تعذّر حفظ التعديل', error);
     } finally {
       setSaving(false);
     }
@@ -78,15 +115,16 @@ export function ContactEditSheet({
       <Field
         label="الاسم"
         value={fullName}
-        onChangeText={setFullName}
-        error={
-          fullName.length > 0 && !nameValid ? 'الاسم حرفان على الأقل.' : null
-        }
+        onChangeText={(value) => edit('full_name', setFullName, value)}
+        onBlur={() => checkField('full_name', fullName)}
+        error={errors.full_name}
       />
       <Field
         label="رقم الهاتف"
         value={phone}
-        onChangeText={setPhone}
+        onChangeText={(value) => edit('phone', setPhone, value)}
+        onBlur={() => checkField('phone', phone)}
+        error={errors.phone}
         keyboardType="phone-pad"
         placeholder="اختياري"
         className="mt-4"
@@ -94,14 +132,18 @@ export function ContactEditSheet({
       <Field
         label="صلة القرابة"
         value={relation}
-        onChangeText={setRelation}
+        onChangeText={(value) => edit('relation', setRelation, value)}
+        onBlur={() => checkField('relation', relation)}
+        error={errors.relation}
         placeholder="اختياري"
         className="mt-4"
       />
       <Field
         label="ملاحظات"
         value={notes}
-        onChangeText={setNotes}
+        onChangeText={(value) => edit('notes', setNotes, value)}
+        onBlur={() => checkField('notes', notes)}
+        error={errors.notes}
         placeholder="اختياري"
         multiline
         className="mt-4"
