@@ -5,7 +5,8 @@ import React, { useLayoutEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { Button, Card, DateField, Field, RadioRow, Screen } from '@/components/ui';
-import { reportError } from '@/lib/alerts';
+import { confirmAction, reportError } from '@/lib/alerts';
+import { getEventLinks } from '@/lib/repository';
 import type { RootStackParamList } from '@/navigation/types';
 import { useLedger } from '@/store/LedgerProvider';
 import type { EventType } from '@/types';
@@ -24,6 +25,71 @@ const EVENT_TYPES: { key: EventType; label: string }[] = [
 ];
 
 const ARCHIVED_MESSAGE = 'الحساب مؤرشف، استعيده الأول عشان تسجّل عليه';
+
+/**
+ * تأكيدا حذف المناسبة وأرشفتها، مشتركان مع دفترها.
+ * كلاهما يعيد true إذا خرجت المناسبة من القوائم.
+ */
+export function useEventRemoval() {
+  const { removeEvent, archiveEvent } = useLedger();
+  const [removing, setRemoving] = useState(false);
+
+  async function run(failureTitle: string, task: () => Promise<boolean>) {
+    if (removing) return false;
+    setRemoving(true);
+    try {
+      return await task();
+    } catch (error) {
+      reportError(failureTitle, error);
+      return false;
+    } finally {
+      setRemoving(false);
+    }
+  }
+
+  function confirmDelete(eventId: string, title: string) {
+    return run('تعذّر الحذف', async () => {
+      const { expenses, participants } = await getEventLinks(eventId);
+      const counts = `المصاريف: ${expenses} · المشاركون: ${participants}.`;
+      const blocked = expenses > 0;
+
+      const approved = await confirmAction(
+        blocked
+          ? {
+              title: 'لا يمكن حذف المناسبة',
+              message: `«${title}» عليها مصاريف. ${counts}\nهل تريد أرشفتها بدلاً من ذلك؟`,
+              confirmLabel: 'أرشفة',
+            }
+          : {
+              title: 'حذف المناسبة',
+              message: `ستُحذف «${title}» نهائياً. ${counts}\nالنقوط المسجّلة عليها تبقى بلا مناسبة. لا يمكن التراجع بعدها.`,
+              confirmLabel: 'حذف المناسبة',
+              destructive: true,
+            },
+      );
+      if (!approved) return false;
+
+      await (blocked ? archiveEvent(eventId) : removeEvent(eventId));
+      return true;
+    });
+  }
+
+  function confirmArchive(eventId: string, title: string) {
+    return run('تعذّرت الأرشفة', async () => {
+      const approved = await confirmAction({
+        title: 'أرشفة المناسبة',
+        message: `ستخرج «${title}» من قوائم المناسبات، ويمكنك استعادتها من الأرشيف.`,
+        confirmLabel: 'أرشفة',
+      });
+      if (!approved) return false;
+
+      await archiveEvent(eventId);
+      return true;
+    });
+  }
+
+  return { removing, confirmDelete, confirmArchive };
+}
 
 /** شاشة إضافة مناسبة جديدة. */
 export function AddEventScreen() {
@@ -48,6 +114,7 @@ export function AddEventScreen() {
   const [location, setLocation] = useState(existing?.location ?? '');
   const [notes, setNotes] = useState(existing?.notes ?? '');
   const [saving, setSaving] = useState(false);
+  const { removing, confirmDelete, confirmArchive } = useEventRemoval();
 
   const sortedContacts = useMemo(
     () =>
@@ -108,6 +175,12 @@ export function AddEventScreen() {
     } finally {
       setSaving(false);
     }
+  }
+
+  async function handleRemoval(action: typeof confirmDelete) {
+    if (!existing || saving) return;
+    // إلى الجذر لا خطوةً للخلف: ما قبلها دفتر المناسبة التي خرجت.
+    if (await action(existing.id, existing.title)) navigation.popToTop();
   }
 
   return (
@@ -222,6 +295,23 @@ export function AddEventScreen() {
         onChangeText={setNotes}
         placeholder="أي تفاصيل تخص المناسبة"
       />
+
+      {existing ? (
+        <View className="mt-6 gap-2">
+          <Button
+            title="أرشفة"
+            variant="outline"
+            onPress={() => void handleRemoval(confirmArchive)}
+            disabled={removing || saving}
+          />
+          <Button
+            title="حذف المناسبة"
+            variant="outline"
+            onPress={() => void handleRemoval(confirmDelete)}
+            disabled={removing || saving}
+          />
+        </View>
+      ) : null}
     </Screen>
   );
 }

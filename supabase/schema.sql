@@ -33,8 +33,11 @@ create table if not exists public.events (
   event_date timestamptz not null,
   location text,
   notes text,
+  archived_at timestamptz,
   created_at timestamptz not null default now()
 );
+alter table public.events
+  add column if not exists archived_at timestamptz;
 
 -- الحركات المالية: IN = استلمت، OUT = دفعت
 create table if not exists public.transactions (

@@ -2,21 +2,42 @@ import type { RouteProp } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
+  Archive,
   CloudOff,
+  MoreHorizontal,
+  Trash2,
   TriangleAlert,
 } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BalanceBar, FadeSlideIn, staggerDelay } from '@/components/motion';
-import { Amount, Button, Card, Icon, Paper, SectionTitle, Stamp } from '@/components/ui';
+import {
+  Amount,
+  Button,
+  Card,
+  Icon,
+  IconButton,
+  Paper,
+  SectionTitle,
+  Sheet,
+  Stamp,
+} from '@/components/ui';
 import { useEventLedger } from '@/hooks/useEventLedger';
 import { palette } from '@/lib/palette';
 import { notify, reportError } from '@/lib/alerts';
 import { sendEventInvite } from '@/lib/shareEvent';
 import { fetchMyEventRole, sharingAvailable } from '@/lib/sharedEvents';
 import type { RootStackParamList } from '@/navigation/types';
+import { useEventRemoval } from '@/screens/AddEventScreen';
 import { useAuth } from '@/store/AuthProvider';
 import { useLedger } from '@/store/LedgerProvider';
 import type { EventRole } from '@/types';
@@ -60,6 +81,14 @@ export function EventLedgerScreen() {
   // الدعوة لصاحب المناسبة وحده، ولمناسبة على الخادم لا محلية.
   const canInvite = role === 'owner' && sharingAvailable();
   const [sending, setSending] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { removing, confirmDelete, confirmArchive } = useEventRemoval();
+
+  async function handleRemoval(action: typeof confirmDelete) {
+    setMenuOpen(false);
+    if (!event) return;
+    if (await action(event.id, event.title)) navigation.popToTop();
+  }
 
   async function handleSend() {
     if (!event || sending) return;
@@ -282,6 +311,14 @@ export function EventLedgerScreen() {
               className="flex-1"
             />
           ) : null}
+          {canManage ? (
+            <IconButton
+              onPress={() => setMenuOpen(true)}
+              disabled={removing}
+              accessibilityLabel="المزيد من الإجراءات">
+              <Icon as={MoreHorizontal} size={20} />
+            </IconButton>
+          ) : null}
         </View>
 
         {noParticipants && canEdit ? (
@@ -465,6 +502,27 @@ export function EventLedgerScreen() {
           </Paper>
         )}
       </ScrollView>
+
+      <Sheet visible={menuOpen} onClose={() => setMenuOpen(false)} title="إجراءات المناسبة">
+        <Pressable
+          onPress={() => void handleRemoval(confirmArchive)}
+          accessibilityRole="button"
+          className="flex-row items-center gap-3 border-b border-rule-strong py-3">
+          <Icon as={Archive} size={20} />
+          <Text className="flex-1 text-right text-body font-sans-semibold text-ink">
+            أرشفة
+          </Text>
+        </Pressable>
+        <Pressable
+          onPress={() => void handleRemoval(confirmDelete)}
+          accessibilityRole="button"
+          className="flex-row items-center gap-3 py-3">
+          <Icon as={Trash2} size={20} tone="debit" />
+          <Text className="flex-1 text-right text-body font-sans-semibold text-debit">
+            حذف
+          </Text>
+        </Pressable>
+      </Sheet>
     </SafeAreaView>
   );
 }

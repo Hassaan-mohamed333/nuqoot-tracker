@@ -32,6 +32,8 @@ export function ArchiveScreen() {
     setArchived,
     removeContact,
     archivedContactTransactions,
+    archivedEvents,
+    restoreEvent,
   } = useLedger();
 
   const [busy, setBusy] = useState<string | null>(null);
@@ -42,7 +44,20 @@ export function ArchiveScreen() {
   );
 
   const isEmpty =
-    archivedTransactions.length === 0 && archivedContacts.length === 0;
+    archivedTransactions.length === 0 &&
+    archivedContacts.length === 0 &&
+    archivedEvents.length === 0;
+
+  async function restoreArchivedEvent(eventId: string) {
+    setBusy(eventId);
+    try {
+      await restoreEvent(eventId);
+    } catch (error) {
+      reportError('تعذّرت الاستعادة', error);
+    } finally {
+      setBusy(null);
+    }
+  }
 
   async function restoreTransaction(row: Transaction) {
     setBusy(row.id);
@@ -212,6 +227,33 @@ export function ArchiveScreen() {
         </>
       ) : null}
 
+      {archivedEvents.length > 0 ? (
+        <>
+          <SectionTitle
+            className={
+              archivedContacts.length > 0 || archivedTransactions.length > 0
+                ? 'mt-6'
+                : undefined
+            }>
+            {`المناسبات (${archivedEvents.length})`}
+          </SectionTitle>
+          <Text className="mb-2 text-right text-caption text-ink-soft">
+            النقوط المسجّلة على هذه المناسبات تبقى محسوبة في دفاتر أصحابها.
+          </Text>
+          <Paper ruled>
+            {archivedEvents.map((event) => (
+              <ArchiveRow
+                key={event.id}
+                title={event.title}
+                subtitle={`أُرشفت في ${formatDate(event.archived_at ?? event.event_date)}`}
+                busy={busy === event.id}
+                onRestore={() => void restoreArchivedEvent(event.id)}
+              />
+            ))}
+          </Paper>
+        </>
+      ) : null}
+
       {backButton}
     </Screen>
   );
@@ -234,7 +276,8 @@ function ArchiveRow({
   subtitle: string;
   busy: boolean;
   onRestore: () => void;
-  onPurge: () => void;
+  /** غائب حين لا حذف نهائياً من الأرشيف (المناسبات). */
+  onPurge?: () => void;
 }) {
   return (
     <View className="gap-2 p-3">
@@ -264,15 +307,17 @@ function ArchiveRow({
             onPress={onRestore}
           />
           {/* الحذف النهائي زرٌّ مستقلّ بتسميته، بعيداً عن الاستعادة بمسافة. */}
-          <Button
-            title="حذف نهائي"
-            variant="outline"
-            size="sm"
-            block={false}
-            className="flex-1"
-            accessibilityLabel={`حذف ${title} نهائياً`}
-            onPress={onPurge}
-          />
+          {onPurge ? (
+            <Button
+              title="حذف نهائي"
+              variant="outline"
+              size="sm"
+              block={false}
+              className="flex-1"
+              accessibilityLabel={`حذف ${title} نهائياً`}
+              onPress={onPurge}
+            />
+          ) : null}
         </View>
       )}
     </View>

@@ -8,14 +8,17 @@ import React, {
 } from 'react';
 
 import {
+  archiveEvent as archiveEventRow,
   createContact,
   createEvent,
   createSplitBill,
   createTransaction,
   deleteContact,
+  deleteEvent,
   deleteTransaction,
   fetchLedgerData,
   fetchSharedTotalsByEvent,
+  restoreEvent as restoreEventRow,
   setContactArchived,
   setTransactionArchived,
   updateContact,
@@ -29,7 +32,7 @@ import type {
 } from '@/lib/validateEntities';
 import { runLegacySeedCleanup } from '@/lib/storage';
 import { useAuth } from '@/store/AuthProvider';
-import type { SplitBillInput } from '@/lib/repository';
+import type { LedgerEvent, SplitBillInput } from '@/lib/repository';
 import type {
   Contact,
   ContactSection,
@@ -49,7 +52,14 @@ import {
 
 interface LedgerContextValue {
   contacts: Contact[];
+  /** المناسبات النشطة وحدها: منها قوائم «قادمة/سابقة» والمنتقيات. */
   events: Event[];
+  /** المناسبات المؤرشفة، لشاشة الأرشيف. */
+  archivedEvents: LedgerEvent[];
+  /** يحذف مناسبة بلا مصاريف نهائياً. */
+  removeEvent: (eventId: string) => Promise<void>;
+  archiveEvent: (eventId: string) => Promise<void>;
+  restoreEvent: (eventId: string) => Promise<void>;
   /**
    * الحركات النشطة وحدها.
    *
@@ -124,7 +134,7 @@ const LedgerContext = createContext<LedgerContextValue | null>(null);
 export function LedgerProvider({ children }: { children: React.ReactNode }) {
   const { userId } = useAuth();
   const [contacts, setContacts] = useState<Contact[]>([]);
-  const [events, setEvents] = useState<Event[]>([]);
+  const [allEvents, setEvents] = useState<LedgerEvent[]>([]);
   const [allTransactions, setTransactions] = useState<Transaction[]>([]);
   const [sharedTotalsByEvent, setSharedTotalsByEvent] = useState<
     Record<string, number>
@@ -186,7 +196,7 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
       ) {
         throw new Error('الحساب مؤرشف، فلا يمكن تسجيل حركات عليه.');
       }
-      const event = eventId ? events.find((e) => e.id === eventId) : undefined;
+      const event = eventId ? allEvents.find((e) => e.id === eventId) : undefined;
       if (
         event?.host_contact_id &&
         contacts.some((c) => c.id === event.host_contact_id && c.is_archived)
@@ -194,7 +204,7 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
         throw new Error('مضيف المناسبة مؤرشف، فلا يمكن تسجيل حركات عليها.');
       }
     },
-    [contacts, events],
+    [contacts, allEvents],
   );
 
   const addTransaction = useCallback(
@@ -296,6 +306,31 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
     return saved;
   }, []);
 
+  const removeEvent = useCallback(async (eventId: string) => {
+    await deleteEvent(eventId);
+    setEvents((current) => current.filter((event) => event.id !== eventId));
+    // حركاتها تبقى بلا مناسبة، كما يفعل `on delete set null` في المخطّط.
+    setTransactions((current) =>
+      current.map((row) =>
+        row.event_id === eventId ? { ...row, event_id: null } : row,
+      ),
+    );
+  }, []);
+
+  const archiveEvent = useCallback(async (eventId: string) => {
+    const saved = await archiveEventRow(eventId);
+    setEvents((current) =>
+      current.map((event) => (event.id === eventId ? saved : event)),
+    );
+  }, []);
+
+  const restoreEvent = useCallback(async (eventId: string) => {
+    const saved = await restoreEventRow(eventId);
+    setEvents((current) =>
+      current.map((event) => (event.id === eventId ? saved : event)),
+    );
+  }, []);
+
   const removeContact = useCallback(async (contactId: string) => {
     const { removedTransactions } = await deleteContact(contactId);
 
@@ -375,6 +410,16 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
     [allTransactions, archivedContactIds],
   );
 
+  const events = useMemo(
+    () => allEvents.filter((event) => !event.archived_at),
+    [allEvents],
+  );
+
+  const archivedEvents = useMemo(
+    () => allEvents.filter((event) => event.archived_at),
+    [allEvents],
+  );
+
   const allWithSummary = useMemo(
     () => attachSummaries(contacts, transactions),
     [contacts, transactions],
@@ -402,6 +447,10 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
     () => ({
       contacts,
       events,
+      archivedEvents,
+      removeEvent,
+      archiveEvent,
+      restoreEvent,
       transactions,
       archivedTransactions,
       archivedContactTransactions,
@@ -442,11 +491,16 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
             event.host_contact_id === contactId || eventIds.has(event.id),
         );
       },
-      getEventById: (eventId) => events.find((event) => event.id === eventId),
+      getEventById: (eventId) => allEvents.find((event) => event.id === eventId),
     }),
     [
       contacts,
       events,
+      allEvents,
+      archivedEvents,
+      removeEvent,
+      archiveEvent,
+      restoreEvent,
       transactions,
       archivedTransactions,
       archivedContactTransactions,

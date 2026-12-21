@@ -956,6 +956,143 @@ export async function createEvent(input: NewEventInput): Promise<Event> {
   );
 }
 
+/**
+ * مناسبة قد تكون مؤرشفة (`archived_at` غير فارغ).
+ *
+ * العمود يلزم إضافته إلى جدول `events` على الخادم قبل أن تعمل الأرشفة هناك.
+ */
+export type LedgerEvent = Event & { archived_at?: string | null };
+
+/** ما يرتبط بالمناسبة ويُذكر في تأكيد الحذف. */
+export interface EventLinks {
+  expenses: number;
+  participants: number;
+}
+
+/**
+ * يعدّ مصاريف المناسبة ومشاركيها.
+ *
+ * يرمي عند فشل الخادم ولا يرجع إلى النسخة المحلية: على هذا العدد يُبنى
+ * قرار الحذف، ونسخةٌ قديمة تقول «لا مصاريف» تمحو مصاريف الأعضاء.
+ */
+export async function getEventLinks(eventId: string): Promise<EventLinks> {
+  const [expenses, participants] = await Promise.all([
+    readJson<SharedExpense[]>(STORAGE_KEYS.sharedExpenses, []),
+    readJson<EventParticipant[]>(STORAGE_KEYS.participants, []),
+  ]);
+  const localExpenses = expenses.filter((row) => row.event_id === eventId);
+
+  if (!rowLivesOnServer(eventId)) {
+    return {
+      expenses: localExpenses.length,
+      participants: participants.filter((row) => row.event_id === eventId).length,
+    };
+  }
+
+  const client = requireSupabase();
+  const [expenseResult, participantResult] = await Promise.all([
+    client.from(TABLES.sharedExpenses).select('id').eq('event_id', eventId),
+    client.from(TABLES.eventParticipants).select('id').eq('event_id', eventId),
+  ]);
+  const error = expenseResult.error ?? participantResult.error;
+  if (error) {
+    noteServerFailure('قراءة مرتبطات المناسبة', error);
+    throw error;
+  }
+
+  // مصروفٌ محلي لم يصل الخادم (دافعه صفّ محلي) يمنع الحذف أيضاً.
+  const localOnly = localExpenses.filter((row) => !isServerRowId(row.id));
+  return {
+    expenses: (expenseResult.data ?? []).length + localOnly.length,
+    participants: (participantResult.data ?? []).length,
+  };
+}
+
+/**
+ * يحذف مناسبة نهائياً، ويمتنع إن كانت عليها مصاريف (الأرشفة بديلها).
+ *
+ * المشاركون يُحذفون معها، والنقوط المسجّلة عليها تبقى بلا مناسبة: الدلالة
+ * نفسها التي يعلنها المخطّط (cascade و set null)، نكرّرها في النسخة المحلية.
+ */
+export async function deleteEvent(eventId: string): Promise<void> {
+  const links = await getEventLinks(eventId);
+  if (links.expenses > 0) {
+    throw new Error('لا يمكن حذف مناسبة عليها مصاريف. أرشفها بدلاً من حذفها.');
+  }
+
+  if (rowLivesOnServer(eventId)) {
+    const client = requireSupabase();
+    const { data, error } = await client
+      .from(TABLES.events)
+      .delete()
+      .eq('id', eventId)
+      .select('id');
+    if (error) {
+      noteServerFailure('حذف المناسبة', error);
+      throw error;
+    }
+    // صفر صفوف ليس خطأً عند RLS، فنفحصه كما في `updateRow`.
+    if (!data || data.length === 0) {
+      throw new Error('تعذّر حذف المناسبة: ليست من مناسباتك. صاحبها وحده يحذفها.');
+    }
+  }
+
+  const [events, participants, transactions] = await Promise.all([
+    readJson<Event[]>(STORAGE_KEYS.events, []),
+    readJson<EventParticipant[]>(STORAGE_KEYS.participants, []),
+    readJson<Transaction[]>(STORAGE_KEYS.transactions, []),
+  ]);
+  await Promise.all([
+    writeJson(STORAGE_KEYS.events, events.filter((row) => row.id !== eventId)),
+    writeJson(
+      STORAGE_KEYS.participants,
+      participants.filter((row) => row.event_id !== eventId),
+    ),
+    writeJson(
+      STORAGE_KEYS.transactions,
+      transactions.map((row) =>
+        row.event_id === eventId ? { ...row, event_id: null } : row,
+      ),
+    ),
+  ]);
+}
+
+/** الأرشفة اللينة والاستعادة: لا يتغيّر إلا `archived_at`. */
+async function setEventArchivedAt(
+  eventId: string,
+  archivedAt: string | null,
+): Promise<LedgerEvent> {
+  const patch = { archived_at: archivedAt };
+
+  const updated = rowLivesOnServer(eventId)
+    ? await updateRow<LedgerEvent>(
+        TABLES.events,
+        eventId,
+        patch,
+        'أرشفة المناسبة',
+        'تعذّر تعديل المناسبة: ليست من مناسباتك. صاحبها وحده يؤرشفها.',
+      )
+    : null;
+
+  const cached = await readJson<LedgerEvent[]>(STORAGE_KEYS.events, []);
+  const next = cached.map((event) =>
+    event.id === eventId ? { ...event, ...patch } : event,
+  );
+  await writeJson(STORAGE_KEYS.events, next);
+
+  const result = updated ?? next.find((event) => event.id === eventId);
+  if (!result) throw new Error('المناسبة غير موجودة.');
+  return result;
+}
+
+export function archiveEvent(eventId: string): Promise<LedgerEvent> {
+  return setEventArchivedAt(eventId, new Date().toISOString());
+}
+
+export function restoreEvent(eventId: string): Promise<LedgerEvent> {
+  return setEventArchivedAt(eventId, null);
+}
+
 /** يضيف حركة جديدة (نقوط واردة أو صادرة). */
 export async function createTransaction(
   input: NewTransactionInput,
