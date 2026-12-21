@@ -19,6 +19,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BrandFace, BrandWordmark } from '@/components/brand/BrandLogo';
 import { Avatar, Button, Card } from '@/components/ui';
 import { Icon } from '@/components/ui/Icon';
 import { Paper } from '@/components/ui/Paper';
@@ -130,18 +131,17 @@ export function HomeScreen() {
           <RefreshControl refreshing={loading} onRefresh={() => void refresh()} />
         }>
         <View className="gap-3 flex-row items-center px-4 py-3">
-          {/* علامة مؤقّتة إلى أن تصل أيقونة T17. */}
+          {/* الوجه في التايل، والاسم المرسوم بجانبه: لا عنوان نصّي، لأن
+              الاسم المرسوم لا يطابقه أي خط. */}
           <View
             accessible={false}
-            className="h-8 w-8 items-center justify-center rounded-[8px] bg-cover">
-            <Text className="font-display text-subtitle text-cover-fg">ك</Text>
+            className="h-10 w-10 items-center justify-center rounded-[8px] bg-cover">
+            <BrandFace height={36} />
           </View>
 
-          <View className="min-w-0 flex-1">
-            <Text numberOfLines={2} className="text-right font-display text-title text-ink">
-              الكراسة الصفرا
-            </Text>
-            <Text numberOfLines={1} className="text-right text-caption text-ink-soft">
+          <View className="min-w-0 flex-1 gap-1">
+            <BrandWordmark width={112} />
+            <Text numberOfLines={2} className="text-right text-caption text-ink-soft">
               {/* النشط في العدّادين معاً: `transactions` صار يستبعد
                   المؤرشف، فعدّ جهات الاتصال كلَّها بجانبه كان يعطي
                   رقمين بمعنيين مختلفين في سطر واحد. */}

@@ -19,6 +19,7 @@ import type { RootStackParamList } from '@/navigation/types';
 import { useTabBarInset } from '@/lib/tabBar';
 import { useLedger } from '@/store/LedgerProvider';
 import type { ContactWithSummary } from '@/types';
+import { shouldShowAlphabetIndex } from '@/utils/alphabetIndex';
 import { buildContactSections, INDEX_ALPHABET } from '@/utils/ledger';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
@@ -179,12 +180,15 @@ export function ContactsListScreen() {
       </ScrollView>
 
       <View className="mt-3 flex-1 flex-row">
-        <AlphabetIndex
-          letters={INDEX_ALPHABET}
-          activeLetters={activeLetters}
-          selectedLetter={selectedLetter}
-          onSelectLetter={jumpToLetter}
-        />
+        {/* مخفي = لا يُرسم ولا يحجز عرضاً، فتأخذ القائمة العرض كاملاً. */}
+        {shouldShowAlphabetIndex(activeLetters) ? (
+          <AlphabetIndex
+            letters={INDEX_ALPHABET}
+            activeLetters={activeLetters}
+            selectedLetter={selectedLetter}
+            onSelectLetter={jumpToLetter}
+          />
+        ) : null}
 
         <SectionList
           ref={listRef}

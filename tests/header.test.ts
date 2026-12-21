@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, test } from 'node:test';
 
@@ -105,13 +105,38 @@ describe('الترويسة بعد إعادة البناء', () => {
   });
 });
 
-describe('عنوان الترويسة عند 320', () => {
-  test('الاسم يأخذ سطرين ولا يُقصّ بنقاط', () => {
-    const home = readFileSync(path.join(ROOT, 'src', 'screens', 'HomeScreen.tsx'), 'utf8');
-    assert.match(
-      home,
-      /numberOfLines=\{2\}[^>]*font-display[^>]*>\s*الكراسة الصفرا/,
-    );
+describe('شعار الترويسة (T71)', () => {
+  const home = readFileSync(path.join(ROOT, 'src', 'screens', 'HomeScreen.tsx'), 'utf8');
+  const logo = readFileSync(
+    path.join(ROOT, 'src', 'components', 'brand', 'BrandLogo.tsx'),
+    'utf8',
+  );
+
+  test('لا عنوان نصّي: الاسم صورة مرسومة', () => {
+    assert.ok(!home.includes('الكراسة الصفرا'), 'الاسم ما زال نصّاً في الرئيسية');
+    assert.ok(!/>\s*ك\s*</.test(home), 'الحرف المؤقت ما زال في التايل');
+  });
+
+  test('الرئيسية تستعمل الوجه والاسم المرسوم', () => {
+    assert.match(home, /<BrandFace\b/);
+    assert.match(home, /<BrandWordmark\b/);
+  });
+
+  test('الاسم المرسوم يحمل الوصف البديل من APP_NAME', () => {
+    const fn = logo.slice(logo.indexOf('export function BrandWordmark'));
+    assert.match(fn, /accessibilityRole="image"/);
+    assert.match(fn, /accessibilityLabel=\{APP_NAME\}/);
+  });
+
+  test('الملفان موجودان وحجمهما معقول', () => {
+    let total = 0;
+    for (const name of ['logo-face.png', 'logo-wordmark.png']) {
+      const file = path.join(ROOT, 'assets', 'brand', name);
+      assert.ok(existsSync(file), `${name} غير موجود`);
+      total += statSync(file).size;
+      assert.match(logo, new RegExp(name.replace('.', '\\.')));
+    }
+    assert.ok(total < 200 * 1024, `المجموع ${total} بايت أكبر من 200KB`);
   });
 });
 

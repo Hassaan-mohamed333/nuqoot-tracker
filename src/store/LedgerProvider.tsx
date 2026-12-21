@@ -117,7 +117,7 @@ interface LedgerContextValue {
 }
 
 /** وصف حركة التسوية العكسية. */
-export const SETTLEMENT_NOTE = 'تسوية وإغلاق الحساب';
+export const SETTLEMENT_NOTE = 'تسوية الحساب';
 
 const LedgerContext = createContext<LedgerContextValue | null>(null);
 

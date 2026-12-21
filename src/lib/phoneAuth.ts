@@ -87,7 +87,19 @@ export function formatPhone(e164: string): string {
   const country = COUNTRY_CODES.find((item) => e164.startsWith(item.dial));
   if (!country) return e164;
   const rest = e164.slice(country.dial.length);
-  return `${country.dial} ${rest.replace(/(\d{3})(?=\d)/g, '$1 ')}`.trim();
+  return `${country.dial} ${groupDigits(rest)}`.trim();
+}
+
+/** مجموعات من ثلاثة أرقام، ولا يُترك رقم يتيم في الآخر: الباقي 1 يلتحق بالمجموعة قبله. */
+function groupDigits(digits: string): string {
+  const groups: string[] = [];
+  for (let i = 0; i < digits.length; i += 3) groups.push(digits.slice(i, i + 3));
+  const last = groups[groups.length - 1];
+  if (groups.length > 1 && last.length === 1) {
+    groups.pop();
+    groups[groups.length - 1] += last;
+  }
+  return groups.join(' ');
 }
 
 /** طول رمز التحقّق الذي يرسله Supabase. */

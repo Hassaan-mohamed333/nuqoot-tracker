@@ -30,13 +30,14 @@ export function AlphabetIndex({
 
   return (
     // الحشوة السفلية بقدر شريط التبويب العائم، حتى لا تختبئ آخر الحروف تحته.
+    // شريط رأسي: عرض ثابت، ملصق بالأعلى، وحدّ رفيع على حافة القائمة.
     <View
-      className="w-8 flex-none items-center"
-      style={{ paddingBottom: bottomInset }}>
+      className="w-8 flex-none self-stretch border-rule-strong"
+      style={{ paddingBottom: bottomInset, borderEndWidth: 1 }}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        contentContainerClassName="grow items-center justify-center py-2">
+        contentContainerClassName="items-center justify-start py-2">
         {visibleLetters.map((letter) => {
           const isSelected = selectedLetter === letter;
 

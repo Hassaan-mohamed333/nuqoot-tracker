@@ -47,7 +47,7 @@ describe('التسوية: ربط الشاشة والمزوّد', () => {
   test('المزوّد يرفض حركة على حساب مؤرشف ويصدّر settleContact', () => {
     assert.match(provider, /c\.is_archived/);
     assert.match(provider, /direction: net > 0 \? 'IN' : 'OUT'/);
-    assert.match(provider, /SETTLEMENT_NOTE = 'تسوية وإغلاق الحساب'/);
+    assert.match(provider, /SETTLEMENT_NOTE = 'تسوية الحساب'/);
   });
 
   test('التسوية لرصيد غير صفري فقط والأرشفة المباشرة اسمها «أرشفة الحساب»', () => {

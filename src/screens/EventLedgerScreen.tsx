@@ -21,8 +21,9 @@ import { useAuth } from '@/store/AuthProvider';
 import { useLedger } from '@/store/LedgerProvider';
 import type { EventRole } from '@/types';
 import { canEditEvent } from '@/utils/eventInvite';
-import { eventSpendBreakdown, formatDate } from '@/utils/ledger';
+import { eventSpendBreakdown, formatAmount, formatDate } from '@/utils/ledger';
 import {
+  archivedOutstanding,
   computeEventBalances,
   participantName,
   settleBalances,
@@ -103,6 +104,12 @@ export function EventLedgerScreen() {
   );
   const activeBalances = useMemo(
     () => splitArchivedBalances(balances, archivedContactIds).active,
+    [balances, archivedContactIds],
+  );
+
+  const archivedTotal = useMemo(
+    () =>
+      archivedOutstanding(splitArchivedBalances(balances, archivedContactIds).archived),
     [balances, archivedContactIds],
   );
 
@@ -296,6 +303,11 @@ export function EventLedgerScreen() {
         ) : null}
 
         <SectionTitle className="mb-2 mt-6">التسوية — من يدفع لمن</SectionTitle>
+        {archivedTotal > 0 ? (
+          <Text className="mb-2 text-right text-caption text-ink-faint">
+            {formatAmount(archivedTotal, currency)} مستحقة على حساب مؤرشف — خارج التسوية
+          </Text>
+        ) : null}
         {settlements.length === 0 ? (
           <Card variant="surface" index={2}>
             <Text className="text-center text-body text-ink-soft">

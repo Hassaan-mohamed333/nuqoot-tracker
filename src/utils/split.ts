@@ -144,6 +144,16 @@ export function splitArchivedBalances(
 }
 
 /**
+ * مجموع ما بقي على المشاركين المؤرشفين: القيم المطلقة لأرصدتهم (لا الصافي)،
+ * لأن مدينًا ودائنًا مؤرشفين لا يلغي أحدهما الآخر خارج التسوية. الصفري يُتجاهل.
+ */
+export function archivedOutstanding(archived: ParticipantBalance[]): number {
+  let total = 0;
+  for (const row of archived) total += Math.abs(row.net);
+  return Math.round(total * 100) / 100;
+}
+
+/**
  * يحوّل الأرصدة إلى أقل عدد معقول من التحويلات.
  *
  * خوارزمية جشعة: نقابل دائماً أكبر مدين بأكبر دائن. هذا لا يضمن الحد

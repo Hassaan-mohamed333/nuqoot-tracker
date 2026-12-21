@@ -80,6 +80,17 @@ describe('تطبيع رقم الهاتف', () => {
     assert.ok(shown.includes(' '));
   });
 
+  test('العرض لا يترك رقماً يتيماً في الآخر', () => {
+    assert.equal(formatPhone('+201000000000'), '+20 100 000 0000');
+    assert.equal(formatPhone('+201012345678'), '+20 101 234 5678');
+    assert.equal(formatPhone('+966501234567'), '+966 501 234 567');
+    assert.equal(formatPhone('+96550123456'), '+965 501 234 56');
+    for (const e164 of ['+201000000000', '+201012345678', '+966501234567', '+96550123456']) {
+      const groups = formatPhone(e164).split(' ').slice(1);
+      assert.ok(groups.every((group) => group.length >= 2), e164);
+    }
+  });
+
   test('كل دولة لها مفتاح فريد', () => {
     const dials = COUNTRY_CODES.map((country) => country.dial);
     assert.equal(new Set(dials).size, dials.length);
