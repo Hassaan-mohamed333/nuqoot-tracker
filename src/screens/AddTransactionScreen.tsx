@@ -10,6 +10,7 @@ import {
   Amount,
   Button,
   Card,
+  DateField,
   Field,
   RadioRow,
   Screen,
@@ -22,7 +23,7 @@ import { isSupabaseReady } from '@/lib/supabase';
 import type { RootStackParamList } from '@/navigation/types';
 import { useLedger } from '@/store/LedgerProvider';
 import type { TransactionDirection } from '@/types';
-import { formatDate, getNetTheme } from '@/utils/ledger';
+import { formatDate, getNetTheme, toLocalNoon } from '@/utils/ledger';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 type AddRoute = RouteProp<RootStackParamList, 'AddTransaction'>;
@@ -57,6 +58,7 @@ export function AddTransactionScreen() {
   const [eventId, setEventId] = useState<string | null>(params?.eventId ?? null);
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
+  const [occurredAt, setOccurredAt] = useState(() => new Date());
   const [saving, setSaving] = useState(false);
   const [receiptUri, setReceiptUri] = useState<string | null>(
     params?.prefill?.receiptUri ?? null,
@@ -172,6 +174,7 @@ export function AddTransactionScreen() {
           entries: activeSplit.entries,
           direction,
           event_id: eventId,
+          occurred_at: toLocalNoon(occurredAt),
           note: note.trim() || null,
           receipt_url: receiptPath,
         });
@@ -181,6 +184,7 @@ export function AddTransactionScreen() {
           event_id: eventId,
           direction,
           amount: parsedAmount,
+          occurred_at: toLocalNoon(occurredAt),
           // العملة تُترك للمستودع: هو من يقرأ تفضيل الملف الشخصي، وضبطها
           // هنا أيضاً كان سيعني مصدرين للحقيقة يتباعدان.
           note: note.trim() || null,
@@ -249,6 +253,13 @@ export function AddTransactionScreen() {
               ? 'يزيد ما لك عند هذا الشخص.'
               : 'يزيد ما عليك لهذا الشخص.'
           }
+        />
+        <DateField
+          label="التاريخ"
+          className="mt-6"
+          value={occurredAt}
+          onChange={setOccurredAt}
+          accessibilityLabel="اختيار تاريخ الحركة"
         />
       </FadeSlideIn>
 
