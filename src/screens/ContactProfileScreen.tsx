@@ -6,6 +6,7 @@ import {
   MoreHorizontal,
   ArchiveRestore,
   CloudOff,
+  Merge,
   Plus,
   Trash2,
   TriangleAlert,
@@ -30,6 +31,7 @@ import { TransactionEditSheet } from '@/components/TransactionEditSheet';
 import { useContactLedger } from '@/hooks/useContactLedger';
 import { Card, Icon, Sheet } from '@/components/ui';
 import { palette } from '@/lib/palette';
+import { mergeContacts } from '@/lib/repository';
 import type { RootStackParamList } from '@/navigation/types';
 import { SETTLEMENT_NOTE, useLedger } from '@/store/LedgerProvider';
 import type { Transaction, TransactionDirection } from '@/types';
@@ -58,6 +60,7 @@ export function ContactProfileScreen() {
   const [editing, setEditing] = useState<Transaction | null>(null);
   const [editingContact, setEditingContact] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mergeOpen, setMergeOpen] = useState(false);
 
   // استعلام مباشر مُرشَّح على الخادم بـ contact_id.
   const {
@@ -79,7 +82,15 @@ export function ContactProfileScreen() {
     editTransaction,
     setTransactionArchivedState,
     editContact,
+    contactsWithSummary,
+    transactions: activeTransactions,
+    archivedTransactions,
+    refresh: refreshLedger,
   } = useLedger();
+  // أهداف الدمج: النشطة وحدها، عدا صاحب هذا الملف.
+  const mergeTargets = contactsWithSummary.filter(
+    (other) => other.id !== params.contactId,
+  );
   const cachedContact = getContactById(params.contactId);
 
   const contact = data?.contact ?? cachedContact ?? null;
@@ -210,6 +221,32 @@ export function ContactProfileScreen() {
     } catch (error) {
       reportError('تعذّرت الأرشفة', error);
     }
+  }
+
+  async function confirmMerge(targetId: string, targetName: string) {
+    if (!contact) return;
+
+    // المؤرشفة تنتقل أيضاً، فتدخل في العدد.
+    const count = [...activeTransactions, ...archivedTransactions].filter(
+      (transaction) => transaction.contact_id === contact.id,
+    ).length;
+    const approved = await confirmAction({
+      title: 'دمج جهتين',
+      message: `ستُنقل ${count} حركة ومناسبات «${contact.full_name}» إلى «${targetName}»، ثم يُؤرشف «${contact.full_name}».`,
+      confirmLabel: 'دمج',
+    });
+    if (!approved) return;
+
+    try {
+      await mergeContacts(contact.id, targetId);
+    } catch (error) {
+      reportError('تعذّر الدمج', error);
+      // قد يكون بعض الحركات انتقل قبل الفشل.
+      await Promise.all([refreshLedger(), refresh()]);
+      return;
+    }
+    await refreshLedger();
+    navigation.replace('ContactProfile', { contactId: targetId });
   }
 
   async function restore() {
@@ -487,6 +524,17 @@ export function ContactProfileScreen() {
                 }}
               />
             ) : null}
+            {mergeTargets.length > 0 ? (
+              <MenuRow
+                icon={<Icon as={Merge} size={20} />}
+                label="دمج جهتين"
+                hint="انقل حركات ومناسبات هذا الحساب إلى جهة أخرى ثم أرشفه"
+                onPress={() => {
+                  setMenuOpen(false);
+                  setMergeOpen(true);
+                }}
+              />
+            ) : null}
             <MenuRow
               icon={<Icon as={Trash2} size={20} tone="debit" />}
               label="أرشفة الحساب"
@@ -503,6 +551,23 @@ export function ContactProfileScreen() {
             />
           </>
         )}
+      </Sheet>
+
+      <Sheet visible={mergeOpen} onClose={() => setMergeOpen(false)} title="ادمج هذا الحساب في">
+        <ScrollView className="max-h-96">
+          {mergeTargets.map((other) => (
+            <MenuRow
+              key={other.id}
+              icon={<Icon as={Merge} size={20} />}
+              label={other.full_name}
+              hint={other.phone ?? other.relation ?? 'بدون رقم'}
+              onPress={() => {
+                setMergeOpen(false);
+                void confirmMerge(other.id, other.full_name);
+              }}
+            />
+          ))}
+        </ScrollView>
       </Sheet>
     </SafeAreaView>
   );

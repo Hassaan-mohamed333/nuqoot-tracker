@@ -7,6 +7,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Button, Field, Screen } from '@/components/ui';
 import { isContactPickerSupported, pickDeviceContact } from '@/lib/contactPicker';
 import { reportError } from '@/lib/alerts';
+import { findDuplicateContact, type CreateContactInput } from '@/lib/repository';
 import type { RootStackParamList } from '@/navigation/types';
 import { useLedger } from '@/store/LedgerProvider';
 
@@ -26,7 +27,7 @@ const RELATION_SUGGESTIONS = [
 export function AddContactScreen() {
   const navigation = useNavigation<Navigation>();
   const { params } = useRoute<AddContactRoute>();
-  const { addContact } = useLedger();
+  const { addContact, contacts } = useLedger();
 
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -37,6 +38,10 @@ export function AddContactScreen() {
   const [pickedFromPhone, setPickedFromPhone] = useState(false);
 
   const isValid = fullName.trim().length >= 2;
+  // الرقم الذي نُبّه المستخدم إلى تكراره؛ تغيير الرقم يُسقط التنبيه.
+  const [warnedPhone, setWarnedPhone] = useState<string | null>(null);
+  const duplicate =
+    warnedPhone === phone ? findDuplicateContact(contacts, phone) : null;
 
   /** يفتح دفتر هاتف المستخدم ويملأ الاسم والرقم من الجهة المختارة. */
   async function pickFromPhone() {
@@ -55,16 +60,22 @@ export function AddContactScreen() {
     }
   }
 
-  async function handleSave() {
+  async function handleSave(allowDuplicate = false) {
     if (!isValid || saving) return;
+    if (!allowDuplicate && findDuplicateContact(contacts, phone)) {
+      setWarnedPhone(phone);
+      return;
+    }
     setSaving(true);
     try {
-      const created = await addContact({
+      const input: CreateContactInput = {
         full_name: fullName,
         phone,
         relation,
         notes,
-      });
+        allowDuplicate,
+      };
+      const created = await addContact(input);
 
       // عند القدوم من شاشة الحركة نعود إليها ونختار الجهة الجديدة مباشرة.
       if (params?.returnTo === 'AddTransaction') {
@@ -82,14 +93,40 @@ export function AddContactScreen() {
   return (
     <Screen
       footer={
-        <Button
-          title="حفظ جهة الاتصال"
-          onPress={() => void handleSave()}
-          disabled={!isValid || saving}
-          loading={saving}
-          disabledReason={!isValid ? 'اكتب اسماً من حرفين على الأقل لإكمال الحفظ' : undefined}
-          size="lg"
-        />
+        duplicate ? (
+          <View className="gap-2">
+            <Text className="text-center text-sm font-sans-semibold text-debit">
+              الاسم ده موجود بالفعل
+            </Text>
+            <Text className="text-center text-caption text-ink-soft">
+              {duplicate.full_name} — {duplicate.phone}
+            </Text>
+            <Button
+              title="افتح الملف"
+              onPress={() =>
+                navigation.replace('ContactProfile', { contactId: duplicate.id })
+              }
+              disabled={saving}
+              size="lg"
+            />
+            <Button
+              title="أضيف نسخة"
+              variant="outline"
+              onPress={() => void handleSave(true)}
+              disabled={!isValid || saving}
+              loading={saving}
+            />
+          </View>
+        ) : (
+          <Button
+            title="حفظ جهة الاتصال"
+            onPress={() => void handleSave()}
+            disabled={!isValid || saving}
+            loading={saving}
+            disabledReason={!isValid ? 'اكتب اسماً من حرفين على الأقل لإكمال الحفظ' : undefined}
+            size="lg"
+          />
+        )
       }>
       <Text className="mb-4 text-right text-caption text-ink-faint">
         ستُسجَّل جهة اتصال جديدة في الكراسة.

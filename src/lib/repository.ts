@@ -17,7 +17,7 @@ import {
   type ContactPatch,
   type TransactionPatch,
 } from '@/lib/validateEntities';
-import { isServerRowId } from '@/lib/validation';
+import { isServerRowId, ValidationError } from '@/lib/validation';
 import {
   dropStaleServerCache,
   markServerSync,
@@ -55,6 +55,7 @@ import type {
   UserProfileInput,
 } from '@/types';
 import { DEFAULT_CURRENCY, sumSharedByEvent } from '@/utils/ledger';
+import { normalizePhone } from '@/utils/phoneFormat';
 
 export interface LedgerData {
   contacts: Contact[];
@@ -840,13 +841,49 @@ async function archiveRow<T extends { id: string }>(
   return result;
 }
 
+/**
+ * الجهة النشطة التي تحمل الرقم نفسه، أو `null`.
+ *
+ * الرقم يُوحَّد من الطرفين فيتطابق `01012345678` مع `+201012345678`. ورقمٌ
+ * مطابق يكفي، فيغطّي ذلك «اسم + رقم» أيضاً. والاسم وحده لا يُعدّ تكراراً:
+ * الأسماء تتشابه بين أشخاص مختلفين.
+ */
+export function findDuplicateContact(
+  contacts: readonly Contact[],
+  phone: string | null | undefined,
+): Contact | null {
+  const wanted = normalizePhone(phone ?? '');
+  if (!wanted) return null;
+  return (
+    contacts.find(
+      (contact) =>
+        !contact.is_archived && normalizePhone(contact.phone ?? '') === wanted,
+    ) ?? null
+  );
+}
+
+export type CreateContactInput = NewContactInput & {
+  /** المستخدم رأى التنبيه واختار «أضيف نسخة». */
+  allowDuplicate?: boolean;
+};
+
 /** يضيف جهة اتصال جديدة. */
 export async function createContact(
-  input: NewContactInput,
+  input: CreateContactInput,
 ): Promise<Contact> {
   const nowIso = new Date().toISOString();
 
   const clean = validateContactInput(input);
+
+  if (!input.allowDuplicate) {
+    const cached = await readJson<Contact[]>(STORAGE_KEYS.contacts, []);
+    if (findDuplicateContact(cached, clean.phone)) {
+      throw new ValidationError([
+        { field: 'phone', code: 'duplicate', message: 'الاسم ده موجود بالفعل' },
+      ]);
+    }
+  }
+
   const payload: ContactInsert = {
     full_name: clean.full_name,
     phone: clean.phone ?? null,
@@ -891,6 +928,138 @@ export async function setContactArchived(
         'تعذّر تعديل جهة الاتصال: غير موجودة على الخادم أو ليست ضمن حسابك.',
     },
   );
+}
+
+/**
+ * يدمج جهة مكرّرة في جهة أخرى: ينقل حركاتها (المؤرشفة منها أيضاً)
+ * ومناسباتها إلى الهدف، ثم يؤرشف المصدر. لا حذف.
+ *
+ * النقل على الخادم خطوات متتالية لا معاملة واحدة، لذلك الأرشفة آخرها: لو
+ * فشلت خطوة بقي المصدر نشطاً، وإعادة الدمج تُكمل ما تبقّى.
+ *
+ * مناسبةٌ يشارك فيها الاثنان يبقى صفّ المصدر فيها كما هو: الفهرس يمنع صفّين
+ * لجهة واحدة، وحذفه يحذف حصصه معه.
+ */
+export async function mergeContacts(
+  sourceId: string,
+  targetId: string,
+): Promise<Contact> {
+  if (sourceId === targetId) {
+    throw new Error('لا يمكن دمج الجهة في نفسها.');
+  }
+
+  const [contacts, events, transactions, participants] = await Promise.all([
+    readJson<Contact[]>(STORAGE_KEYS.contacts, []),
+    readJson<Event[]>(STORAGE_KEYS.events, []),
+    readJson<Transaction[]>(STORAGE_KEYS.transactions, []),
+    readJson<EventParticipant[]>(STORAGE_KEYS.participants, []),
+  ]);
+
+  // المؤرشف خارج الحساب: دمجه يُدخل حركاته فيه، ودمج غيره فيه يُخرجها.
+  if (contacts.some((c) => (c.id === sourceId || c.id === targetId) && c.is_archived)) {
+    throw new Error('الحساب مؤرشف. استعده أولاً ثم ادمج.');
+  }
+
+  if (rowLivesOnServer(sourceId) !== rowLivesOnServer(targetId)) {
+    throw new Error('إحدى الجهتين محفوظة على الجهاز فقط، فلا يمكن دمجهما.');
+  }
+
+  if (rowLivesOnServer(sourceId)) {
+    await moveContactRowsOnServer(sourceId, targetId);
+  }
+
+  const targetEventIds = new Set(
+    participants
+      .filter((row) => row.contact_id === targetId)
+      .map((row) => row.event_id),
+  );
+
+  await Promise.all([
+    writeJson(
+      STORAGE_KEYS.transactions,
+      transactions.map((row) =>
+        row.contact_id === sourceId ? { ...row, contact_id: targetId } : row,
+      ),
+    ),
+    writeJson(
+      STORAGE_KEYS.events,
+      events.map((row) =>
+        row.host_contact_id === sourceId
+          ? { ...row, host_contact_id: targetId }
+          : row,
+      ),
+    ),
+    writeJson(
+      STORAGE_KEYS.participants,
+      participants.map((row) =>
+        row.contact_id === sourceId && !targetEventIds.has(row.event_id)
+          ? { ...row, contact_id: targetId }
+          : row,
+      ),
+    ),
+  ]);
+
+  return setContactArchived(sourceId, true);
+}
+
+/** نصيب الخادم من `mergeContacts`. */
+async function moveContactRowsOnServer(
+  sourceId: string,
+  targetId: string,
+): Promise<void> {
+  const client = requireSupabase();
+  const fail = (error: unknown): never => {
+    noteServerFailure('دمج جهتي الاتصال', error);
+    throw error;
+  };
+
+  const moves = [
+    [TABLES.transactions, 'contact_id'],
+    [TABLES.events, 'host_contact_id'],
+  ] as const;
+
+  for (const [table, column] of moves) {
+    const { error } = await client
+      .from(table)
+      .update({ [column]: targetId })
+      .eq(column, sourceId);
+    if (error) fail(error);
+
+    // تحديثٌ تمنعه RLS ينجح بصفر صفوف، فنتأكّد أن لا شيء بقي على المصدر.
+    const left = await client.from(table).select('id').eq(column, sourceId);
+    if (left.error) fail(left.error);
+    if ((left.data ?? []).length > 0) {
+      fail(new Error('تعذّر الدمج: بعض البيانات لم تنتقل.'));
+    }
+  }
+
+  const { data, error } = await client
+    .from(TABLES.eventParticipants)
+    .select('*')
+    .in('contact_id', [sourceId, targetId]);
+  if (error) fail(error);
+
+  const rows = (data ?? []) as EventParticipant[];
+  const targetEventIds = new Set(
+    rows.filter((row) => row.contact_id === targetId).map((row) => row.event_id),
+  );
+  const movable = rows
+    .filter(
+      (row) => row.contact_id === sourceId && !targetEventIds.has(row.event_id),
+    )
+    .map((row) => row.id);
+
+  if (movable.length > 0) {
+    const updated = await client
+      .from(TABLES.eventParticipants)
+      .update({ contact_id: targetId })
+      .in('id', movable)
+      .select('id');
+    if (updated.error) fail(updated.error);
+    if ((updated.data ?? []).length !== movable.length) {
+      fail(new Error('تعذّر الدمج: بعض المشاركات لم تنتقل.'));
+    }
+  }
 }
 
 /** يضيف مناسبة جديدة. */
