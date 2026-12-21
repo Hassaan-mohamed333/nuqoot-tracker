@@ -68,7 +68,12 @@ function isMembershipPolicy(name: string): boolean {
 }
 
 /** جداول بلا أي وصول من العميل: RLS مفعّل وبلا سياسات، والدخول بالدوال فقط. */
-const NO_CLIENT_ACCESS = ['event_invites', 'receipt_upload_counters'];
+const NO_CLIENT_ACCESS = [
+  'event_invites',
+  'receipt_upload_counters',
+  'join_attempts',
+  'rate_limits',
+];
 
 /** جداول يضيف إليها العميل صفّه ولا يقرؤه: سياسة insert واحدة بلا using. */
 const INSERT_ONLY: Record<string, string> = {

@@ -296,44 +296,62 @@ export async function requireUser(request: Request): Promise<string> {
   if (typeof user.id !== 'string' || !user.id) {
     throw new ApiError('UNAUTHENTICATED', 'جلسة غير صالحة.', 401);
   }
+
+  // الحدّ هنا لا في استدعاء منفصل: كل الدوال تنادي requireUser أولاً، فلا
+  // يبقى مسار بلا حدّ لو نُسي استدعاء ثانٍ.
+  await consumeRateLimit(projectUrl, anonKey, token, request);
   return user.id;
 }
 
 /**
- * تحديد معدّل لكل مستخدم، في ذاكرة العزلة (isolate).
+ * تحديد معدّل لكل مستخدم ولكل دالة، في قاعدة البيانات (check_rate_limit).
  *
- * حدوده معروفة ومقصودة: العزلات متعدّدة وقصيرة العمر، فما يوقفه هو
- * الفيضان المتّصل من مصدر واحد لا التوزيع البطيء. حاجزٌ رخيص فوق
- * `requireUser`، لا بديل عن حصص Gemini ولا عن حدود المشروع.
+ * العدّاد مشترك بين كل العزلات فلا يُلتفّ عليه بتوزيع الطلبات. الاستدعاء
+ * بجلسة المستخدم نفسه (لا مفتاح الخدمة)، والدالة تقرأ هويته من auth.uid()
+ * وحدودها مكتوبة داخلها. إن تعذّر الفحص نرفض (503) لا نسمح: الحدّ هنا يحمي
+ * رصيد Gemini، والسماح عند العطل يفتحه لمن يستطيع تعطيل الفحص.
  */
-const RATE_WINDOW_MS = 60_000;
-const RATE_MAX = 12;
-const hits = new Map<string, number[]>();
+async function consumeRateLimit(
+  projectUrl: string,
+  anonKey: string,
+  token: string,
+  request: Request,
+): Promise<void> {
+  const bucket =
+    new URL(request.url).pathname.split('/').filter(Boolean).pop() ?? '';
 
-export function enforceUserRateLimit(userId: string): void {
-  const now = Date.now();
-  const recent = (hits.get(userId) ?? []).filter(
-    (time) => now - time < RATE_WINDOW_MS,
-  );
+  let response: Response;
+  try {
+    response = await fetch(`${projectUrl}/rest/v1/rpc/check_rate_limit`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        apikey: anonKey,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ p_bucket: bucket }),
+    });
+  } catch {
+    throw new ApiError('RATE_CHECK_UNREACHABLE', 'تعذّر التحقق من الحدّ. أعد المحاولة.', 503);
+  }
 
-  if (recent.length >= RATE_MAX) {
+  const allowed: unknown = response.ok ? await response.json().catch(() => null) : null;
+  if (allowed === true) return;
+  if (allowed === false) {
     throw new ApiError(
       'RATE_LIMITED',
       'طلبات كثيرة في وقت قصير. انتظر دقيقة ثم أعد المحاولة.',
       429,
     );
   }
-
-  recent.push(now);
-  hits.set(userId, recent);
-
-  // تنظيف كسول: بلا حدّ تنمو الخريطة مع كل مستخدم رآه هذا العزل.
-  if (hits.size > 500) {
-    for (const [key, times] of hits) {
-      if (times.every((time) => now - time >= RATE_WINDOW_MS)) hits.delete(key);
-    }
-  }
+  throw new ApiError('RATE_CHECK_FAILED', 'تعذّر التحقق من الحدّ. أعد المحاولة.', 503);
 }
+
+/**
+ * @deprecated الحدّ صار داخل requireUser (قاعدة البيانات). بقيت الدالة فارغة
+ * كي لا تنكسر الاستدعاءات القائمة في الدوال الخمس؛ يُزال استدعاؤها منها.
+ */
+export function enforceUserRateLimit(_userId: string): void {}
 
 export function isConfigured(): boolean {
   return GEMINI_API_KEY.length > 0;

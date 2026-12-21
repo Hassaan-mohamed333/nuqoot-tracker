@@ -1079,7 +1079,25 @@ begin
 end;
 $$;
 
+-- عدّاد محاولات الانضمام الفاشلة لكل مستخدم (T46).
+-- لماذا: join_event_by_code بلا حدّ كانت تسمح بتخمين الأكواد بلا نهاية.
+-- مفعّل بلا أي سياسة: لا يقرؤه ولا يكتبه العميل، الدالة (security definer) وحدها.
+create table if not exists public.join_attempts (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  failures integer not null default 0,
+  last_failure_at timestamptz not null default now(),
+  locked_until timestamptz
+);
+alter table public.join_attempts enable row level security;
+
 -- ينضمّ بكود. رسالة خطأ واحدة لكل الأسباب كي لا يُستدلّ على وجود الكود.
+--
+-- الفشل يُعاد كـ null لا كاستثناء (T46): الاستثناء يُلغي المعاملة كلها فيضيع
+-- تحديث العدّاد معه، ويصير الحدّ بلا أثر. العميل يحوّل null إلى
+-- «الدعوة غير صالحة» نفسها (يحتاج تعديل src/lib/sharedEvents.ts).
+-- الحدّ: من الفشل الخامس تأخير 1،2،4… ثانية حتى 5 دقائق، وعند 20 فشلاً قفل
+-- ساعة. العدّاد يُصفَّر بمرور ساعة بلا فشل، لا بنجاح (وإلا أعاد من يملك كوداً
+-- صحيحاً العدّ كل مرة). القفل يسري حتى على الكود الصحيح كي لا يُلتفّ عليه.
 create or replace function public.join_event_by_code(p_code text)
 returns uuid
 language plpgsql
@@ -1089,9 +1107,21 @@ as $$
 declare
   v_invite public.event_invites;
   v_name text;
+  v_locked timestamptz;
+  v_failures integer;
 begin
   if auth.uid() is null then
     raise exception 'not_allowed' using errcode = '42501';
+  end if;
+
+  select a.locked_until into v_locked
+  from public.join_attempts a
+  where a.user_id = auth.uid();
+
+  if v_locked is not null and v_locked > now() then
+    -- PT429: يحوّلها PostgREST إلى HTTP 429.
+    raise exception 'محاولات انضمام كثيرة خاطئة. انتظر قليلاً ثم أعد المحاولة.'
+      using errcode = 'PT429';
   end if;
 
   select * into v_invite
@@ -1102,7 +1132,26 @@ begin
   for update;
 
   if not found then
-    raise exception 'invalid_invite' using errcode = 'P0002';
+    insert into public.join_attempts as a (user_id, failures, last_failure_at)
+    values (auth.uid(), 1, now())
+    on conflict (user_id) do update set
+      failures = case
+        when a.last_failure_at < now() - interval '1 hour' then 1
+        else a.failures + 1
+      end,
+      last_failure_at = now()
+    returning a.failures into v_failures;
+
+    update public.join_attempts
+    set locked_until = case
+      when v_failures >= 20 then now() + interval '1 hour'
+      when v_failures >= 5 then
+        now() + make_interval(secs => least(power(2, v_failures - 5), 300))
+      else null
+    end
+    where user_id = auth.uid();
+
+    return null;
   end if;
 
   insert into public.event_members (event_id, user_id, role, invited_by)
@@ -1640,3 +1689,69 @@ revoke all on function public.soft_delete_expense() from public, anon, authentic
 revoke all on function public.log_expense_activity() from public, anon, authenticated;
 revoke all on function public.log_member_activity() from public, anon, authenticated;
 revoke all on function public.log_participant_activity() from public, anon, authenticated;
+
+-- =====================================================================
+-- تحديد المعدّل في قاعدة البيانات (T46): إعادة تشغيل هذا القسم آمنة.
+--
+-- الفجوة: حدّ الـ12 طلباً في الدقيقة كان في ذاكرة عزلة دالة الحافة، والعزلات
+-- متعدّدة وقصيرة العمر فيُلتفّ عليه بتوزيع الطلبات. العدّاد هنا مشترك بين
+-- كل العزلات.
+--
+-- check_rate_limit(bucket): تعدّ طلباً واحداً للمستخدم الحالي وترجع true
+-- (مسموح) أو false (ممنوع). الحدود مكتوبة داخل الدالة لا يمرّرها العميل، فلا
+-- يرفع أحدٌ حدّه بنفسه، وأي اسم غير معروف يُحسب في دلو 'other' فلا ينمو
+-- الجدول بأسماء مخترعة. نافذة ثابتة 60 ثانية.
+-- =====================================================================
+create table if not exists public.rate_limits (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  bucket text not null,
+  window_start timestamptz not null default now(),
+  hits integer not null default 0,
+  primary key (user_id, bucket)
+);
+
+-- مفعّل بلا أي سياسة: لا يقرؤه ولا يكتبه العميل، الدالة وحدها.
+alter table public.rate_limits enable row level security;
+
+create or replace function public.check_rate_limit(p_bucket text)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  uid uuid := auth.uid();
+  v_bucket text;
+  v_used integer;
+begin
+  if uid is null then
+    return false;
+  end if;
+
+  v_bucket := case
+    when p_bucket in (
+      'assistant', 'delete-account', 'list-models',
+      'parse-transaction', 'scan-receipt'
+    ) then p_bucket
+    else 'other'
+  end;
+
+  insert into public.rate_limits as r (user_id, bucket, window_start, hits)
+  values (uid, v_bucket, now(), 1)
+  on conflict (user_id, bucket) do update set
+    hits = case
+      when r.window_start <= now() - interval '60 seconds' then 1
+      else r.hits + 1
+    end,
+    window_start = case
+      when r.window_start <= now() - interval '60 seconds' then now()
+      else r.window_start
+    end
+  returning r.hits into v_used;
+
+  return v_used <= 12;
+end;
+$$;
+
+revoke all on function public.check_rate_limit(text) from public, anon;
+grant execute on function public.check_rate_limit(text) to authenticated;

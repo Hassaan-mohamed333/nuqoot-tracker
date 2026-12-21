@@ -144,6 +144,8 @@ export async function joinEvent(input: string): Promise<string> {
       p_code: code,
     });
     if (error) throw error;
+    // null = دعوة غير صالحة (الخادم يعيده بدل استثناء كي يُحسب العدّاد).
+    if (data === null) throw inviteError('invalid_invite');
     if (typeof data !== 'string' || !isServerRowId(data)) {
       throw new Error('unexpected join result');
     }
