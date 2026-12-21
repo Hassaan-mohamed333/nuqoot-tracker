@@ -1408,7 +1408,9 @@
       "done_test": "تعدّي الحدّ بيرجّع 429 برسالة عربية مفهومة. · 20 محاولة انضمام فاشلة بتتقفل مؤقتاً. · npm run typecheck و npm test يعدّوا.",
       "files": [
         "supabase/schema.sql",
-        "supabase/functions/_shared/gemini.ts"
+        "supabase/functions/_shared/gemini.ts",
+        "tests/schema.test.ts",
+        "src/lib/sharedEvents.ts"
       ],
       "parallel_with": [
         "T47"
@@ -1422,7 +1424,7 @@
         "20 محاولة انضمام فاشلة بتتقفل مؤقتاً.",
         "npm run typecheck و npm test يعدّوا."
       ],
-      "body": "المهمة T46: حدّ الـ12 طلب في الدقيقة في ذاكرة العزل، وjoin_event_by_code بلا حدّ محاولات.\n\n١. جدول rate_limits في قاعدة البيانات، ودالة بتعدّ وترجّع مسموح/ممنوع، وتستعملها دوال الحافة بدل الذاكرة.\n٢. عدّاد محاولات فاشلة لكل user_id في join_event_by_code مع تأخير متزايد.\n٣. متغيّرش رسالة الخطأ الموحّدة للكود الغلط (عشان مايتعرفش الكود موجود ولا لأ).\n\nمعايير القبول:\n- تعدّي الحدّ بيرجّع 429 برسالة عربية مفهومة.\n- 20 محاولة انضمام فاشلة بتتقفل مؤقتاً.\n- npm run typecheck و npm test يعدّوا."
+      "body": "المهمة T46: حدّ الـ12 طلب في الدقيقة في ذاكرة العزل، وjoin_event_by_code بلا حدّ محاولات.\n\n١. جدول rate_limits في قاعدة البيانات، ودالة بتعدّ وترجّع مسموح/ممنوع، وتستعملها دوال الحافة بدل الذاكرة.\n٢. عدّاد محاولات فاشلة لكل user_id في join_event_by_code مع تأخير متزايد.\n٣. متغيّرش رسالة الخطأ الموحّدة للكود الغلط (عشان مايتعرفش الكود موجود ولا لأ).\n\nمعايير القبول:\n- تعدّي الحدّ بيرجّع 429 برسالة عربية مفهومة.\n- 20 محاولة انضمام فاشلة بتتقفل مؤقتاً.\n- npm run typecheck و npm test يعدّوا.\n\nOwner decisions (Dec 22):\n- Register the new join_attempts table in the same NO_CLIENT_ACCESS list the other server-only tables use, with the same deny-all treatment, so tests/schema.test.ts:88 passes.\n- join_event_by_code returning null means 'invalid invite'. Update src/lib/sharedEvents.ts (~line 147) so null maps to the Arabic 'الدعوة غير صالحة' message instead of 'unexpected join result'. Only a real error or an unexpected shape should say 'unexpected'.\n- Keep the lock at 20 failed attempts for one hour, with the Arabic message and HTTP 429.\n- Record in docs/ops.md that schema.sql must be applied before the edge functions are deployed, otherwise they return 503."
     },
     {
       "id": "T47",
