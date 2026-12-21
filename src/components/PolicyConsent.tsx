@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   type LayoutChangeEvent,
@@ -54,6 +54,12 @@ function PolicyText() {
   );
 }
 
+/** ملخّص الشاشة الأولى؛ النصّ الملزِم كامل خلف «التفاصيل». */
+const POLICY_SUMMARY = [
+  'نستخدم ما تُدخله من جهات وحركات ومناسبات وإيصالات.',
+  'يُحفظ على جهازك، وقد يُزامَن مع حسابك إن سجّلت الدخول.',
+];
+
 /**
  * يحجب التطبيق كلّه حتى توافق صراحةً.
  *
@@ -102,53 +108,36 @@ function PolicyConsentScreen({ onAccept }: { onAccept: () => void }) {
   const insets = useSafeAreaInsets();
   const [scrolledToEnd, setScrolledToEnd] = useState(false);
   const [checked, setChecked] = useState(false);
-  const [viewportHeight, setViewportHeight] = useState(0);
-  const [contentHeight, setContentHeight] = useState(0);
+  const [detailsVisible, setDetailsVisible] = useState(false);
 
-  const check = useCallback(
-    (offsetY: number, viewport: number, content: number) => {
-      if (
-        isScrolledToEnd({
-          contentOffsetY: offsetY,
-          viewportHeight: viewport,
-          contentHeight: content,
-        })
-      ) {
-        setScrolledToEnd(true);
-      }
-    },
-    [],
-  );
-
-  function onScroll(e: NativeSyntheticEvent<NativeScrollEvent>) {
-    const { contentOffset, layoutMeasurement, contentSize } = e.nativeEvent;
-    check(contentOffset.y, layoutMeasurement.height, contentSize.height);
-  }
-
-  // نصٌّ يتّسع له الإطار بلا تمرير يُعدّ مقروءاً.
-  useEffect(() => {
-    check(0, viewportHeight, contentHeight);
-  }, [viewportHeight, contentHeight, check]);
-
+  const markRead = useCallback(() => setScrolledToEnd(true), []);
   const enabled = canAcceptPolicy(scrolledToEnd, checked);
 
   return (
     <View
       className="flex-1 bg-paper"
       style={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }}>
-      <Text className="px-4 text-right font-display text-title text-ink">{POLICY_TITLE}</Text>
-
-      <ScrollView
-        className="mt-3 flex-1"
-        contentContainerClassName="px-4 pb-6"
-        onScroll={onScroll}
-        scrollEventThrottle={64}
-        onLayout={(e: LayoutChangeEvent) =>
-          setViewportHeight(e.nativeEvent.layout.height)
-        }
-        onContentSizeChange={(_, h) => setContentHeight(h)}>
-        <PolicyText />
+      <ScrollView className="flex-1" contentContainerClassName="gap-2 px-4 pb-6">
+        <Text className="text-right font-display text-title text-ink">{POLICY_TITLE}</Text>
+        {POLICY_SUMMARY.map((line) => (
+          <Text key={line} className="text-right text-body text-ink-soft">
+            {line}
+          </Text>
+        ))}
+        <Button
+          title="التفاصيل"
+          variant="ghost"
+          size="sm"
+          block={false}
+          onPress={() => setDetailsVisible(true)}
+        />
       </ScrollView>
+
+      <PolicyReviewSheet
+        visible={detailsVisible}
+        onClose={() => setDetailsVisible(false)}
+        onReadToEnd={markRead}
+      />
 
       <View className="px-4 pt-2">
         <CheckRow
@@ -160,7 +149,7 @@ function PolicyConsentScreen({ onAccept }: { onAccept: () => void }) {
           title={POLICY_CTA}
           onPress={onAccept}
           disabled={!enabled}
-          disabledReason="مرّر حتى نهاية النص أو علّم «قرأت ووافقت»"
+          disabledReason="علّم الموافقة الأول"
           className="mt-2"
         />
       </View>
@@ -168,17 +157,53 @@ function PolicyConsentScreen({ onAccept }: { onAccept: () => void }) {
   );
 }
 
-/** مراجعة السياسة من الإعدادات: القراءة فقط، تُغلق متى شئت. */
+/**
+ * نصّ السياسة كاملاً في ورقة تُغلق متى شئت: من «التفاصيل» في الشاشة الأولى
+ * ومن الإعدادات. `onReadToEnd` يُنادى حين يبلغ التمرير نهاية النص.
+ */
 export function PolicyReviewSheet({
   visible,
   onClose,
+  onReadToEnd,
 }: {
   visible: boolean;
   onClose: () => void;
+  onReadToEnd?: () => void;
 }) {
+  const viewportHeight = useRef(0);
+  const contentHeight = useRef(0);
+
+  // نصٌّ يتّسع له الإطار بلا تمرير يُعدّ مقروءاً.
+  function check(offsetY: number) {
+    if (
+      contentHeight.current > 0 &&
+      isScrolledToEnd({
+        contentOffsetY: offsetY,
+        viewportHeight: viewportHeight.current,
+        contentHeight: contentHeight.current,
+      })
+    ) {
+      onReadToEnd?.();
+    }
+  }
+
   return (
     <Sheet visible={visible} onClose={onClose} title={POLICY_TITLE}>
-      <ScrollView style={{ maxHeight: 420 }} contentContainerClassName="pb-4">
+      <ScrollView
+        style={{ maxHeight: 420 }}
+        contentContainerClassName="pb-4"
+        onScroll={(e: NativeSyntheticEvent<NativeScrollEvent>) =>
+          check(e.nativeEvent.contentOffset.y)
+        }
+        scrollEventThrottle={64}
+        onLayout={(e: LayoutChangeEvent) => {
+          viewportHeight.current = e.nativeEvent.layout.height;
+          check(0);
+        }}
+        onContentSizeChange={(_, h) => {
+          contentHeight.current = h;
+          check(0);
+        }}>
         <PolicyText />
       </ScrollView>
       <Button title="إغلاق" variant="outline" onPress={onClose} className="mt-2" />
