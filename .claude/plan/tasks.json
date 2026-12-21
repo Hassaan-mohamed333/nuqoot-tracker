@@ -825,7 +825,9 @@
         "src/lib/repository.ts",
         "src/store/LedgerProvider.tsx",
         "tests/entityPatch.test.ts",
-        "tests/archive.test.ts"
+        "tests/archive.test.ts",
+        "src/screens/ContactProfileScreen.tsx",
+        "src/hooks/useContactLedger.ts"
       ],
       "parallel_with": [
         "T29"
@@ -838,7 +840,7 @@
         "تغيير الجهة من الورقة بينقل المبلغ من رصيد لرصيد، والأرقام في الشاشتين بتتفق.",
         "npm run typecheck و npm test يعدّوا."
       ],
-      "body": "المهمة T27: ورقة تعديل الحركة مش بتغيّر جهة الاتصال ولا المناسبة، والخطأ الأكثر شيوعاً (اختيار الشخص الغلط) مالوش تصحيح.\n\n١. في src/components/TransactionEditSheet.tsx أضف اختيار جهة الاتصال (من النشطين بس) واختيار المناسبة، بنفس مكوّنات نموذج الإنشاء.\n٢. وسّع TransactionPatch والـrepository ليقبل contact_id و event_id مع إعادة حساب رصيد الجهتين.\n٣. لو الحركة مرتبطة بمناسبة مشتركة وفيها قيود صلاحيات، اعرض سبب واضح بدل ما تخفي الحقل بصمت.\n\nمعايير القبول:\n- تغيير الجهة من الورقة بينقل المبلغ من رصيد لرصيد، والأرقام في الشاشتين بتتفق.\n- npm run typecheck و npm test يعدّوا."
+      "body": "المهمة T27: ورقة تعديل الحركة مش بتغيّر جهة الاتصال ولا المناسبة، والخطأ الأكثر شيوعاً (اختيار الشخص الغلط) مالوش تصحيح.\n\n١. في src/components/TransactionEditSheet.tsx أضف اختيار جهة الاتصال (من النشطين بس) واختيار المناسبة، بنفس مكوّنات نموذج الإنشاء.\n٢. وسّع TransactionPatch والـrepository ليقبل contact_id و event_id مع إعادة حساب رصيد الجهتين.\n٣. لو الحركة مرتبطة بمناسبة مشتركة وفيها قيود صلاحيات، اعرض سبب واضح بدل ما تخفي الحقل بصمت.\n\nمعايير القبول:\n- تغيير الجهة من الورقة بينقل المبلغ من رصيد لرصيد، والأرقام في الشاشتين بتتفق.\n- npm run typecheck و npm test يعدّوا.\n\nKnown bug from the previous attempt: ContactProfileScreen.tsx lines 158-165 calls only applyTransaction(saved), and applyTransaction in useContactLedger.ts lines 56-66 replaces the row by id without removing it when contact_id changes, so the moved transaction stays counted in the old contact's balance. Fix that and add a test covering the profile balance after a move."
     },
     {
       "id": "T28",
