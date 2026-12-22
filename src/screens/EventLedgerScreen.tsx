@@ -435,7 +435,7 @@ export function EventLedgerScreen() {
         <SectionTitle className="mb-2 mt-6">التسوية — من يدفع لمن</SectionTitle>
         {archivedTotal > 0 ? (
           <Text className="mb-2 text-right text-caption text-ink-faint">
-            {formatAmount(archivedTotal, currency)} مستحقة على حساب مؤرشف — خارج التسوية
+            <Amount value={archivedTotal} currency={currency} tone="ink-soft" size="sm" /> مستحقة على حساب مؤرشف — خارج التسوية
           </Text>
         ) : null}
         {settlements.length === 0 ? (

@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 
 import { PressableScale } from '@/components/motion';
-import { Button, Card, Field, Icon, SegmentedControl, Sheet } from '@/components/ui';
+import { Amount, Button, Card, Field, Icon, SegmentedControl, Sheet } from '@/components/ui';
 import {
   SPLIT_MODES,
   billableShares,
@@ -142,7 +142,7 @@ export function BillSplitSheet({
   return (
     <Sheet visible={visible} onClose={onClose} title="تقسيم الفاتورة مع أفراد">
       <Text className="text-right text-sm text-ink-soft">
-        الفاتورة {formatAmount(amount, currency)} — اختر من تقسمها معهم.
+        الفاتورة <Amount value={amount} currency={currency} tone="ink-soft" size="sm" /> — اختر من تقسمها معهم.
       </Text>
 
       <SegmentedControl
@@ -253,7 +253,7 @@ export function BillSplitSheet({
 
         {mine > 0 ? (
           <Text className="mt-1 text-right text-caption text-ink-soft">
-            حصّتك {formatAmount(mine, currency)} — لا تُسجَّل ديناً عليك.
+            حصّتك <Amount value={mine} currency={currency} tone="ink-soft" size="sm" /> — لا تُسجَّل ديناً عليك.
           </Text>
         ) : null}
 

@@ -36,7 +36,7 @@ describe('T69: مستحق المؤرشفين خارج التسوية', () => {
       'utf8',
     );
     assert.ok(src.includes('مستحقة على حساب مؤرشف — خارج التسوية'));
-    assert.match(src, /archivedTotal > 0 \? \(\s*<Text[^>]*text-ink-faint[^>]*>\s*\{formatAmount\(archivedTotal, currency\)\}/);
+    assert.match(src, /archivedTotal > 0 \? \(\s*<Text[^>]*text-ink-faint[^>]*>\s*<Amount value=\{archivedTotal\} currency=\{currency\}/);
     assert.ok(src.indexOf('archivedTotal > 0') < src.indexOf('settlements.length === 0'));
   });
 });

@@ -108,12 +108,12 @@ export function TransactionEditSheet({
     try {
       const url = await getReceiptUrl(path);
       if (!url) {
-        notify('الإيصال', 'الإيصال مش متاح دلوقتي');
+        notify('الإيصال', 'الإيصال غير متاح حاليًا');
         return;
       }
       await Linking.openURL(url);
     } catch (error) {
-      reportError('الإيصال مش متاح دلوقتي', error);
+      reportError('الإيصال غير متاح حاليًا', error);
     } finally {
       setOpeningReceipt(false);
     }

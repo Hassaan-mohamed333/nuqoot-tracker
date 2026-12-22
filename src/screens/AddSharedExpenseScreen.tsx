@@ -12,6 +12,7 @@ import { BalanceBar, FadeSlideIn } from '@/components/motion';
 import {
   Button,
   Card,
+  Amount,
   CheckRow,
   Field,
   RadioRow,
@@ -416,8 +417,20 @@ export function AddSharedExpenseScreen() {
                   className={`mt-2 text-right text-caption ${
                     sharesValid ? 'text-ink-soft' : 'text-debit'
                   }`}>
-                  مجموع الحصص {formatAmount(sharesTotal, DEFAULT_CURRENCY)} من{' '}
-                  {formatAmount(parsedAmount, DEFAULT_CURRENCY)}
+                  مجموع الحصص{' '}
+                  <Amount
+                    value={sharesTotal}
+                    currency={DEFAULT_CURRENCY}
+                    tone={sharesValid ? 'ink-soft' : 'debit'}
+                    size="sm"
+                  />{' '}
+                  من{' '}
+                  <Amount
+                    value={parsedAmount}
+                    currency={DEFAULT_CURRENCY}
+                    tone={sharesValid ? 'ink-soft' : 'debit'}
+                    size="sm"
+                  />
                   {sharesValid ? '' : ' — يجب أن يتطابقا.'}
                 </Text>
               </View>

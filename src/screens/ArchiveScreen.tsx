@@ -3,7 +3,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
-import { Button, Card, Paper, Screen, SectionTitle, Stamp } from '@/components/ui';
+import { Amount, Button, Card, Paper, Screen, SectionTitle, Stamp } from '@/components/ui';
 import { confirmAction, reportError } from '@/lib/alerts';
 import { palette } from '@/lib/palette';
 import type { RootStackParamList } from '@/navigation/types';
@@ -211,6 +211,8 @@ export function ArchiveScreen() {
             {archivedTransactions.map((row) => (
               <ArchiveRow
                 key={row.id}
+                lead={row.direction === 'IN' ? 'استلمت' : 'دفعت'}
+                amount={{ value: row.amount, currency: row.currency }}
                 title={`${row.direction === 'IN' ? 'استلمت' : 'دفعت'} ${formatAmount(
                   row.amount,
                   row.currency,
@@ -267,12 +269,17 @@ export function ArchiveScreen() {
  */
 function ArchiveRow({
   title,
+  lead,
+  amount,
   subtitle,
   busy,
   onRestore,
   onPurge,
 }: {
   title: string;
+  /** حين يكون في العنوان مبلغ: كلمة قبله، والمبلغ بمكوّن <Amount>. */
+  lead?: string;
+  amount?: { value: number; currency: string };
   subtitle: string;
   busy: boolean;
   onRestore: () => void;
@@ -284,7 +291,14 @@ function ArchiveRow({
       <View className="gap-2 flex-row items-center">
         <View className="min-w-0 flex-1">
           <Text numberOfLines={1} className="text-right text-body font-sans-semibold text-ink">
-            {title}
+            {amount ? (
+              <>
+                {lead}{' '}
+                <Amount value={amount.value} currency={amount.currency} size="sm" />
+              </>
+            ) : (
+              title
+            )}
           </Text>
           <Text numberOfLines={1} className="text-right text-caption text-ink-soft">
             {subtitle}
