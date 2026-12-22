@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Linking, ScrollView, Text, View } from 'react-native';
 
 import { PressableScale } from '@/components/motion';
 import {
@@ -11,7 +11,8 @@ import {
   Sheet,
   SegmentedControl,
 } from '@/components/ui';
-import { reportError } from '@/lib/alerts';
+import { notify, reportError } from '@/lib/alerts';
+import { getReceiptUrl } from '@/lib/repository';
 import {
   eventLinkBlockReason,
   type TransactionPatch,
@@ -61,6 +62,7 @@ export function TransactionEditSheet({
   const [saving, setSaving] = useState(false);
   const [contactId, setContactId] = useState('');
   const [eventId, setEventId] = useState<string | null>(null);
+  const [openingReceipt, setOpeningReceipt] = useState(false);
 
   const { userId } = useAuth();
   const { contactsWithSummary, archivedContacts, events, getEventById } =
@@ -97,6 +99,25 @@ export function TransactionEditSheet({
 
   const parsedAmount = Number(amount.replace(',', '.'));
   const amountValid = Number.isFinite(parsedAmount) && parsedAmount > 0;
+
+  // الرابط الموقّع مؤقت، فيُولَّد عند الضغط لا عند فتح الورقة.
+  async function handleOpenReceipt() {
+    const path = transaction?.receipt_url;
+    if (!path || openingReceipt) return;
+    setOpeningReceipt(true);
+    try {
+      const url = await getReceiptUrl(path);
+      if (!url) {
+        notify('الإيصال', 'الإيصال مش متاح دلوقتي');
+        return;
+      }
+      await Linking.openURL(url);
+    } catch (error) {
+      reportError('الإيصال مش متاح دلوقتي', error);
+    } finally {
+      setOpeningReceipt(false);
+    }
+  }
 
   async function handleSave() {
     if (!transaction || !amountValid || saving) return;
@@ -243,6 +264,19 @@ export function TransactionEditSheet({
           );
         })}
       </Card>
+
+      {transaction?.receipt_url ? (
+        <Button
+          title="عرض الإيصال"
+          variant="ghost"
+          size="sm"
+          onPress={() => void handleOpenReceipt()}
+          loading={openingReceipt}
+          block={false}
+          className="mt-4 self-start"
+          accessibilityLabel="عرض الإيصال المرفق بالحركة"
+        />
+      ) : null}
       </ScrollView>
 
       <View className="gap-3 mt-5 flex-row items-start border-t border-rule-strong pt-3">
