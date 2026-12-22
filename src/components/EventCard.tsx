@@ -18,6 +18,8 @@ interface EventCardProps {
   onPress?: () => void;
   /** صفّ داخل `Paper ruled`: أيقونة وسطران، بلا صندوق تاريخ ولا إطار. */
   row?: boolean;
+  /** يرسم التاريخ في شيب `cover`: لأقرب مناسبة واحدة فقط، تمرّره شاشة المناسبات. */
+  accentDate?: boolean;
 }
 
 const EVENT_LABELS: Record<EventType, string> = {
@@ -28,6 +30,17 @@ const EVENT_LABELS: Record<EventType, string> = {
   funeral: 'عزاء',
   other: 'مناسبة',
 };
+
+/** تاريخ المناسبة في شيب `cover`: العلامة الوحيدة في الشاشة التي تمرّره. */
+function DateChip({ date }: { date: string }) {
+  return (
+    <View className="shrink-0 rounded-field border border-cover-deep bg-cover px-2">
+      <Text className="text-caption font-sans-semibold text-cover-fg">
+        {formatDate(date)}
+      </Text>
+    </View>
+  );
+}
 
 /**
  * بطاقة مناسبة: الاسم، وشيب النوع مع سطر التاريخ والمكان، وعلى الشمال المبلغ وختم الحالة.
@@ -42,12 +55,13 @@ export function EventCard({
   currency = 'EGP',
   onPress,
   row = false,
+  accentDate = false,
 }: EventCardProps) {
   const upcoming = isUpcoming(event.event_date);
 
   if (row) {
     const details = [
-      formatDate(event.event_date),
+      accentDate ? null : formatDate(event.event_date),
       EVENT_LABELS[event.event_type],
       event.location,
       hostName,
@@ -61,6 +75,7 @@ export function EventCard({
         accessibilityRole={onPress ? 'button' : undefined}
         accessibilityLabel={`${event.title}، ${EVENT_LABELS[event.event_type]}، ${formatDate(event.event_date)}`}
         className="gap-3 flex-row items-center p-3">
+        {accentDate ? <DateChip date={event.event_date} /> : null}
         <View className="min-w-0 flex-1">
           <Text
             numberOfLines={1}
@@ -98,10 +113,13 @@ export function EventCard({
                   {EVENT_LABELS[event.event_type]}
                 </Text>
               </View>
+              {accentDate ? <DateChip date={event.event_date} /> : null}
               <Text
                 numberOfLines={1}
                 className="min-w-0 flex-1 text-right text-caption text-ink-faint">
-                {[formatDate(event.event_date), event.location].filter(Boolean).join(' · ')}
+                {[accentDate ? null : formatDate(event.event_date), event.location]
+                  .filter(Boolean)
+                  .join(' · ')}
               </Text>
             </View>
           </View>

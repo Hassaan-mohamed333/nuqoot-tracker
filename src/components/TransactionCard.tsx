@@ -85,7 +85,7 @@ export function TransactionCard({
           tone={isIncoming ? 'debit' : 'ink'}
           showSign
         />
-        <Text className="text-[11px] text-ink-faint">
+        <Text className="text-caption text-ink-faint">
           {isIncoming ? 'استلمت' : 'دفعت'}
         </Text>
       </View>
@@ -101,7 +101,7 @@ export function TransactionCard({
               accessibilityRole="button"
               accessibilityLabel="تعديل الحركة"
               hitSlop={8}
-              className="gap-2 h-8 flex-row items-center rounded-[8px] bg-recess px-3">
+              className="gap-2 min-h-[44px] flex-row items-center rounded-[8px] bg-recess px-3">
               <Text className="text-caption font-sans-semibold text-ink-soft">تعديل</Text>
             </Pressable>
           ) : null}
@@ -111,7 +111,7 @@ export function TransactionCard({
               accessibilityRole="button"
               accessibilityLabel="حذف الحركة"
               hitSlop={8}
-              className="gap-2 h-8 flex-row items-center rounded-[8px] bg-debit/10 px-3">
+              className="gap-2 min-h-[44px] flex-row items-center rounded-[8px] bg-debit/10 px-3">
               <Text className="text-caption font-sans-semibold text-debit">أرشفة</Text>
             </Pressable>
           ) : null}

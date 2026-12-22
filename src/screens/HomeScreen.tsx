@@ -21,7 +21,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BrandFace, BrandWordmark } from '@/components/brand/BrandLogo';
-import { Avatar, Card } from '@/components/ui';
+import { Avatar, Button, Card } from '@/components/ui';
 import { Icon } from '@/components/ui/Icon';
 import { Paper } from '@/components/ui/Paper';
 import { SectionTitle } from '@/components/ui/SectionTitle';
@@ -43,12 +43,12 @@ import { formatAmount, isUpcoming } from '@/utils/ledger';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
-/** الإجراءات السريعة تحت بطاقة الرصيد. «حركة» هي الأساسية. */
+/** الإجراءات السريعة تحت بطاقة الرصيد: أربع خانات متماثلة بلا علامة. */
 const QUICK_ACTIONS = [
-  { route: 'AddTransaction', label: 'حركة', Icon: Plus, main: true },
-  { route: 'SmartInput', label: 'إدخال ذكي', Icon: Sparkles, main: false },
-  { route: 'ScanReceipt', label: 'إيصال', Icon: ScanLine, main: false },
-  { route: 'AddEvent', label: 'مناسبة', Icon: CalendarPlus, main: false },
+  { route: 'AddTransaction', label: 'حركة', Icon: Plus },
+  { route: 'SmartInput', label: 'إدخال ذكي', Icon: Sparkles },
+  { route: 'ScanReceipt', label: 'إيصال', Icon: ScanLine },
+  { route: 'AddEvent', label: 'مناسبة', Icon: CalendarPlus },
 ] as const;
 
 /** الشاشة الرئيسية: نظرة عامة على الواجبات، آخر الحركات، والمناسبات القادمة. */
@@ -157,7 +157,7 @@ export function HomeScreen() {
               الاسم المرسوم لا يطابقه أي خط. */}
           <View
             accessible={false}
-            className="h-10 w-10 items-center justify-center rounded-[8px] bg-cover">
+            className="h-10 w-10 items-center justify-center rounded-[8px] border border-rule-strong bg-card">
             <BrandFace height={36} />
           </View>
 
@@ -241,23 +241,17 @@ export function HomeScreen() {
               أضف جهات الاتصال والمناسبات، ثم سجّل النقوط والواجبات بينكم.
             </Text>
 
-            <Pressable
-              onPress={() => navigation.navigate('AddContact')}
-              accessibilityRole="button"
-              className="gap-2 mt-4 flex-row items-center justify-center rounded-[8px] bg-cover py-3">
-              <Text className="text-sm font-sans-semibold text-cover-fg">
-                إضافة جهة اتصال
-              </Text>
-            </Pressable>
-
-            <Pressable
-              onPress={() => navigation.navigate('AddEvent')}
-              accessibilityRole="button"
-              className="gap-2 mt-2 flex-row items-center justify-center rounded-[8px] border border-rule-strong bg-card py-3">
-              <Text className="text-sm font-sans-semibold text-ink">
-                إضافة مناسبة
-              </Text>
-            </Pressable>
+            <View className="mt-4 gap-3">
+              <Button
+                title="إضافة جهة اتصال"
+                onPress={() => navigation.navigate('AddContact')}
+              />
+              <Button
+                title="إضافة مناسبة"
+                variant="outline"
+                onPress={() => navigation.navigate('AddEvent')}
+              />
+            </View>
           </Card>
         ) : null}
 
@@ -275,15 +269,8 @@ export function HomeScreen() {
                 accessibilityLabel={action.label}
                 activeScale={0.94}
                 className="gap-1 flex-1 items-center">
-                <View
-                  className={`h-11 w-11 items-center justify-center ${
-                    action.main ? 'rounded-[8px] bg-cover' : ''
-                  }`}>
-                  <Icon
-                    as={action.Icon}
-                    size={20}
-                    tone={action.main ? 'cover-fg' : 'ink'}
-                  />
+                <View className="h-11 w-11 items-center justify-center">
+                  <Icon as={action.Icon} size={20} tone="ink" />
                 </View>
                 <Text
                   numberOfLines={1}
