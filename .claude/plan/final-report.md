@@ -103,3 +103,14 @@
 8. **صفحتا `privacy.html` و`delete-account.html`**: بيرجّعوا 404 أونلاين وفيهم `CONTACT_EMAIL_TBD`؛ الدمج في `main` والنشر عليك. وتأكد من ترويسات الأمان على الاستضافة الفعلية.
 9. **قرارات صغيرة**: رسالة «الإيصال مش متاح دلوقتي» عامية بينما باقي الملف فصحى؛ المبالغ داخل الجمل (زي `ArchiveScreen.tsx:214`) تبقى `<Amount>` ولا نص؛ خطة مفتاح Gemini (ج١) وتصنيف الجهات (ج٦).
 10. **اختبار على جهاز**: فتح الإيصال من الرابط الموقّع، زرار «عرض الإيصال»، الإبلاغ بـmailto، حظر عضو.
+
+## بعد الخطة
+تعديلات بعد إغلاق الخطة، كل خطوة في كوميت مستقل ومرفوعة على `plan/store-ready`. بعد كل خطوة: typecheck نضيف، `npm test` أخضر، `npm run export:web` نجح. الإجمالي الآن 582 اختبار.
+
+1. **بريد الدعم** (`186e7ac`، `c378c48`): البريد صار Hassaanmohamed333@gmail.com في `src/lib/policy.ts` وصفحتي `public/`، وشلنا `CONTACT_EMAIL_TBD`.
+2. **روابط صفحات القانون** (`9c9d2b5`): ثوابت `PRIVACY_POLICY_URL` و`DELETE_ACCOUNT_URL` في `policy.ts` تشاور على karrasa-legal.onrender.com؛ `app.json` وزرار السياسة في الملف الشخصي والوثائق بقت تستخدمها. الصفحتان ترجّعان 200.
+3. **`polish: message register and Amount usage`** (`485f0e3`): رسالة الإيصال رجعت فصحى («الإيصال غير متاح حاليًا») لتطابق باقي الملف. والمبالغ داخل الجمل المعروضة (الأرشيف، تقسيم الفاتورة، مجموع الحصص، مستحق المؤرشفين) بقت بمكوّن `<Amount>`. رسائل التنبيه النصية ما اتغيّرتش لأن المكوّن لا يعمل داخل نص تنبيه. اتحدّث اختباران نصّيان (`receiptView`، `archivedOutstanding`).
+4. **`refactor: pure ledger reducers`** (`4ef844e`): فصل «تحديث الصف» عن «حساب الرصيد» في `useContactLedger` كان متعمل أصلاً في إصلاح T27 (`applyToLedger` دالة نقية، والرصيد يُشتقّ من `summarize`، واختبار `entityPatch` يغطي التعديل والنقل). فما غيّرتش `applyTransaction`. بدل كده أخرجت آخر مُحدّثين مكتوبين داخل الـhook (حذف حركة، تعديل الصاحب) لدالتين نقيتين `dropFromLedger` و`applyContactToLedger` مع اختبارات، والسلوك مطابق.
+5. **`refactor: one roundMoney`**: تقريب المبلغ لخانتين كان مكرراً كسطر في ContactProfileScreen وLedgerProvider؛ وُحّد في `roundMoney` المصدَّرة من `src/utils/ledger.ts` مع اختبار. باقي التكرارات في `split.ts` و`billSplit.ts` و`validation*.ts` تُركت عمداً (لا إعادة هيكلة واسعة).
+
+لم يُطبَّق schema.sql ولم يُنشر شيء ولم يُلمس مشروع Supabase.
