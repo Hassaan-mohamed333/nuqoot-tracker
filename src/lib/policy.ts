@@ -219,6 +219,98 @@ export async function acceptAiConsent(
 }
 
 // ---------------------------------------------------------------------
+// شروط المناسبات المشتركة (T55): تُقبل مرة واحدة قبل أول مشاركة
+// ---------------------------------------------------------------------
+
+/** رفع الرقم يعيد طلب الموافقة لمن وافق على نسخةٍ أقدم. */
+export const SHARED_EVENT_TERMS_STORAGE_KEY = 'nuqoot:shared_event_terms_v1';
+
+/** النسخة المسجَّلة في policy_versions، متمايزة عن POLICY_VERSION. */
+export const SHARED_EVENT_TERMS_VERSION = 'shared-event-terms-v1';
+
+export const SHARED_EVENT_TERMS_TITLE = 'شروط المناسبات المشتركة';
+export const SHARED_EVENT_TERMS_BODY =
+  'المناسبة المشتركة خاصة بالمدعوين إليها وحدهم، ولا تظهر لغيرهم. ' +
+  'الأعضاء يرون أسماء بعضهم ومصاريف المناسبة، فمن يضيف فاتورة أو مصروفاً يشاركه معهم. ' +
+  'لا تضف محتوى مسيئاً أو بيانات لا تخصّ المناسبة. ' +
+  'يستطيع صاحب المناسبة إزالة أي عضو، وتستطيع حجب عضو أو الإبلاغ عن محتوى من داخل المناسبة.';
+export const SHARED_EVENT_TERMS_ACCEPT = 'أوافق';
+
+/** يقرأ موافقة شروط المناسبات. أي خلل أو شكل غير متوقَّع = لم يوافق. */
+export async function hasAcceptedSharedEventTerms(
+  store: PolicyStore,
+): Promise<boolean> {
+  try {
+    const raw = await store.get(SHARED_EVENT_TERMS_STORAGE_KEY);
+    if (!raw) return false;
+    const parsed: unknown = JSON.parse(raw);
+    return (
+      typeof parsed === 'object' &&
+      parsed !== null &&
+      (parsed as { accepted?: unknown }).accepted === true &&
+      (parsed as { version?: unknown }).version === SHARED_EVENT_TERMS_VERSION
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** يخزّن الموافقة مع نسختها وتاريخها محلياً، ثم في policy_versions. */
+export async function acceptSharedEventTerms(
+  store: PolicyStore,
+  now: Date = new Date(),
+  record: PolicyRecorder = recordPolicyAcceptance,
+): Promise<void> {
+  const at = now.toISOString();
+  await store.set(
+    SHARED_EVENT_TERMS_STORAGE_KEY,
+    JSON.stringify({ accepted: true, version: SHARED_EVENT_TERMS_VERSION, at }),
+  );
+  try {
+    await record(SHARED_EVENT_TERMS_VERSION, at);
+  } catch {
+    // فشل السيرفر لا يُسقط الموافقة المحلية.
+  }
+}
+
+// ---------------------------------------------------------------------
+// الإبلاغ عن محتوى أو عضو في مناسبة مشتركة
+// ---------------------------------------------------------------------
+
+/** بريد الدعم. المكان الوحيد له في الكود: كل رابط mailto يُبنى من هنا. */
+export const SUPPORT_EMAIL = 'Hassaanmohamed96@gmail.com';
+
+export const REPORT_LABEL = 'أبلغ عن محتوى أو عضو';
+
+export interface ReportTarget {
+  eventId: string;
+  eventTitle: string;
+  /** الاسم المعروض للعضو عند الإبلاغ عن صفّه؛ بلا قيمة = بلاغ عن المناسبة. */
+  memberName?: string | null;
+}
+
+/**
+ * رابط mailto لبلاغ. العنوان: اسم المناسبة (واسم العضو إن وُجد)، والمتن
+ * معرّف المناسبة لتجده الدعم. لا مبالغ ولا تفاصيل مالية عمداً.
+ */
+export function buildReportMailto(target: ReportTarget): string {
+  const title = target.eventTitle.trim() || 'مناسبة';
+  const member = target.memberName?.trim();
+  const subject = member
+    ? `بلاغ عن عضو «${member}» في مناسبة «${title}»`
+    : `بلاغ عن محتوى في مناسبة «${title}»`;
+  const body = [
+    `معرّف المناسبة: ${target.eventId}`,
+    '',
+    'سبب البلاغ:',
+    '',
+  ].join('\n');
+  return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
+    subject,
+  )}&body=${encodeURIComponent(body)}`;
+}
+
+// ---------------------------------------------------------------------
 // تصدير بيانات المستخدم
 // ---------------------------------------------------------------------
 

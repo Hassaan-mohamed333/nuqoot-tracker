@@ -1,3 +1,17 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Linking } from 'react-native';
+
+import { confirmAction, reportError } from '@/lib/alerts';
+import {
+  SHARED_EVENT_TERMS_ACCEPT,
+  SHARED_EVENT_TERMS_BODY,
+  SHARED_EVENT_TERMS_TITLE,
+  acceptSharedEventTerms,
+  buildReportMailto,
+  hasAcceptedSharedEventTerms,
+  type PolicyStore,
+  type ReportTarget,
+} from '@/lib/policy';
 import { logStepFailure } from '@/lib/supabaseError';
 import { requireSupabase, usesServerData } from '@/lib/supabase';
 import { isServerRowId } from '@/lib/validation';
@@ -22,7 +36,12 @@ export function sharingAvailable(): boolean {
 /** أخطاء الدعوة كما تصل من دوال Postgres، بلا تفاصيل داخلية. */
 export class InviteError extends Error {
   constructor(
-    readonly reason: 'invalid_code' | 'invalid_invite' | 'not_allowed' | 'unavailable',
+    readonly reason:
+      | 'invalid_code'
+      | 'invalid_invite'
+      | 'not_allowed'
+      | 'unavailable'
+      | 'terms_declined',
     message: string,
   ) {
     super(message);
@@ -35,7 +54,29 @@ const INVITE_MESSAGES = {
   invalid_invite: 'الدعوة غير صالحة أو انتهت. اطلب من صاحب المناسبة دعوة جديدة.',
   not_allowed: 'ليست لديك صلاحية لهذا الإجراء.',
   unavailable: 'المشاركة تحتاج حساباً متصلاً. سجّل الدخول أولاً.',
+  terms_declined: 'المشاركة في المناسبات تحتاج الموافقة على شروطها أولاً.',
 } as const;
+
+/** على الويب AsyncStorage هو localStorage. */
+const termsStore: PolicyStore = {
+  get: (key) => AsyncStorage.getItem(key),
+  set: (key, value) => AsyncStorage.setItem(key, value),
+};
+
+/**
+ * شروط المناسبات المشتركة: تُعرض مرة واحدة قبل أول مشاركة (انضمام أو دعوة).
+ * الرفض يوقف الإجراء برسالة واضحة، ولا يُسأل من وافق مرة ثانية.
+ */
+async function ensureSharedEventTerms(): Promise<void> {
+  if (await hasAcceptedSharedEventTerms(termsStore)) return;
+  const approved = await confirmAction({
+    title: SHARED_EVENT_TERMS_TITLE,
+    message: SHARED_EVENT_TERMS_BODY,
+    confirmLabel: SHARED_EVENT_TERMS_ACCEPT,
+  });
+  if (!approved) throw inviteError('terms_declined');
+  await acceptSharedEventTerms(termsStore);
+}
 
 function inviteError(reason: keyof typeof INVITE_MESSAGES): InviteError {
   return new InviteError(reason, INVITE_MESSAGES[reason]);
@@ -102,6 +143,7 @@ export async function createInvite(
   role: 'editor' | 'viewer',
 ): Promise<string> {
   requireServerEvent(eventId);
+  await ensureSharedEventTerms();
   try {
     const { data, error } = await requireSupabase().rpc('create_event_invite', {
       p_event: eventId,
@@ -139,6 +181,7 @@ export async function joinEvent(input: string): Promise<string> {
   const code = parseInviteCode(input);
   if (!code) throw inviteError('invalid_code');
   if (!usesServerData()) throw inviteError('unavailable');
+  await ensureSharedEventTerms();
   try {
     const { data, error } = await requireSupabase().rpc('join_event_by_code', {
       p_code: code,
@@ -191,4 +234,31 @@ export async function removeMember(eventId: string, userId: string): Promise<voi
     throw mapInviteError(error);
   }
   if (!data || data.length === 0) throw inviteError('not_allowed');
+}
+
+/**
+ * يحجب مستخدماً: لا ينضمّ بعدها إلى أي مناسبة أملكها (join_event_by_code
+ * ترفضه). لا يُخرجه من مناسبة هو فيها الآن؛ لذلك «إزالة عضو».
+ * الحجب مكرَّراً ليس خطأ.
+ */
+export async function blockUser(blockedUserId: string): Promise<void> {
+  if (!usesServerData() || !isServerRowId(blockedUserId)) {
+    throw inviteError('unavailable');
+  }
+  const { error } = await requireSupabase()
+    .from('user_blocks')
+    .insert({ blocked_user_id: blockedUserId });
+  if (error && (error as { code?: unknown }).code !== '23505') {
+    logStepFailure('حجب عضو', error);
+    throw mapInviteError(error);
+  }
+}
+
+/** يفتح بريد الدعم ببلاغ جاهز عن المناسبة أو عن عضو فيها. */
+export async function openReport(target: ReportTarget): Promise<void> {
+  try {
+    await Linking.openURL(buildReportMailto(target));
+  } catch (error) {
+    reportError('تعذّر فتح البريد', error);
+  }
 }

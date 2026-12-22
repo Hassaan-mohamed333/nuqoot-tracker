@@ -1,8 +1,18 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, test } from 'node:test';
+
+import {
+  SHARED_EVENT_TERMS_STORAGE_KEY,
+  SHARED_EVENT_TERMS_VERSION,
+  SUPPORT_EMAIL,
+  acceptSharedEventTerms,
+  buildReportMailto,
+  hasAcceptedSharedEventTerms,
+  type PolicyStore,
+} from '../src/lib/policy.ts';
 
 /**
  * تأكيدات ثابتة على المخطط وعلى الملفات المتتبَّعة.
@@ -395,5 +405,202 @@ describe('المناسبات المشتركة', () => {
       ),
       'اسم المشارك المعروض لا يضبطه trigger',
     );
+  });
+
+  /**
+   * RLS (T55): مستخدم ثالث مسجَّل، ليس مالك المناسبة ولا عضواً فيها، يقرأ
+   * صفر صفوف من المناسبة ومن دفترها.
+   *
+   * الاختبار ثابت كبقية الملف (لا قاعدة بيانات في التكامل المستمر). يثبت
+   * أن كل سياسة قراءة حيّة على جداول المناسبة واحدةٌ من شروط معروفة،
+   * كلّها خاطئة للغريب:
+   *   - `auth.uid() = user_id`: الغريب ليس صاحب الصف.
+   *   - `is_event_member(...)`: event_role يقرأ صفّه في event_members
+   *     بـ auth.uid()، ولا صفّ له، فالدور null والنتيجة false.
+   * أي سياسة قراءة جديدة أو معدَّلة على هذه الجداول تُسقط الاختبار حتى
+   * تُراجَع وتُضاف هنا عن قصد.
+   *
+   * التحقّق الحيّ يدوياً (SQL Editor، ثلاثة حسابات A مالك، B عضو، C غريب):
+   *   set local role authenticated;
+   *   set local request.jwt.claims = '{"sub":"<uuid C>","role":"authenticated"}';
+   *   select count(*) from public.events where id = '<event>';            -- 0
+   *   select count(*) from public.event_members where event_id = '<event>'; -- 0
+   *   select count(*) from public.event_participants where event_id = '<event>'; -- 0
+   *   select count(*) from public.shared_expenses where event_id = '<event>'; -- 0
+   *   select count(*) from public.expense_shares s join public.shared_expenses e
+   *     on e.id = s.expense_id where e.event_id = '<event>';               -- 0
+   *   select count(*) from public.event_activity where event_id = '<event>'; -- 0
+   *   select count(*) from public.event_member_names('<event>');            -- 0
+   */
+  describe('مستخدم ثالث ليس عضواً لا يقرأ المناسبة ولا دفترها', () => {
+    /** نصّ using (...) بعد موازنة الأقواس، بمسافات موحَّدة. */
+    function usingClause(body: string): string {
+      const start = body.indexOf('using (');
+      if (start === -1) return '';
+      let depth = 0;
+      for (let i = start + 'using '.length; i < body.length; i += 1) {
+        if (body[i] === '(') depth += 1;
+        else if (body[i] === ')') {
+          depth -= 1;
+          if (depth === 0) {
+            return body
+              .slice(start + 'using ('.length, i)
+              .replace(/\s+/g, ' ')
+              .replace(/\( /g, '(')
+              .replace(/ \)/g, ')')
+              .trim();
+          }
+        }
+      }
+      return '';
+    }
+
+    const STRANGER_FALSE: Record<string, string[]> = {
+      events: ['auth.uid() = user_id', 'public.is_event_member(id)'],
+      event_members: ['public.is_event_member(event_id)'],
+      event_participants: ['public.is_event_member(event_id)'],
+      shared_expenses: ['archived_at is null and public.is_event_member(event_id)'],
+      expense_shares: [
+        'exists (select 1 from public.shared_expenses e where e.id = expense_id and public.is_event_member(e.event_id))',
+      ],
+      event_activity: ['public.is_event_member(event_id)'],
+    };
+
+    for (const [table, allowed] of Object.entries(STRANGER_FALSE)) {
+      test(`${table}: كل سياسة قراءة تُغلق على الغريب`, () => {
+        const readable = livePolicies().filter(
+          (policy) =>
+            policy.table === table && /for (select|all)\b/.test(policy.body),
+        );
+        assert.ok(readable.length > 0, `${table} بلا سياسة قراءة أصلاً`);
+        for (const policy of readable) {
+          assert.ok(
+            !/\bto (anon|public)\b/.test(policy.body),
+            `${policy.name} مفتوحة لغير المسجَّلين`,
+          );
+          const clause = usingClause(policy.body);
+          assert.ok(
+            allowed.includes(clause),
+            `${policy.name} تقرأ بشرط غير مراجَع للغريب: ${clause}`,
+          );
+        }
+      });
+    }
+
+    test('is_event_member خاطئة لمن لا صفّ له في event_members', () => {
+      const role = functionBody('event_role').replace(/\s+/g, ' ');
+      assert.ok(
+        role.includes('where m.event_id = p_event and m.user_id = auth.uid()'),
+        'event_role لا يقيّد الدور بالمستخدم الحالي',
+      );
+      const member = functionBody('is_event_member').replace(/\s+/g, ' ');
+      assert.ok(member.includes('else 0'), 'الدور الفارغ لا يُحسب صفراً');
+      assert.ok(member.includes('else 1'), 'أدنى دور مطلوب ليس viewer');
+      assert.ok(
+        /select coalesce\([\s\S]*,\s*false\s*\)/.test(member),
+        'is_event_member لا تعيد false عند الشكّ',
+      );
+    });
+
+    test('أسماء الأعضاء لا تُعاد لغير عضو', () => {
+      assert.ok(
+        functionBody('event_member_names').includes('and public.is_event_member(p_event)'),
+        'event_member_names تكشف الأعضاء لغريب',
+      );
+    });
+  });
+});
+
+describe('حجب الأعضاء (T55)', () => {
+  test('الحجب خاص بصاحبه: سياسة ملكية واحدة ولا يحجب نفسه', () => {
+    const own = livePolicies().filter((policy) => policy.table === 'user_blocks');
+    assert.deepEqual(own.map((policy) => policy.name), ['user_blocks_owner']);
+    const flat = own[0].body.replace(/\s+/g, ' ');
+    assert.ok(flat.includes('blocked_user_id <> auth.uid()'), 'يمكن حجب النفس');
+    assert.ok(
+      SCHEMA.includes('check (user_id <> blocked_user_id)'),
+      'لا قيد جدول يمنع حجب النفس',
+    );
+  });
+
+  test('المحجوب لا ينضمّ إلى مناسبة جديدة لمن حجبه', () => {
+    const start = SCHEMA.indexOf('create or replace function public.join_event_by_code(');
+    const body = SCHEMA.slice(start, SCHEMA.indexOf('$$;', SCHEMA.indexOf('as $$', start)));
+    const check = body.indexOf('from public.user_blocks b');
+    assert.notEqual(check, -1, 'join_event_by_code لا تفحص الحجب');
+    assert.ok(
+      body.includes('b.blocked_user_id = auth.uid()') &&
+        body.includes('join public.events e on e.user_id = b.user_id'),
+      'الفحص لا يربط الحجب بصاحب المناسبة والمنضمّ',
+    );
+    assert.ok(
+      check < body.indexOf('insert into public.event_members'),
+      'الحجب يُفحص بعد إضافة العضو',
+    );
+  });
+});
+
+describe('شروط المناسبات المشتركة والإبلاغ (T55)', () => {
+  function memoryStore() {
+    const data = new Map<string, string>();
+    const store: PolicyStore = {
+      get: async (k) => data.get(k) ?? null,
+      set: async (k, v) => void data.set(k, v),
+    };
+    return { store, data };
+  }
+
+  test('تُقبل مرة واحدة وتُسجَّل نسختها', async () => {
+    const { store, data } = memoryStore();
+    const recorded: string[] = [];
+    assert.equal(await hasAcceptedSharedEventTerms(store), false);
+    await acceptSharedEventTerms(store, new Date('2026-12-22T00:00:00Z'), async (v) => {
+      recorded.push(v);
+    });
+    assert.equal(await hasAcceptedSharedEventTerms(store), true);
+    assert.deepEqual(recorded, [SHARED_EVENT_TERMS_VERSION]);
+    assert.ok(data.has(SHARED_EVENT_TERMS_STORAGE_KEY));
+  });
+
+  test('نسخة أقدم أو قيمة تالفة = لم يوافق', async () => {
+    const { store, data } = memoryStore();
+    data.set(SHARED_EVENT_TERMS_STORAGE_KEY, JSON.stringify({ accepted: true, version: 'old' }));
+    assert.equal(await hasAcceptedSharedEventTerms(store), false);
+    data.set(SHARED_EVENT_TERMS_STORAGE_KEY, '{bad');
+    assert.equal(await hasAcceptedSharedEventTerms(store), false);
+  });
+
+  test('رابط البلاغ: بريد الدعم واسم المناسبة والعضو ومعرّفها، بلا مبالغ', () => {
+    const url = buildReportMailto({
+      eventId: '11111111-2222-3333-4444-555555555555',
+      eventTitle: 'فرح أحمد',
+      memberName: 'سارة',
+    });
+    assert.ok(url.startsWith(`mailto:${SUPPORT_EMAIL}?subject=`));
+    const params = new URLSearchParams(url.slice(url.indexOf('?') + 1));
+    assert.equal(params.get('subject'), 'بلاغ عن عضو «سارة» في مناسبة «فرح أحمد»');
+    assert.ok(params.get('body')?.includes('11111111-2222-3333-4444-555555555555'));
+    assert.ok(!/\d+(\.\d+)?\s*(EGP|ج)/.test(params.get('body') ?? ''));
+
+    const eventOnly = new URLSearchParams(
+      buildReportMailto({ eventId: 'x', eventTitle: 'رحلة' }).split('?')[1],
+    );
+    assert.equal(eventOnly.get('subject'), 'بلاغ عن محتوى في مناسبة «رحلة»');
+  });
+
+  test('بريد الدعم معرَّف في مكان واحد', () => {
+    const needle = SUPPORT_EMAIL.toLowerCase();
+    const hits: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (readFileSync(full, 'utf8').toLowerCase().includes(needle)) {
+          hits.push(path.relative(ROOT, full).replace(/\\/g, '/'));
+        }
+      }
+    };
+    walk(path.join(ROOT, 'src'));
+    assert.deepEqual(hits, ['src/lib/policy.ts']);
   });
 });

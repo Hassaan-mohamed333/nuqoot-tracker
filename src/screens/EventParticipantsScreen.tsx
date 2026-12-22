@@ -1,8 +1,8 @@
 import type { RouteProp } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Check, UserPlus, X } from 'lucide-react-native';
-import React, { useEffect, useMemo, useState } from 'react';
+import { Ban, Flag, UserMinus, UserPlus, X } from 'lucide-react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -13,13 +13,26 @@ import {
 } from 'react-native';
 
 import { useEventLedger } from '@/hooks/useEventLedger';
-import { reportError } from '@/lib/alerts';
+import { confirmAction, notify, reportError } from '@/lib/alerts';
 import { Button, Card, CheckRow, Field, Icon } from '@/components/ui';
 import { palette } from '@/lib/palette';
+import { REPORT_LABEL } from '@/lib/policy';
 import { setEventParticipants } from '@/lib/repository';
+import {
+  blockUser,
+  fetchEventMembers,
+  fetchMyEventRole,
+  openReport,
+  removeMember,
+  sharingAvailable,
+} from '@/lib/sharedEvents';
+import { logStepFailure } from '@/lib/supabaseError';
+import { isServerRowId } from '@/lib/validation';
 import type { RootStackParamList } from '@/navigation/types';
+import { useAuth } from '@/store/AuthProvider';
 import { useLedger } from '@/store/LedgerProvider';
-import type { NewEventMember } from '@/types';
+import type { EventMember, EventRole, NewEventMember } from '@/types';
+import { ROLE_LABELS, canManageEvent } from '@/utils/eventInvite';
 import { ME_LABEL } from '@/utils/split';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
@@ -29,7 +42,8 @@ type ParticipantsRoute = RouteProp<RootStackParamList, 'EventParticipants'>;
 export function EventParticipantsScreen() {
   const navigation = useNavigation<Navigation>();
   const { params } = useRoute<ParticipantsRoute>();
-  const { contacts } = useLedger();
+  const { contacts, getEventById } = useLedger();
+  const { userId } = useAuth();
 
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [includeMe, setIncludeMe] = useState(true);
@@ -46,6 +60,78 @@ export function EventParticipantsScreen() {
   /** الاختيار يُملأ من المحفوظ مرة واحدة؛ إعادة الجلب لا تمسح تعديلات المستخدم. */
   const [seeded, setSeeded] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  // الأعضاء الحقيقيون (بدعوة): إزالة وحجب وإبلاغ. للمناسبة المشتركة وحدها.
+  const shared = sharingAvailable() && isServerRowId(params.eventId);
+  const eventTitle =
+    data?.event?.title ?? getEventById(params.eventId)?.title ?? '';
+  const [role, setRole] = useState<EventRole | null>(null);
+  const [members, setMembers] = useState<EventMember[]>([]);
+  const [busyUser, setBusyUser] = useState<string | null>(null);
+  const isOwner = canManageEvent(role);
+
+  const loadMembers = useCallback(async () => {
+    if (!shared) return;
+    try {
+      const [myRole, rows] = await Promise.all([
+        fetchMyEventRole(params.eventId),
+        fetchEventMembers(params.eventId),
+      ]);
+      setRole(myRole);
+      setMembers(rows);
+    } catch (error) {
+      logStepFailure('تحميل أعضاء المناسبة', error);
+    }
+  }, [shared, params.eventId]);
+
+  useEffect(() => {
+    void loadMembers();
+  }, [loadMembers]);
+
+  function memberName(member: EventMember): string {
+    return member.full_name?.trim() || 'عضو';
+  }
+
+  async function handleRemoveMember(member: EventMember) {
+    if (busyUser) return;
+    const approved = await confirmAction({
+      title: 'إزالة عضو',
+      message: `سيفقد ${memberName(member)} الوصول إلى المناسبة ومصاريفها.`,
+      confirmLabel: 'إزالة',
+      destructive: true,
+    });
+    if (!approved) return;
+    setBusyUser(member.user_id);
+    try {
+      await removeMember(params.eventId, member.user_id);
+      await loadMembers();
+      void refresh();
+    } catch (error) {
+      reportError('تعذّرت الإزالة', error);
+    } finally {
+      setBusyUser(null);
+    }
+  }
+
+  async function handleBlockMember(member: EventMember) {
+    if (busyUser) return;
+    const approved = await confirmAction({
+      title: 'حجب عضو',
+      message: `لن يستطيع ${memberName(member)} الانضمام إلى أي مناسبة مشتركة جديدة لك. ولإخراجه من هذه المناسبة استعمل «إزالة».`,
+      confirmLabel: 'حجب',
+      destructive: true,
+    });
+    if (!approved) return;
+    setBusyUser(member.user_id);
+    try {
+      await blockUser(member.user_id);
+      notify('تم الحجب', `لن يرى ${memberName(member)} مناسباتك المشتركة الجديدة.`);
+    } catch (error) {
+      reportError('تعذّر الحجب', error);
+    } finally {
+      setBusyUser(null);
+    }
+  }
 
   const sortedContacts = useMemo(
     () =>
@@ -256,6 +342,80 @@ export function EventParticipantsScreen() {
               </View>
             ))}
           </Card>
+        ) : null}
+
+        {shared && role !== null && members.length > 0 ? (
+          <>
+            <Text className="mb-2 mt-6 text-right text-sm font-sans-semibold text-ink">
+              أعضاء المناسبة
+            </Text>
+            <Card padded={false} animate={false} className="p-2">
+              {members.map((member) => {
+                const mine = member.user_id === userId;
+                const name = memberName(member);
+                return (
+                  <View
+                    key={member.user_id}
+                    className="gap-3 flex-row items-center px-3 py-2">
+                    <View className="flex-1">
+                      <Text className="text-right text-sm text-ink">
+                        {mine ? `${name} (أنت)` : name}
+                      </Text>
+                      <Text className="text-right text-caption text-ink-soft">
+                        {ROLE_LABELS[member.role]}
+                      </Text>
+                    </View>
+                    {busyUser === member.user_id ? (
+                      <ActivityIndicator color={palette.ink} />
+                    ) : mine ? null : (
+                      <>
+                        <Pressable
+                          onPress={() =>
+                            void openReport({
+                              eventId: params.eventId,
+                              eventTitle,
+                              memberName: name,
+                            })
+                          }
+                          accessibilityRole="button"
+                          accessibilityLabel={`${REPORT_LABEL}: ${name}`}
+                          hitSlop={8}>
+                          <Icon as={Flag} size={18} tone="ink-soft" />
+                        </Pressable>
+                        <Pressable
+                          onPress={() => void handleBlockMember(member)}
+                          accessibilityRole="button"
+                          accessibilityLabel={`حجب ${name}`}
+                          hitSlop={8}>
+                          <Icon as={Ban} size={18} tone="ink-soft" />
+                        </Pressable>
+                        {isOwner && member.role !== 'owner' ? (
+                          <Pressable
+                            onPress={() => void handleRemoveMember(member)}
+                            accessibilityRole="button"
+                            accessibilityLabel={`إزالة ${name}`}
+                            hitSlop={8}>
+                            <Icon as={UserMinus} size={18} tone="debit" />
+                          </Pressable>
+                        ) : null}
+                      </>
+                    )}
+                  </View>
+                );
+              })}
+            </Card>
+            <Pressable
+              onPress={() =>
+                void openReport({ eventId: params.eventId, eventTitle })
+              }
+              accessibilityRole="link"
+              hitSlop={8}
+              className="mt-4 self-center py-2">
+              <Text className="text-center text-caption text-ink-soft underline">
+                {REPORT_LABEL}
+              </Text>
+            </Pressable>
+          </>
         ) : null}
       </ScrollView>
 

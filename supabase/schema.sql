@@ -1090,6 +1090,28 @@ create table if not exists public.join_attempts (
 );
 alter table public.join_attempts enable row level security;
 
+-- حجب الأعضاء (T55). إضافي بالكامل: جدول جديد لا يمسّ عموداً قائماً.
+-- user_id هو الحاجب، وblocked_user_id المحجوب. المحجوب لا ينضمّ بعدها إلى
+-- أي مناسبة يملكها الحاجب (تفحصه join_event_by_code أدناه)، ولا يعرف أنه
+-- محجوب: يرى «الدعوة غير صالحة» كأي كود منتهٍ. الحجب لا يُخرجه من مناسبة
+-- هو فيها الآن؛ ذلك عمل «إزالة عضو».
+create table if not exists public.user_blocks (
+  user_id uuid not null default auth.uid()
+    references auth.users (id) on delete cascade,
+  blocked_user_id uuid not null references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, blocked_user_id),
+  check (user_id <> blocked_user_id)
+);
+
+alter table public.user_blocks enable row level security;
+
+-- كل مستخدم يرى حجوباته وحده ويضيفها ويرفعها. المحجوب لا يرى أنه محجوب.
+drop policy if exists "user_blocks_owner" on public.user_blocks;
+create policy "user_blocks_owner" on public.user_blocks
+  for all using (auth.uid() = user_id)
+  with check (auth.uid() = user_id and blocked_user_id <> auth.uid());
+
 -- ينضمّ بكود. رسالة خطأ واحدة لكل الأسباب كي لا يُستدلّ على وجود الكود.
 --
 -- الفشل يُعاد كـ null لا كاستثناء (T46): الاستثناء يُلغي المعاملة كلها فيضيع
@@ -1151,6 +1173,18 @@ begin
     end
     where user_id = auth.uid();
 
+    return null;
+  end if;
+
+  -- محجوب من صاحب المناسبة (T55): الردّ نفسه للكود غير الصالح كي لا يُعرف
+  -- الحجب، وبلا زيادة عدّاد الفشل (ليس تخميناً).
+  if exists (
+    select 1
+    from public.user_blocks b
+    join public.events e on e.user_id = b.user_id
+    where e.id = v_invite.event_id
+      and b.blocked_user_id = auth.uid()
+  ) then
     return null;
   end if;
 

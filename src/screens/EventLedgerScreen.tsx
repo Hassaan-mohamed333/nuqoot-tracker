@@ -35,9 +35,11 @@ import { useEventLedger } from '@/hooks/useEventLedger';
 import { palette } from '@/lib/palette';
 import { notify, reportError } from '@/lib/alerts';
 import { sendEventInvite } from '@/lib/shareEvent';
+import { REPORT_LABEL } from '@/lib/policy';
 import {
   fetchEventMembers,
   fetchMyEventRole,
+  openReport,
   sharingAvailable,
 } from '@/lib/sharedEvents';
 import { requireSupabase, usesServerData } from '@/lib/supabase';
@@ -610,6 +612,21 @@ export function EventLedgerScreen() {
               ))}
             </Paper>
           </>
+        ) : null}
+
+        {/* البلاغ للمناسبة المشتركة وحدها: الدفتر المحلي لا أعضاء فيه. */}
+        {role !== null && sharingAvailable() ? (
+          <Pressable
+            onPress={() =>
+              void openReport({ eventId: event.id, eventTitle: event.title })
+            }
+            accessibilityRole="link"
+            hitSlop={8}
+            className="mt-6 self-center py-2">
+            <Text className="text-center text-caption text-ink-soft underline">
+              {REPORT_LABEL}
+            </Text>
+          </Pressable>
         ) : null}
       </ScrollView>
 
