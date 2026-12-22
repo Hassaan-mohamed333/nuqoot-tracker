@@ -61,3 +61,6 @@ graphify-out/
 .claude/plan/progress.md
 .claude/plan/questions.md
 .claude/plan/failures.md
+
+# Stray plan-runner logs in the repo root
+log-*
