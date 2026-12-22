@@ -49,7 +49,7 @@ Google Play بيشترط API 36 للتطبيقات الجديدة والتحدي
 2. **متفعّلش CAPTCHA** في Attack Protection طول ما مفيش ودجة في التطبيق، وإلا الدخول بالبريد هيفشل بـ `captcha_failed`.
 3. Authentication ← Rate Limits: راجع حدود التسجيل والدخول وإرسال البريد.
 4. شغّل `supabase/schema.sql` على المشروع: بيضيف الجدول `receipt_upload_counters` والدالّة `consume_receipt_quota()` وسياسة `receipts_insert_own` الجديدة.
-5. بند T59 قبل الرفع: «فعّل Attack Protection وحدود الـAuth rate limits من اللوحة» (لما يتركّب CAPTCHA بعدين، الترتيب: الودجة ثم مفتاح الموقع ثم نشر النسخة ثم التفعيل).
+5. بند T59 قبل الرفع: «فعّل Attack Protection وحدود الـAuth rate limits من اللوحة» (لما يتركّب CAPTCHA بعدين، الترتيب: الودجة ثم مفتاح الموقع ثم نشر النسخة ثم التفعيل). الخطوات بالتفصيل في «إعدادات اللوحة قبل الرفع (T59)» تحت.
 
 الحدّ اليومي للإيصالات: 30 رفعة لكل مستخدم في اليوم (UTC)، متحقَّق منه في قاعدة البيانات. التعديل: غيّر الرقم في `consume_receipt_quota` وأعد تشغيل الملف.
 
@@ -78,6 +78,39 @@ Google Play بيشترط API 36 للتطبيقات الجديدة والتحدي
    - Play Console ← التطبيق ← Monitor and improve ← Policy and programs ← App content ← Sign-in details ← Start declaration (أو Manage) ← «+ Add new instructions» ([صفحة Google](https://support.google.com/googleplay/android-developer/answer/9859455)).
    - App Store Connect ← خانة «Notes for Review» ([إرشادات Apple](https://developer.apple.com/app-store/review/guidelines/) بند 2.3.1(a)، وبند 2.1(a) بيطلب بيانات حساب تجريبي لو التطبيق فيه دخول). اسم خانة البريد وكلمة المرور بالظبط مش مكتوب في الصفحة اللي قريتها، فدوّر عليها في نفس شاشة مراجعة النسخة.
 7. **متغيّرش كلمة المرور ولا تحذف الحساب** وفيه مراجعة شغالة. لو غيّرتها، حدّثها في النموذجين. وخلّي مشروع Supabase شغال طول المراجعة (Apple 2.1(a): «turn on your back-end service»).
+
+## إعدادات اللوحة قبل الرفع (T59)
+
+الكود مابيغيّرش أي إعداد في اللوحات. البنود دي **لسه ما اتعملتش**، وكلها على صاحب التطبيق. حالتها في `docs/pre-upload-check.md` (أ١١–أ١٥، أ١٩، أ٢٠).
+
+### لوحة Supabase ← Authentication
+
+1. **Sign In / Providers ← Allow anonymous sign-ins: اقفلها.** قرار T41 إن مفيش ضيف، والواجهة مافيهاش زرار ضيف. لكن طول ما الإعداد مفتوح، الـAPI العام بيقبل `signInAnonymously`. للتأكد: النداء لازم يرجّع `anonymous_provider_disabled` (`docs/supabase-settings.md` بند 5).
+2. **Providers ← Email:** خلّي Minimum password length = `10` (زي `LIMITS.passwordMin` في `src/lib/validation.ts`)، وفعّل Confirm email (`docs/supabase-settings.md` البنود 1 و6).
+3. **Attack Protection:** فعّل Leaked password protection. **متفعّلش CAPTCHA** طول ما مفيش ودجة في التطبيق (`setCaptchaProvider` مش متنادي)، وإلا الدخول هيفشل بـ`captcha_failed` (`docs/supabase-settings.md` البنود 2 و3).
+4. **Rate Limits:** راجع حدود التسجيل والدخول وإرسال البريد واكتب القيم اللي اخترتها في `docs/supabase-settings.md`. الكود مافيهوش قيمة مطلوبة للحدود دي، فالقرار عندك.
+5. **URL Configuration:** Redirect URLs من غير `*`، وSite URL = النطاق الحقيقي (`docs/supabase-settings.md` بند 4).
+
+### لوحة Supabase ← Edge Functions ← Secrets
+
+6. اضبط `ALLOWED_ORIGINS` على أصولك الحقيقية. لو مش مضبوط، أي أصل مسموح (`SECURITY.md` §٥ بند 6).
+
+### SQL Editor
+
+7. شغّل `supabase/schema.sql` **قبل** نشر دوال الحافة (القسم «تحديد المعدّل» فوق).
+
+### Render
+
+8. **مفيش دليل في الكود على خدمة على Render**: مفيش `render.yaml`، ومفيش ذكر لـRender في الملفات المتتبّعة. لو عندك خدمة هناك: Dashboard ← الخدمة ← **Environment** ← Environment Variables ← Add variable، وبعدين اختار من قائمة الحفظ «Save, rebuild, and deploy» (أو «Save only» من غير نشر) ([توثيق Render](https://render.com/docs/configure-environment-variables)). أسماء المتغيّرات المطلوبة مش معروفة من الكود. **متحطّش `service_role` في أي خدمة بيوصلها عميل.**
+
+### صفحتا الويب (السياسة والحذف)
+
+9. `privacy.html` و`delete-account.html` بيرجّعوا 404 أونلاين دلوقتي (اتفحصوا 2026-12-22). الملفات في `public/`، لكن النشر بيتم من `main` بس (`.github/workflows/deploy-web.yml` ← `branches: [main]`). ادمج الفرع في `main` (أو شغّل الـworkflow يدوي من GitHub ← Actions ← «Deploy web to GitHub Pages» ← Run workflow على `main` بعد الدمج)، وبعدين اتأكد إن الرابطين بيفتحوا من غير تسجيل دخول.
+10. قبلها غيّر `CONTACT_EMAIL_TBD` لبريد دعم حقيقي في `public/privacy.html:191` و`public/delete-account.html:105`.
+
+### مراقبة الأعطال (T47)
+
+11. متأجّلة بقرارك لحد ما يبقى فيه DSN لـSentry. لما تتعمل: صف Crash logs في Data safety والسياسة يتحدّثوا (ج٣ في `docs/play-data-safety.md`).
 
 ## سجل البناء
 
