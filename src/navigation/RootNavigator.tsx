@@ -30,6 +30,7 @@ import { ArchiveScreen } from '@/screens/ArchiveScreen';
 import { HomeScreen } from '@/screens/HomeScreen';
 import { APP_NAME } from '@/lib/brand';
 import { palette } from '@/lib/palette';
+import { FONT_SANS_SEMIBOLD } from '@/lib/typography';
 import { TAB_BAR_HEIGHT, tabBarMarginBottom } from '@/lib/tabBar';
 
 /**
@@ -232,7 +233,7 @@ export function RootNavigator() {
         screenOptions={{
           headerTitleAlign: 'center',
           headerShadowVisible: false,
-          headerTitleStyle: { fontFamily: 'IBMPlexSansArabic_600SemiBold', fontSize: 17, color: palette.ink },
+          headerTitleStyle: { fontFamily: FONT_SANS_SEMIBOLD, fontSize: 17, color: palette.ink },
           headerStyle: { backgroundColor: palette.card },
           headerTintColor: palette.ink,
           contentStyle: { backgroundColor: palette.paper },
