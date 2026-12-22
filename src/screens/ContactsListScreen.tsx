@@ -132,7 +132,12 @@ export function ContactsListScreen() {
   return (
     <SafeAreaView className="flex-1 bg-paper" edges={['top']}>
       <View className="flex-row items-center justify-between px-4 pt-2">
-        <Text className="text-right font-display text-display text-ink">الجهات</Text>
+        <View className="min-w-0 flex-1">
+          <Text className="text-right font-display text-display text-ink">الجهات</Text>
+          <Text className="text-right text-caption text-ink-soft">
+            {contactsWithSummary.length} جهة
+          </Text>
+        </View>
         <IconButton
           onPress={() => navigation.navigate('AddContact')}
           accessibilityLabel="إضافة جهة اتصال">
@@ -176,8 +181,8 @@ export function ContactsListScreen() {
               accessibilityState={{ selected: isActive }}
               accessibilityLabel={`${chip.label}، ${chip.count}`}
               activeScale={0.94}
-              className={`h-11 flex-row items-center gap-2 rounded-none border-b-2 px-3 ${
-                isActive ? 'border-cover' : 'border-transparent'
+              className={`h-11 flex-row items-center gap-2 rounded-[4px] border px-3 ${
+                isActive ? 'border-cover-deep bg-cover/20' : 'border-transparent'
               }`}>
               <Text
                 className={`text-xs font-sans-semibold ${
@@ -251,7 +256,7 @@ export function ContactsListScreen() {
                 action={
                   <Button
                     title="عرض المؤرشفة"
-                    variant="outline"
+                    variant="ghost"
                     size="sm"
                     block={false}
                     className="mt-4"
@@ -285,6 +290,7 @@ export function ContactsListScreen() {
                 action={
                   <Button
                     title="إضافة جهة اتصال"
+                    variant="ghost"
                     size="sm"
                     block={false}
                     className="mt-4"
@@ -307,14 +313,13 @@ interface EmptyStateProps {
   action?: React.ReactNode;
 }
 
-/** حالة فارغة موحّدة: نغمتها تتبع المرشّح المختار. */
+/** حالة فارغة موحّدة: نصّ واحد باهت وزرّ ghost اختياري، بلا بطاقة. */
 function EmptyState({ title, hint, action }: EmptyStateProps) {
   return (
     <View className="mt-10 items-center">
-      <Text className="text-center text-body font-sans-semibold text-ink">
-        {title}
-      </Text>
-      <Text className="mt-1 text-center text-caption text-ink-soft">
+      <Text className="text-center text-caption text-ink-faint">
+        <Text className="text-body font-sans-semibold">{title}</Text>
+        {'\n'}
         {hint}
       </Text>
       {action}

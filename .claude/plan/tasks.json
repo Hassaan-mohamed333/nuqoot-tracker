@@ -2753,7 +2753,7 @@
         "npm run export:web يعدّي.",
         "grep -rnE '#[0-9A-Fa-f]{3,8}' src --include=*.tsx --include=*.ts يرجّع بس src/lib/palette.ts وsrc/lib/brand.ts.",
         "grep -rn 'mr-\\|ml-' src يرجّع صفر، وgrep -rn 'shadow-' src يرجّع بس src/components/ui/Sheet.tsx.",
-        "grep -rn 'bg-cover' src يرجّع تعبئة صريحة في Button.tsx وHighlight.tsx وEventCard.tsx (accentDate) وRootNavigator.tsx (خطّ التبويب) بس؛ وأي نتيجة تانية لازم تكون tint بصيغة bg-cover/10 أو bg-cover/20.",
+        "grep -rn 'bg-cover' src يرجّع تعبئة صريحة في Button.tsx وHighlight.tsx وEventCard.tsx (accentDate) وRootNavigator.tsx (خطّ التبويب) وIconButton.tsx (الزرار الرئيسي) بس؛ وأي نتيجة تانية لازم تكون tint بصيغة bg-cover/10 لحد bg-cover/40، مش خلفية كاملة.",
         "DESIGN.md فيه قسم «مخالفات معروفة» فاضي أو بيقول إنها اتقفلت، وجدول الرموز بالقيمة #FAF4E6، وقاعدة الأصفر مكتوبة.",
         "docs/pre-upload-check.md القسم ٣ محدَّث بحالة كل فحص ودليله.",
         "سكرين شوت لكل شاشة على 390×844 و320 عرض، واتفتحت بعينك.",

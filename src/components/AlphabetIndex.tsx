@@ -49,13 +49,11 @@ export function AlphabetIndex({
               accessibilityRole="button"
               accessibilityLabel={`الانتقال إلى حرف ${letter}`}
               accessibilityState={{ selected: isSelected }}
-              className={`min-h-[18px] w-8 items-center rounded-[4px] ${
-                isSelected ? 'bg-cover' : ''
+              className={`min-h-[18px] w-8 items-center rounded-[4px] border ${
+                isSelected ? 'border-cover-deep bg-cover/20' : 'border-transparent'
               }`}>
               <Text
-                className={`font-sans-semibold text-[12px] leading-[18px] ${
-                  isSelected ? 'text-cover-fg' : 'text-ink'
-                }`}>
+                className="font-sans-semibold text-[12px] leading-[18px] text-ink">
                 {letter}
               </Text>
             </Pressable>

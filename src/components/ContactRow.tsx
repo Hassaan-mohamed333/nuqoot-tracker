@@ -65,6 +65,7 @@ export function ContactRow({ contact, onPress }: ContactRowProps) {
         <Amount
           value={net}
           currency={currency}
+          size="sm"
           tone={status === 'settled' ? 'ink' : status}
         />
       )}
