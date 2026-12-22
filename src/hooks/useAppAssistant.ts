@@ -32,7 +32,13 @@ import { useLedger } from '@/store/LedgerProvider';
 import type { QueryAction } from '@/lib/assistantTools';
 import type { NewEventMember } from '@/types';
 import { buildInviteLink, canEditEvent, formatInviteCode } from '@/utils/eventInvite';
-import { DEFAULT_CURRENCY, formatAmount, formatDate } from '@/utils/ledger';
+import {
+  DEFAULT_CURRENCY,
+  eventDateToLocalNoon,
+  eventSpendBreakdown,
+  formatAmount,
+  formatDate,
+} from '@/utils/ledger';
 import {
   computeEventBalances,
   participantName,
@@ -363,7 +369,7 @@ export function useAppAssistant(onRequestClose?: () => void): AppAssistant {
           const created = await addEvent({
             title: action.title,
             event_type: action.eventType,
-            event_date: action.date ?? new Date().toISOString(),
+            event_date: eventDateToLocalNoon(action.date),
             location: action.location,
           });
           if (navigationRef.isReady()) {
@@ -562,7 +568,12 @@ export function useAppAssistant(onRequestClose?: () => void): AppAssistant {
       if (ledger.participants.length === 0) {
         return `مناسبة «${event.title}» بلا مشاركين بعد.`;
       }
-      const total = totalEventSpend(ledger.expenses);
+      // نفس مصدر بطاقة المناسبة ودفترها: جماعي + شخصي (المؤرشف خارجها).
+      const total = eventSpendBreakdown(
+        event.id,
+        totalEventSpend(ledger.expenses),
+        transactions,
+      ).total;
       const balances = computeEventBalances(
         ledger.participants,
         ledger.expenses,
@@ -591,7 +602,7 @@ export function useAppAssistant(onRequestClose?: () => void): AppAssistant {
         )
         .join('، ')}.${archivedNote}`;
     },
-    [contacts, contactsWithSummary, events, totals, userId],
+    [contacts, contactsWithSummary, events, totals, transactions, userId],
   );
 
   /** يعالج نداءات الأدوات: تحقّق، ثم بوّابة موافقة، ثم تنفيذ. */

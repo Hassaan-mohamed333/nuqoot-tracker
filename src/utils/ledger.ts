@@ -285,6 +285,15 @@ export function toLocalNoon(date: Date): string {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0, 0).toISOString();
 }
 
+/**
+ * تاريخ مناسبة من نص ISO (أو اليوم لو غاب/غير صالح) مثبّتًا على 12:00 محلي،
+ * فلا تتحرك المناسبة بين قادم/منتهي بسبب اللحظة أو فرق التوقيت.
+ */
+export function eventDateToLocalNoon(value?: string | null): string {
+  const parsed = value ? new Date(value) : new Date();
+  return toLocalNoon(Number.isNaN(parsed.getTime()) ? new Date() : parsed);
+}
+
 /** تفصيل إجمالي مناسبة: مصاريف جماعية + نقوط مسجّلة على المستخدم. */
 export interface EventSpendBreakdown {
   /** مجموع المصاريف الجماعية (shared_expenses). */
