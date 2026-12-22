@@ -1,3 +1,4 @@
+import { HeaderBackButton } from '@react-navigation/elements';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import {
   DefaultTheme,
@@ -6,7 +7,7 @@ import {
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { CalendarDays, Home, Sparkles, Users } from 'lucide-react-native';
 import React, { useEffect } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AssistantLauncher, openAssistant } from '@/components/Assistant';
@@ -105,7 +106,7 @@ function TabsNavigator() {
           marginHorizontal: 16,
           marginBottom: tabBarMarginBottom(insets.bottom),
           height: TAB_BAR_HEIGHT,
-          borderRadius: 36,
+          borderRadius: 12,
           borderTopWidth: 0,
           paddingBottom: 10,
           paddingTop: 10,
@@ -116,7 +117,7 @@ function TabsNavigator() {
           overflow: 'hidden',
         },
         // يمنع أي تعبئة من تجاوز استدارة الشريط العائم.
-        tabBarItemStyle: { borderRadius: 26 },
+        tabBarItemStyle: { borderRadius: 12 },
       }}>
       <Tab.Screen
         name="Home"
@@ -230,14 +231,30 @@ export function RootNavigator() {
         },
       }}>
       <Stack.Navigator
-        screenOptions={{
+        screenOptions={({ navigation }) => ({
+          /*
+           * زرّ الرجوع على الويب 44×44 (كان 30×30). نفس الزرّ ونفس الأيقونة،
+           * والعنوان لا يتحرّك لأن الهيدر يوسّطه مطلقاً. على الجوال الهيدر أصلي
+           * بهدف لمس نظامي، فلا نستبدله.
+           */
+          headerLeft:
+            Platform.OS === 'web'
+              ? (props) =>
+                  props.canGoBack ? (
+                    <HeaderBackButton
+                      {...props}
+                      onPress={navigation.goBack}
+                      style={{ minWidth: 44, minHeight: 44, marginVertical: 0 }}
+                    />
+                  ) : null
+              : undefined,
           headerTitleAlign: 'center',
           headerShadowVisible: false,
           headerTitleStyle: { fontFamily: FONT_SANS_SEMIBOLD, fontSize: 17, color: palette.ink },
           headerStyle: { backgroundColor: palette.card },
           headerTintColor: palette.ink,
           contentStyle: { backgroundColor: palette.paper },
-        }}>
+        })}>
         <Stack.Screen
           name="Tabs"
           component={TabsNavigator}

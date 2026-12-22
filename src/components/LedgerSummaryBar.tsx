@@ -2,6 +2,7 @@ import React from 'react';
 import { Text, View } from 'react-native';
 
 import { Amount } from '@/components/ui/Amount';
+import { Highlight } from '@/components/ui/Highlight';
 import { Paper } from '@/components/ui/Paper';
 import { Stamp, type StampTone } from '@/components/ui/Stamp';
 import type { LedgerStatus, LedgerSummary } from '@/types';
@@ -63,14 +64,16 @@ export function LedgerSummaryBar({
 
   return (
     <Paper inkPlate>
-      <View className="bg-cover p-4">
+      <View className="p-4">
         <Text className="text-right text-caption text-ink-soft">صافي رصيدك</Text>
-        <Amount
-          value={summary.net}
-          currency={summary.currency}
-          size="lg"
-          className="text-right"
-        />
+        <Highlight>
+          <Amount
+            value={summary.net}
+            currency={summary.currency}
+            size="lg"
+            className="text-right"
+          />
+        </Highlight>
 
         <View className="gap-3 mt-2 flex-row items-center">
           <Stamp label={stamp.label} tone={stamp.tone} />

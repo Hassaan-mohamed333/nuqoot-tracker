@@ -133,7 +133,7 @@ export function SegmentedControl<T extends string>({
             accessibilityState={{ selected: active }}
             accessibilityLabel={option.label}
             activeScale={0.97}
-            className={`flex-1 items-center rounded-[6px] py-3 ${
+            className={`min-h-[44px] flex-1 items-center justify-center rounded-[6px] ${
               active ? 'bg-cover/40' : 'bg-transparent'
             }`}>
             <Text

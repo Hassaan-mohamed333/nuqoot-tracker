@@ -15,15 +15,13 @@ const card = sv({
       surface: 'border border-rule-strong bg-card',
       /** بلوك غائر: لتجميع عناصر داخل الشاشة، وللتنبيهات. */
       recess: 'border border-rule-strong bg-recess',
-      /** بطاقة الغلاف الأصفر: للرصيد وما في حكمه (DESIGN.md، القاعدة ٤). */
-      cover: 'border border-rule-strong bg-cover',
     },
     padded: { true: 'p-4', false: '' },
   },
   defaultVariants: { variant: 'surface', padded: true },
 });
 
-export type CardVariant = 'surface' | 'recess' | 'cover';
+export type CardVariant = 'surface' | 'recess';
 
 interface CardProps {
   children: React.ReactNode;

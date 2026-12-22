@@ -4,6 +4,7 @@ export type { ButtonVariant } from './Button';
 export { Amount } from './Amount';
 export type { AmountTone } from './Amount';
 export { Card } from './Card';
+export { Highlight } from './Highlight';
 export { Icon } from './Icon';
 export type { IconTone } from './Icon';
 export { Paper } from './Paper';

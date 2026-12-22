@@ -68,7 +68,7 @@ export function Sheet({
                   onPress={onClose}
                   accessibilityRole="button"
                   accessibilityLabel="إغلاق"
-                  hitSlop={10}>
+                  className="h-11 w-11 items-center justify-center">
                   <Icon as={X} size={20} tone="ink-soft" />
                 </Pressable>
               ) : null}

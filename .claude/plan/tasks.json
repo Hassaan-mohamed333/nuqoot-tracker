@@ -1,11 +1,15 @@
 {
-  "plan": "خطة تنفيذ «الكراسة الصفرا» — 59 مهمة في 8 مراحل",
-  "source": "PLAN.md (nuqoot-claude-plan.md)",
-  "generated_at": "2026-12-17",
+  "plan": "خطة تنفيذ «الكراسة الصفرا» — 87 مهمة في 11 مرحلة (T01–T67 خطة المتجر، T68–T87 التصميم المعتمد)",
+  "source": "PLAN.md (nuqoot-claude-plan.md) + التصميم المعتمد (DESIGN.md و .claude/agents/ui-implementer.md)",
+  "generated_at": "2026-12-22",
   "notes": [
     "كل مهمة ليها معرّف ثابت T01..T59. الترتيب هنا هو ترتيب الخطة.",
     "agent = الوكيل اللي بينفّذ المهمة. verifier بيشتغل بعد كل مهمة مهما كان الوكيل.",
-    "decision.status = open معناها إن المهمة مستنية قرار من المستخدم؛ المشغّل بيوقف قبلها ومبيدخلهاش."
+    "decision.status = open معناها إن المهمة مستنية قرار من المستخدم؛ المشغّل بيوقف قبلها ومبيدخلهاش.",
+    "المهام T68–T87 هي خطة التصميم المعتمد: مهمة ثيم واحدة (T68) وبعدها مهمة لكل شاشة، وقفل (T87).",
+    "المعرّفات T68+ جديدة ومش مستعملة في أي كوميت قديم، فالمشغّل مش هيتخطّاهم بالغلط.",
+    "المهام الجديدة مش معتمدة على T16–T24 ولا T34 (اللي لسه ما اتعملوش من خطة المتجر)، فينفع تشغّلها لوحدها بـ--from T68.",
+    "أي معيار بيعدّد ملفات بيستثني .claude/plan و .claude/agents (قاعدة CLAUDE.md)."
   ],
   "tasks": [
     {
@@ -2085,6 +2089,677 @@
         "npm run typecheck و npm test يعدّوا."
       ],
       "body": "المهمة T67 (طلبها حكم T62): مفيش اختبار بيغطي eventDateToLocalNoon (src/utils/ledger.ts) ولا إجمالي المساعد المختلط (مشترك + شخصي) في src/hooks/useAppAssistant.ts.\n\nاكتب tests/assistantEvent.test.ts فقط، من غير تعديل أي كود إنتاجي: ١. eventDateToLocalNoon بتدّي ساعة 12 محلية لتاريخ YYYY-MM-DD، وبتتعامل بأمان مع الفاضي/غير الصالح (اقرأ الدالة الأول). ٢. اختبار نصّي إن useAppAssistant بيحسب الإجمالي بـ eventSpendBreakdown(...).total ويستخدم eventDateToLocalNoon لـ event_date. ٣. حالة مختلطة بـ eventSpendBreakdown: مجموع المشترك + الشخصي المربوط بنفس المناسبة = الإجمالي اللي بيظهر في الكارت.\n\nDecision (Dec 22, unattended): test-only task, no production change, no new dependency."
+    },
+    {
+      "id": "T68",
+      "order": 68,
+      "title": "الثيم: الورق والعلامة الواحدة",
+      "phase": {
+        "num": "٨",
+        "name": "الثيم"
+      },
+      "agent": "ui-implementer",
+      "goal": "الاتجاه المعتمد يتطبّق من مكان واحد: ورقة كريمي #FAF4E6 وأصفر علامة مش خلفية",
+      "done_test": "npm run typecheck وnpm test وnpm run export:web يعدّوا. · grep -rin 'fbf6e9' في المستودع (بدون node_modules و.git و.claude) يرجّع صفر. · بطاقة الرصيد بقت على الورق والهايلايت الأصفر تحت الرقم، مش خلفية صفراء. · شريط التبويب زاويته من المجموعة المغلقة. · DESIGN.md بالقيمة والقاعدة الجديدة.",
+      "files": [
+        "global.css",
+        "tailwind.config.js",
+        "src/lib/palette.ts",
+        "src/lib/typography.ts",
+        "src/components/ui/Highlight.tsx",
+        "src/components/ui/Paper.tsx",
+        "src/components/ui/Amount.tsx",
+        "src/components/ui/Card.tsx",
+        "src/components/ui/Button.tsx",
+        "src/components/ui/Sheet.tsx",
+        "src/components/ui/Selection.tsx",
+        "src/components/ui/Screen.tsx",
+        "src/components/ui/SectionTitle.tsx",
+        "src/components/ui/index.ts",
+        "src/components/LedgerSummaryBar.tsx",
+        "src/components/NetBalanceBadge.tsx",
+        "src/components/motion/animated.ts",
+        "src/navigation/RootNavigator.tsx",
+        "tests/theme.test.ts",
+        "DESIGN.md",
+        "PROJECT.md",
+        "public/manifest.json",
+        "public/privacy.html",
+        "public/delete-account.html"
+      ],
+      "parallel_with": [],
+      "depends_on": [],
+      "decision": null,
+      "acceptance": [
+        "npm run typecheck يعدّي.",
+        "npm test يعدّي، ومفيش تأكيد اتضعّف أو اتشال من tests/theme.test.ts (تباين كل الأزواج لسه بيتحسب).",
+        "npm run export:web يعدّي.",
+        "grep -rin 'fbf6e9' --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.claude . يرجّع صفر، وgrep -rn 'FAF4E6' global.css src/lib/palette.ts يرجّع الملفين.",
+        "grep -rn 'bg-cover' src/components/LedgerSummaryBar.tsx يرجّع صفر، والملف بيستعمل Highlight حوالين مبلغ الصافي.",
+        "grep -rn 'bg-cover' src/components/ui/Card.tsx يرجّع صفر (variant=cover اتشال).",
+        "grep -rnE 'borderRadius: (36|26)' src يرجّع صفر.",
+        "grep -rn 'formatNet' src/components/NetBalanceBadge.tsx يرجّع صفر (المبلغ من Amount).",
+        "سكرين شوت للرئيسية 390×844 قبل وبعد، والهايلايت تحت الرقم مش خلفية للكارت كله.",
+        "مفيش تغيير في نصوص ولا منطق ولا ترتيب عناصر: الفرق لون وزاوية ومكوّن، بس."
+      ],
+      "body": "المهمة T68: الاتجاه المعتمد لسه مش مطبَّق بالكامل. الخطة القديمة (T06–T15) بنت الثيم ولبست الشاشات، بس خالفت الاتجاه في حاجتين: لون الورق، والأصفر كتعبئة كبيرة. المهمة دي تظبط الثيم مرة واحدة، وبعدها كل شاشة تاخد مهمتها.\n\nالمرجع الملزم: قسم «الهوية اللي بتبني عليها» في .claude/agents/ui-implementer.md، وDESIGN.md.\n\n١. الورق = #FAF4E6 (نفس لون السبلاش والأيقونة في app.json). غيّرها في: global.css (--color-paper: 250 244 230) · src/lib/palette.ts · public/manifest.json (background_color) · public/privacy.html · public/delete-account.html · DESIGN.md · PROJECT.md. باقي اللوحة زي ما هي: cover #FDDB01 · cover-deep #E8C400 · card #FFFDF7 · recess #F4ECD9 · rule · ink · margin · credit · debit · warn.\n\n٢. قاعدة الأصفر: علامة مش خلفية. مسموح في تلات مواضع بس — الهايلايت تحت صافي الرصيد، الزرار الرئيسي الواحد، وشيب تاريخ أقرب مناسبة قادمة (وخطّ التبويب النشط الموجود). ممنوع خلفية بطاقة أو بلاطة أيقونة أو لوح أصفر. التدرّجات الشفافة (bg-cover/10 لحد /20) مش علامة، فمسموحة للمحدد في القوائم والشرائح. الشاشة الواحدة فيها علامة واحدة، واتنين بالكتير.\n\n٣. مكوّن Highlight جديد في src/components/ui/Highlight.tsx: شريط bg-cover مرسوم ورا محتواه (position absolute، يمين وشمال -2، height 10، bottom 4، rounded-none)، والمحتوى فوقه بحبر. يترشّح من src/components/ui/index.ts.\n\n٤. LedgerSummaryBar (variant=hero): شيل bg-cover p-4 من البطاقة — تبقى Paper inkPlate على bg-card بحدّ، والهايلايت حوالين <Amount size=\"lg\"> هو العلامة. variant=compact زي ما هو (سطر داخل قائمة، بلا أصفر).\n\n٥. Card: اشيل variant=\"cover\" وCardVariant تبقى surface|recess (مفيش شاشة بتستعملها).\n\n٦. NetBalanceBadge: المبلغ من <Amount> مش formatNet، والمقاسات من مقياس الطباعة (caption · amount · amount-lg) مش text-sm/text-base/text-2xl.\n\n٧. أهداف اللمس 44 في المشترك: زرار إغلاق الـSheet في src/components/ui/Sheet.tsx (20×20 ← 44×44)، وشرائح SegmentedControl في src/components/ui/Selection.tsx (ارتفاع 40 ← 44). نفس الشكل، مساحة أكبر.\n\n٨. شريط التبويب في src/navigation/RootNavigator.tsx: borderRadius 36 و26 ← زاوية من المجموعة المغلقة (rounded-sheet = 12 للشريط وللتبويب). الشكل العائم يفضل زي ما هو. وزرار الرجوع في الهيدر (30×30) يتكبّر لـ44×44 من غير ما العنوان يتحرّك.\n\n٩. تحذير Reanimated على الويب (Selected easing is not currently supported on web) في src/components/motion/animated.ts: جرّب easing مدعوم على الويب بنفس المدد والمسافات. لو التحذير فضل، اكتبه في التقرير بالاسم اللي جرّبته — مش فشل.\n\n١٠. DESIGN.md: جدول الرموز بالقيمة الجديدة، وقاعدة الأصفر مكتوبة بالنصّ اللي فوق، وشيل من «مخالفات معروفة» البنود اللي اتقفلت هنا.\n\nممنوع: تغيير نصّ أو منطق أو ترتيب، إضافة مكتبة أو خط، وتعديل أي ملف tests/ غير theme.test.ts (والتعديل فيها إضافة تأكيد للورق الجديد بس)."
+    },
+    {
+      "id": "T69",
+      "order": 69,
+      "title": "الرئيسية",
+      "phase": {
+        "num": "٩",
+        "name": "الشاشات"
+      },
+      "agent": "ui-implementer",
+      "goal": "صفحة الكراسة الأولى: علامة واحدة (الهايلايت تحت الرصيد) وصفوف مسطّرة",
+      "done_test": "مفيش bg-cover صريح في HomeScreen. · EventCard فيه accentDate والرئيسية مش بتمرّرها. · أزرار تعديل/حذف الحركة 44. · التلات أوامر تعدّي. · سكرين شوت 390×844.",
+      "files": [
+        "src/screens/HomeScreen.tsx",
+        "src/components/EventCard.tsx",
+        "src/components/TransactionCard.tsx"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T68"
+      ],
+      "decision": null,
+      "acceptance": [
+        "npm run typecheck يعدّي.",
+        "npm test يعدّي، ومفيش أي تعديل على ملفات tests/.",
+        "npm run export:web يعدّي.",
+        "grep -n 'bg-cover' src/screens/HomeScreen.tsx يرجّع صفر.",
+        "grep -rnE '#[0-9A-Fa-f]{3,8}|shadow-|mr-|ml-' src/screens/HomeScreen.tsx src/components/EventCard.tsx src/components/TransactionCard.tsx يرجّع صفر.",
+        "grep -n 'h-8 flex-row' src/components/TransactionCard.tsx يرجّع صفر (أزرار تعديل/حذف 44 على الأقل).",
+        "grep -n 'accentDate' src/components/EventCard.tsx يرجّع سطر أو أكتر، وgrep -n 'accentDate' src/screens/HomeScreen.tsx يرجّع صفر.",
+        "مفيش <Text> محتواه الوحيد مبلغ في التلات ملفات: كل مبلغ واقف لوحده من <Amount>؛ ومبالغ جوه جُمل التأكيد («ستُنقل حركة بمبلغ …») تفضل نصّ زي ما هي.",
+        "كل أيقونة <Icon> بمقاس 16 أو 20 أو 24.",
+        "سكرين شوت 390×844 للرئيسية قبل وبعد، واتفتحت بعينك.",
+        "مفيش تغيير في السلوك: نفس النصوص ونفس النداءات ونفس شروط الفلترة والأرشفة — الفرق شكل بس."
+      ],
+      "body": "المهمة T69: src/screens/HomeScreen.tsx + البطاقتين اللي الرئيسية بتستعملهم: EventCard.tsx وTransactionCard.tsx.\n\nالعلامة في الشاشة دي: الهايلايت تحت صافي الرصيد (جوّه LedgerSummaryBar من T68)، والزرار الرئيسي الواحد في الحالة الفاضية لو ظاهرة. مفيش أصفر تالت.\n\n١. الترويسة: شيل البلاطة الصفراء حوالين وش الشعار (bg-cover على 40×40) — الوش على bg-card بحدّ rule-strong. اللوجو والاسم وسطر العدّادات زي ما هما.\n٢. الإجراءات السريعة: شيل بلاطة «حركة» الصفراء (action.main) — الأربع خانات زي بعض: أيقونة 20 بلون ink فوق تسمية caption، جوه Paper بحدّ، بلا خلفيات ولا دوائر ملوّنة.\n٣. الحالة الفاضية: زرار واحد primary («إضافة جهة اتصال») والتاني outline، بنفس العرض والارتفاع، جوه Card مش بلاطة كبيرة.\n٤. الأقسام: SectionTitle لكل قسم، والصفوف جوه Paper ruled (خطّ الهامش الأحمر + فواصل متقطّعة). EventCard وTransactionCard بوضع row بس — بلا إطار ولا خلفية خاصة بكل صفّ.\n٥. TransactionCard: زرارَي «تعديل» و«حذف» min-h-[44px] بدل h-8، وtext-[11px] يتغيّر لـtext-caption. شيب الأيقونة الدائري (40×40 rounded-full) يفضل دايرة.\n٦. EventCard: ضيف خاصية accentDate?: boolean (افتراضياً false) بترسم تاريخ المناسبة في شيب bg-cover بحدّ cover-deep ونصّ text-cover-fg. شاشة المناسبات (T72) هي اللي هتمرّرها لأقرب مناسبة واحدة؛ الرئيسية مبتتمرّرهاش.\n٧. أرقام الترويسة («N جهة اتصال · M حركة») تفضل نصّ جملة، مش <Amount>.\n\nممنوع: تغيير منطق الفلترة أو الأرشفة أو الترتيب، ولا نصّ، ولا إضافة مكتبة."
+    },
+    {
+      "id": "T70",
+      "order": 70,
+      "title": "الجهات",
+      "phase": {
+        "num": "٩",
+        "name": "الشاشات"
+      },
+      "agent": "ui-implementer",
+      "goal": "قائمة جهات مسطّرة بمؤشر حروف بلا أصفر صريح",
+      "done_test": "مفيش bg-cover صريح في التلات ملفات. · شرائح الفلتر 44. · المبالغ من Amount. · التلات أوامر تعدّي. · سكرين شوت 390×844.",
+      "files": [
+        "src/screens/ContactsListScreen.tsx",
+        "src/components/ContactRow.tsx",
+        "src/components/AlphabetIndex.tsx"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T69"
+      ],
+      "decision": null,
+      "acceptance": [
+        "npm run typecheck يعدّي.",
+        "npm test يعدّي، ومفيش أي تعديل على ملفات tests/.",
+        "npm run export:web يعدّي.",
+        "grep -rn 'bg-cover[^/]' src/screens/ContactsListScreen.tsx src/components/ContactRow.tsx src/components/AlphabetIndex.tsx يرجّع صفر (الأصفر tint مش تعبئة).",
+        "grep -rnE '#[0-9A-Fa-f]{3,8}|shadow-|mr-|ml-' في التلات ملفات يرجّع صفر.",
+        "grep -n 'formatAmount(' في التلات ملفات يرجّع صفر (كل مبلغ واقف لوحده من <Amount>).",
+        "الفلتر (الكل · لك · عليك · المؤرشفة) شرائح ارتفاعها 44 على الأقل.",
+        "سكرين شوت 390×844 للقائمة قبل وبعد، واتفتحت بعينك.",
+        "مفيش تغيير في السلوك: نفس الترتيب ونفس البحث ونفس الفلترة ونفس ظهور مؤشر الحروف."
+      ],
+      "body": "المهمة T70: src/screens/ContactsListScreen.tsx + ContactRow.tsx + AlphabetIndex.tsx.\n\nالعلامة في الشاشة دي: مفيش. الأصفر هنا tint بس (bg-cover/20 مع حدّ cover-deep) للمحدد، مش تعبئة.\n\n١. الترويسة: عنوان «الجهات» بخط display زي ما هو، وسطر العدّاد caption تحتيه. مفيش أصفر.\n٢. الفلتر: شرائح SegmentedControl (أو نفس المكوّن المستعمل) بارتفاع 44 على الأقل، المختار tint مش أصفر صريح.\n٣. القائمة: صفوف ContactRow جوه Paper ruled — خطّ الهامش الأحمر على اليمين وفاصل متقطّع بين الصفوف. كل صفّ: Avatar 32 + الاسم سطر واحد (numberOfLines=1 وmin-w-0) + سطر caption + المبلغ <Amount size=\"sm\"> على الشمال. المؤرشف بختم Stamp «مؤرشف» مش بلون.\n٤. مؤشر الحروف (AlphabetIndex): المحدد bg-cover/20 بحدّ cover-deep ونصّ ink (مش bg-cover صريح)، والمقاس 12 مع lineHeight صريح (استثناء مسموح زي تسمية التبويب).\n٥. الحالة الفاضية: نصّ واحد ink-faint وزرار ghost واحد، بلا بطاقة كبيرة.\n\nممنوع: تغيير الترتيب أو البحث أو الفلترة أو نصوص، وإضافة مكتبة."
+    },
+    {
+      "id": "T71",
+      "order": 71,
+      "title": "ملف الجهة",
+      "phase": {
+        "num": "٩",
+        "name": "الشاشات"
+      },
+      "agent": "ui-implementer",
+      "goal": "ملف الجهة: زرار رئيسي واحد، مبالغ من Amount، أوراق 44",
+      "done_test": "مفيش bg-cover صريح في ContactProfileScreen. · الإجماليات من Amount. · شرائح التصنيف 44. · التلات أوامر تعدّي. · سكرين شوت 390×844.",
+      "files": [
+        "src/screens/ContactProfileScreen.tsx",
+        "src/components/TransactionEditSheet.tsx",
+        "src/components/ContactEditSheet.tsx"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T70"
+      ],
+      "decision": null,
+      "acceptance": [
+        "npm run typecheck يعدّي.",
+        "npm test يعدّي، ومفيش أي تعديل على ملفات tests/.",
+        "npm run export:web يعدّي.",
+        "grep -n 'bg-cover' src/screens/ContactProfileScreen.tsx يرجّع صفر.",
+        "grep -rnE '#[0-9A-Fa-f]{3,8}|shadow-|mr-|ml-' في التلات ملفات يرجّع صفر.",
+        "grep -n 'formatAmount(' src/screens/ContactProfileScreen.tsx يرجّع صفر للعرض الواقف لوحده (الإجماليات الدائن/المدين من <Amount>)، ومبالغ جوه جُمل التأكيد تفضل زي ما هي.",
+        "زرار «تسجيل حركة» واحد primary، والباقي outline أو ghost.",
+        "شرائح تصنيف الحركات (الكل · بدون تصنيف · تسوية فقط · التصنيفات) ارتفاعها 44 على الأقل.",
+        "سكرين شوت 390×844 للملف قبل وبعد، واتفتحت بعينك.",
+        "مفيش تغيير في السلوك: نفس الدمج والأرشفة والاستعادة والتسوية ونفس النصوص."
+      ],
+      "body": "المهمة T71: src/screens/ContactProfileScreen.tsx + TransactionEditSheet.tsx + ContactEditSheet.tsx.\n\nالعلامة في الشاشة دي: الزرار الرئيسي الواحد («تسجيل حركة»). NetBalanceBadge جاي جاهز من T68 — متلمسوش.\n\n١. الترويسة: Avatar واسم الجهة وسطر الرقم والتصنيف، بلا بلاطة صفراء حوالين الأفاتار (bg-cover/15 ← bg-card بحدّ rule-strong).\n٢. الأزرار: «تسجيل حركة» زرار primary واحد (bg-cover اليدوي ← <Button variant=\"primary\">)، و«دمج جهتين»/«أرشفة» outline، والأرشفة/الحذف/الاستعادة جوه قائمة «⋯» مع تأكيد.\n٣. الإجماليات (دائن/مدين): <Amount> بدل formatAmount، والنغمة credit/debit، والحاوية Card بلا ظلّ.\n٤. شرائح تصنيف الحركات: ارتفاع 44 على الأقل، المختار tint مش أصفر صريح.\n٥. القائمة: صفوف TransactionCard بوضع row جوه Paper ruled، وختم الحالة Stamp.\n٦. الأوراق: TransactionEditSheet وContactEditSheet — كل حقل Field، زرار الحفظ primary واحد، والإغلاق 44 (Sheet نفسه من T68).\n\nممنوع: تغيير منطق الدمج أو التسوية أو الأرشفة، ولا نصوص، ولا إضافة مكتبة."
+    },
+    {
+      "id": "T72",
+      "order": 72,
+      "title": "المناسبات",
+      "phase": {
+        "num": "٩",
+        "name": "الشاشات"
+      },
+      "agent": "ui-implementer",
+      "goal": "شيب تاريخ أصفر واحد لأقرب مناسبة قادمة، والباقي مسطّر بلا لون",
+      "done_test": "accentDate بتتمرّر لأقرب مناسبة واحدة بس. · مفيش bg-cover صريح في EventsScreen. · التلات أوامر تعدّي. · سكرين شوت 390×844.",
+      "files": [
+        "src/screens/EventsScreen.tsx"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T71"
+      ],
+      "decision": null,
+      "acceptance": [
+        "npm run typecheck يعدّي.",
+        "npm test يعدّي، ومفيش أي تعديل على ملفات tests/.",
+        "npm run export:web يعدّي.",
+        "grep -n 'bg-cover' src/screens/EventsScreen.tsx يرجّع صفر (الشيب جاي من EventCard).",
+        "grep -nE '#[0-9A-Fa-f]{3,8}|shadow-|mr-|ml-' src/screens/EventsScreen.tsx يرجّع صفر.",
+        "accentDate بتتمرّر لمناسبة واحدة بس: أقرب مناسبة قادمة، ومش بتتمرّر لمناسبة سابقة.",
+        "شرائح «قادمة / سابقة» ارتفاعها 44 على الأقل.",
+        "سكرين شوت 390×844 للشاشة قبل وبعد، واتفتحت بعينك.",
+        "مفيش تغيير في السلوك: نفس التقسيم قادمة/سابقة ونفس الترتيب ونفس النصوص."
+      ],
+      "body": "المهمة T72: src/screens/EventsScreen.tsx.\n\nالعلامة في الشاشة دي: شيب تاريخ أقرب مناسبة قادمة واحدة — عن طريق accentDate اللي اتضافت في EventCard (T69).\n\n١. أقرب مناسبة قادمة واحدة بس (أول واحدة في القادم بعد الترتيب الموجود) بتاخد accentDate، والباقي بلا. لو مفيش مناسبة قادمة، مفيش أصفر في الشاشة خالص.\n٢. شرائح «قادمة / سابقة»: ارتفاع 44 على الأقل، المختار tint (bg-cover/20 بحدّ cover-deep) مش تعبئة صريحة.\n٣. القائمة: EventCard جوه Paper ruled أو كصفوف مسطّرة — أيقونة/نصّ وسطرين، والمبلغ <Amount>، وختم Stamp «قادمة/سابقة» بلون الحالة مش بخلفية.\n٤. الحالة الفاضية: نصّ واحد ink-faint وزرار ghost واحد («مناسبة جديدة»)، بلا بطاقة كبيرة ولا رسمة.\n\nممنوع: تغيير التقسيم أو الترتيب أو الفلترة أو النصوص، وإضافة مكتبة."
+    },
+    {
+      "id": "T73",
+      "order": 73,
+      "title": "دفتر المناسبة",
+      "phase": {
+        "num": "٩",
+        "name": "الشاشات"
+      },
+      "agent": "ui-implementer",
+      "goal": "دفتر مسطّر: مصاريف وتسوية وأعضاء، وزرار رئيسي واحد",
+      "done_test": "مفيش bg-cover صريح في الملف. · كل مبلغ واقف لوحده من Amount. · التلات أوامر تعدّي. · سكرين شوت 390×844.",
+      "files": [
+        "src/screens/EventLedgerScreen.tsx"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T72"
+      ],
+      "decision": null,
+      "acceptance": [
+        "npm run typecheck يعدّي.",
+        "npm test يعدّي، ومفيش أي تعديل على ملفات tests/.",
+        "npm run export:web يعدّي.",
+        "grep -n 'bg-cover' src/screens/EventLedgerScreen.tsx يرجّع صفر.",
+        "grep -nE '#[0-9A-Fa-f]{3,8}|shadow-|mr-|ml-' src/screens/EventLedgerScreen.tsx يرجّع صفر.",
+        "grep -n 'formatAmount(' src/screens/EventLedgerScreen.tsx يرجّع صفر لكل مبلغ واقف لوحده (المجاميع والمصاريف والتسويات من <Amount>)، ومبالغ جوه جُمل تفضل زي ما هي.",
+        "زرار رئيسي واحد بس في الشاشة، والباقي outline أو ghost، والحذف/الإزالة في «⋯» أو Sheet مع تأكيد.",
+        "سكرين شوت 390×844 للدفتر قبل وبعد، واتفتحت بعينك.",
+        "مفيش تغيير في السلوك: نفس حساب التسوية ونفس مجموع المناسبة ونفس سجل التغييرات ونفس النصوص."
+      ],
+      "body": "المهمة T73: src/screens/EventLedgerScreen.tsx.\n\nالعلامة في الشاشة دي: الزرار الرئيسي الواحد (إضافة مصروف). مفيش أصفر تاني.\n\n١. الترويسة: عنوان المناسبة وسطر التاريخ/المكان، والإجمالي في بطاقة على الورق بحدّ — بلا خلفية صفراء وبلا ظلّ.\n٢. الأقسام: SectionTitle لكل قسم (المصاريف · التسوية · الأعضاء · سجل التغييرات)، والصفوف جوه Paper ruled.\n٣. المبالغ: كل مبلغ واقف لوحده <Amount> (حصص، مصاريف، صافي كل عضو، التسوية)؛ وجمل التسوية («X يدفع لـY مبلغ …») تفضل نصّ زي ما هي.\n٤. الحالة: Stamp بدل الحبّة الملوّنة، والنغمات credit/debit من اللوحة.\n٥. الإجراءات: زرار primary واحد، والباقي outline/ghost، وأي إجراء خطر جوه «⋯» أو Sheet مع تأكيد Dialog.\n\nممنوع: تغيير حساب التسوية أو المجاميع أو سجل التغييرات، ولا نصوص، ولا إضافة مكتبة."
+    },
+    {
+      "id": "T74",
+      "order": 74,
+      "title": "المشاركون",
+      "phase": {
+        "num": "٩",
+        "name": "الشاشات"
+      },
+      "agent": "ui-implementer",
+      "goal": "قائمة مشاركين مسطّرة، أيقونات 20، وزرار واحد",
+      "done_test": "مفيش أيقونة 18. · مفيش bg-cover صريح. · التلات أوامر تعدّي. · سكرين شوت 390×844.",
+      "files": [
+        "src/screens/EventParticipantsScreen.tsx"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T73"
+      ],
+      "decision": null,
+      "acceptance": [
+        "npm run typecheck يعدّي.",
+        "npm test يعدّي، ومفيش أي تعديل على ملفات tests/.",
+        "npm run export:web يعدّي.",
+        "grep -n 'size={18}' src/screens/EventParticipantsScreen.tsx يرجّع صفر، وكل <Icon> بمقاس 16 أو 20 أو 24.",
+        "grep -n 'bg-cover' src/screens/EventParticipantsScreen.tsx يرجّع صفر.",
+        "grep -nE '#[0-9A-Fa-f]{3,8}|shadow-|mr-|ml-' src/screens/EventParticipantsScreen.tsx يرجّع صفر.",
+        "سكرين شوت 390×844 للشاشة قبل وبعد، واتفتحت بعينك.",
+        "مفيش تغيير في السلوك: نفس الإضافة والإزالة والحجب ونفس النصوص."
+      ],
+      "body": "المهمة T74: src/screens/EventParticipantsScreen.tsx.\n\nالعلامة في الشاشة دي: الزرار الرئيسي الواحد (إضافة/حفظ مشارك). مفيش أصفر تاني.\n\n١. الأيقونات: التلات أيقونات اللي مقاسها 18 (حوالي سطور 383 و390 و398) تبقى 20، وكل <Icon> من المكوّن بمقاس 16/20/24 بس.\n٢. الصفوف: Paper ruled — Avatar 32/40 + الاسم سطر واحد + سطر caption، والإزالة/الحجب جوه «⋯» أو Sheet مع تأكيد Dialog.\n٣. الشيب المختار (bg-cover على 52×52) يتغيّر لتحديد بحدّ cover-deep مع tint bg-cover/20، مش تعبئة صفراء.\n٤. زرار primary واحد بس، والباقي outline/ghost، وأهداف اللمس 44.\n\nممنوع: تغيير منطق الإضافة أو الإزالة أو الحجب، ولا نصوص، ولا إضافة مكتبة."
+    },
+    {
+      "id": "T75",
+      "order": 75,
+      "title": "أعضاء المناسبة",
+      "phase": {
+        "num": "٩",
+        "name": "الشاشات"
+      },
+      "agent": "ui-implementer",
+      "goal": "الأعضاء والأدوار والدعوة في شكل دفتر واحد",
+      "done_test": "مفيش bg-cover صريح. · الأيقونات 16/20/24. · التلات أوامر تعدّي. · سكرين شوت 390×844.",
+      "files": [
+        "src/screens/EventMembersScreen.tsx"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T74"
+      ],
+      "decision": null,
+      "acceptance": [
+        "npm run typecheck يعدّي.",
+        "npm test يعدّي، ومفيش أي تعديل على ملفات tests/.",
+        "npm run export:web يعدّي.",
+        "grep -n 'bg-cover' src/screens/EventMembersScreen.tsx يرجّع صفر.",
+        "grep -nE '#[0-9A-Fa-f]{3,8}|shadow-|mr-|ml-' src/screens/EventMembersScreen.tsx يرجّع صفر.",
+        "grep -n 'text-\\[11px\\]' src/screens/EventMembersScreen.tsx يرجّع صفر (يتغيّر لـtext-caption).",
+        "سكرين شوت 390×844 للشاشة قبل وبعد، واتفتحت بعينك.",
+        "مفيش تغيير في السلوك: نفس الأدوار ونفس الدعوة ونفس المغادرة/الإزالة ونفس النصوص."
+      ],
+      "body": "المهمة T75: src/screens/EventMembersScreen.tsx.\n\nالعلامة في الشاشة دي: الزرار الرئيسي الواحد («إنشاء رابط دعوة»). مفيش أصفر تاني.\n\n١. الأعضاء: Paper ruled — Avatar + الاسم سطر واحد + سطر الدور (مالك/محرّر/عضو) كـcaption، وتغيير الدور من قائمة أو SegmentedControl بارتفاع 44.\n٢. الإزالة والمغادرة وإلغاء الدعوات: outline أو جوه «⋯» مع تأكيد Dialog، مش أزرار ملوّنة.\n٣. كود الدعوة والرابط: بلوك recess بحدّ، والكود بخط mono باتجاه ltr وtabular-nums، وزرار «نسخ» outline 44.\n٤. text-[11px] يتغيّر لـtext-caption (12/20) مع lineHeight صريح.\n\nممنوع: تغيير منطق الأدوار أو الدعوات أو المغادرة، ولا نصوص، ولا إضافة مكتبة."
+    },
+    {
+      "id": "T76",
+      "order": 76,
+      "title": "الانضمام لمناسبة",
+      "phase": {
+        "num": "٩",
+        "name": "الشاشات"
+      },
+      "agent": "ui-implementer",
+      "goal": "شاشة صغيرة: حقل واحد وزرار واحد",
+      "done_test": "مفيش bg-cover صريح. · الحقل Field. · التلات أوامر تعدّي. · سكرين شوت 390×844.",
+      "files": [
+        "src/screens/JoinEventScreen.tsx"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T75"
+      ],
+      "decision": null,
+      "acceptance": [
+        "npm run typecheck يعدّي.",
+        "npm test يعدّي، ومفيش أي تعديل على ملفات tests/.",
+        "npm run export:web يعدّي.",
+        "grep -n 'bg-cover' src/screens/JoinEventScreen.tsx يرجّع صفر.",
+        "grep -nE '#[0-9A-Fa-f]{3,8}|shadow-|mr-|ml-|<TextInput' src/screens/JoinEventScreen.tsx يرجّع صفر.",
+        "سكرين شوت 390×844 للشاشة قبل وبعد، واتفتحت بعينك.",
+        "مفيش تغيير في السلوك: نفس التحقق من الكود ونفس رسائل الخطأ ونفس النصوص."
+      ],
+      "body": "المهمة T76: src/screens/JoinEventScreen.tsx.\n\nالعلامة في الشاشة دي: الزرار الرئيسي الواحد («الانضمام»). مفيش أصفر تاني.\n\n١. الحقل: Field للكود (font-mono، اتجاه ltr، tabular-nums)، وتسميته فوقه label بلون ink-soft.\n٢. الشرح: سطر caption واحد بلون ink-faint فوق الحقل يقول إيه اللي هيحصل.\n٣. الزرار: primary واحد بعرض كامل ثابت تحت المحتوى، وفوقه سطر 1px rule-strong. الحالة المعطّلة بتمرّر disabledReason.\n٤. الخطأ: نصّ debit تحت الحقل، بلا بطاقة تنبيه كبيرة.\n\nممنوع: تغيير التحقق أو رسائل الخطأ أو النصوص، ولا إضافة مكتبة."
+    },
+    {
+      "id": "T77",
+      "order": 77,
+      "title": "حركة جديدة",
+      "phase": {
+        "num": "٩",
+        "name": "الشاشات"
+      },
+      "agent": "ui-implementer",
+      "goal": "أكبر نموذج في التطبيق: حقول Field، وزرار حفظ واحد، وقسمة بمبالغ Amount",
+      "done_test": "مفيش bg-cover صريح. · مبالغ BillSplitSheet من Amount. · شرائح 44. · التلات أوامر تعدّي. · سكرين شوت 390×844.",
+      "files": [
+        "src/screens/AddTransactionScreen.tsx",
+        "src/components/BillSplitSheet.tsx"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T76"
+      ],
+      "decision": null,
+      "acceptance": [
+        "npm run typecheck يعدّي.",
+        "npm test يعدّي، ومفيش أي تعديل على ملفات tests/.",
+        "npm run export:web يعدّي.",
+        "grep -rn 'bg-cover[^/]' src/screens/AddTransactionScreen.tsx src/components/BillSplitSheet.tsx يرجّع صفر (tint مسموح، تعبئة صريحة لأ).",
+        "grep -rnE '#[0-9A-Fa-f]{3,8}|shadow-|mr-|ml-|<TextInput' في الملفين يرجّع صفر.",
+        "grep -n 'formatAmount(' src/components/BillSplitSheet.tsx يرجّع صفر لكل مبلغ واقف لوحده (حصص ومجموع من <Amount>)، ومبالغ جوه جُمل تفضل زي ما هي.",
+        "شرائح الاتجاه (دفعت/استلمت) وشرائح القسمة ارتفاعها 44 على الأقل.",
+        "سكرين شوت 390×844 لـ«حركة جديدة» وورقة القسمة قبل وبعد، واتفتحت بعينك.",
+        "مفيش تغيير في السلوك: نفس التحقق ونفس الحفظ ونفس حساب القسمة ونفس النصوص."
+      ],
+      "body": "المهمة T77: src/screens/AddTransactionScreen.tsx + src/components/BillSplitSheet.tsx.\n\nالعلامة في الشاشة دي: الزرار الرئيسي الواحد («حفظ الحركة»). مفيش أصفر تاني.\n\n١. الحقول: كل حقل Field (مفيش TextInput خام)، والتسمية فوقه label بلون ink-soft. حقل المبلغ font-mono 28 باتجاه ltr.\n٢. الاتجاه: شرائح (دفعت/استلمت) ارتفاع 44، المختار tint bg-cover/20 بحدّ cover-deep مش تعبئة صريحة.\n٣. زرار الحفظ: primary واحد ثابت تحت المحتوى وفوقه سطر 1px، ومعطّل بdisabledReason. أي زرار تاني outline/ghost.\n٤. BillSplitSheet: الحصص صفوف مسطّرة، كل مبلغ واقف لوحده <Amount> (209 و250 في الفحص السابق كانوا formatAmount)، ومجموع الحصص بمبلغ Amount، وزرار الإغلاق 44، وشرائح الوضع (بالتساوي/نسبة/مبلغ) 44.\n٥. سطر واحد فوق بيقول إيه اللي هيتسجّل (caption بلون ink-faint)، والتنبيهات في Card recess بلا ظلّ.\n\nممنوع: تغيير التحقق أو الحفظ أو حساب القسمة أو النصوص، ولا إضافة مكتبة."
+    },
+    {
+      "id": "T78",
+      "order": 78,
+      "title": "جهة اتصال جديدة",
+      "phase": {
+        "num": "٩",
+        "name": "الشاشات"
+      },
+      "agent": "ui-implementer",
+      "goal": "نموذج قصير: حقول Field، تصنيفات شرائح، زرار واحد",
+      "done_test": "مفيش bg-cover صريح. · مفيش TextInput خام. · التلات أوامر تعدّي. · سكرين شوت 390×844.",
+      "files": [
+        "src/screens/AddContactScreen.tsx"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T77"
+      ],
+      "decision": null,
+      "acceptance": [
+        "npm run typecheck يعدّي.",
+        "npm test يعدّي، ومفيش أي تعديل على ملفات tests/.",
+        "npm run export:web يعدّي.",
+        "grep -n 'bg-cover[^/]' src/screens/AddContactScreen.tsx يرجّع صفر.",
+        "grep -nE '#[0-9A-Fa-f]{3,8}|shadow-|mr-|ml-|<TextInput' src/screens/AddContactScreen.tsx يرجّع صفر.",
+        "التصنيفات (قريب · صديق · زميل · صديق العائلة · أخرى) شرائح بزاوية 8 وحدّ 1px وارتفاع 44، المختار tint مش تعبئة.",
+        "سكرين شوت 390×844 للشاشة قبل وبعد، واتفتحت بعينك.",
+        "مفيش تغيير في السلوك: نفس التحقق ونفس جهات الاتصال من الهاتف ونفس النصوص."
+      ],
+      "body": "المهمة T78: src/screens/AddContactScreen.tsx.\n\nالعلامة في الشاشة دي: الزرار الرئيسي الواحد («حفظ»). مفيش أصفر تاني.\n\n١. الحقول: الاسم والرقم بـField (مفيش TextInput خام)، والرقم font-mono باتجاه ltr.\n٢. التصنيفات: شرائح بزاوية 8 وحدّ 1px وارتفاع 44، المختار bg-cover/20 بحدّ cover-deep ونصّ ink (الشيب الحالي bg-cover/40 يتخفّف).\n٣. زرار الحفظ: primary واحد ثابت تحت المحتوى، معطّل بdisabledReason («اكتب اسماً من حرفين على الأقل…»)، والباقي outline/ghost.\n٤. الاستيراد من الهاتف: زرار outline واحد وسطر caption يشرح إيه اللي هيتعبّى، والتنبيهات في Card recess.\n\nممنوع: تغيير التحقق أو منطق جهات الاتصال أو النصوص، ولا إضافة مكتبة."
+    },
+    {
+      "id": "T79",
+      "order": 79,
+      "title": "مناسبة جديدة",
+      "phase": {
+        "num": "٩",
+        "name": "الشاشات"
+      },
+      "agent": "ui-implementer",
+      "goal": "نموذج المناسبة بوضعيه (جديد/تعديل): حقول Field وتاريخ واضح",
+      "done_test": "مفيش bg-cover صريح. · مفيش TextInput خام. · التلات أوامر تعدّي. · سكرين شوت 390×844.",
+      "files": [
+        "src/screens/AddEventScreen.tsx"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T78"
+      ],
+      "decision": null,
+      "acceptance": [
+        "npm run typecheck يعدّي.",
+        "npm test يعدّي، ومفيش أي تعديل على ملفات tests/.",
+        "npm run export:web يعدّي.",
+        "grep -n 'bg-cover[^/]' src/screens/AddEventScreen.tsx يرجّع صفر.",
+        "grep -nE '#[0-9A-Fa-f]{3,8}|shadow-|mr-|ml-|<TextInput' src/screens/AddEventScreen.tsx يرجّع صفر.",
+        "نوع المناسبة (فرح · خطوبة · مولود · تخرج · عزاء · أخرى) شرائح ارتفاعها 44، المختار tint مش تعبئة.",
+        "سكرين شوت 390×844 للشاشة قبل وبعد، واتفتحت بعينك.",
+        "مفيش تغيير في السلوك: نفس التحقق ونفس الأرشفة/الحذف ونفس وضع التعديل ونفس النصوص."
+      ],
+      "body": "المهمة T79: src/screens/AddEventScreen.tsx.\n\nالعلامة في الشاشة دي: الزرار الرئيسي الواحد («حفظ المناسبة» أو «حفظ التعديلات»). مفيش أصفر تاني.\n\n١. الحقول: العنوان والمكان بـField، والتاريخ بـDateField، والنوع شرائح ارتفاع 44 (المختار bg-cover/20 بحدّ cover-deep).\n٢. زرار الحفظ: primary واحد ثابت تحت المحتوى، معطّل بdisabledReason، والباقي outline/ghost.\n٣. الأرشفة والحذف: جوه «⋯» أو Sheet مع تأكيد Dialog — مش أزرار جنب الحفظ.\n٤. سطر الحالة فوق (جديد/تعديل) caption بلون ink-faint، والتنبيهات Card recess بلا ظلّ.\n\nممنوع: تغيير التحقق أو الأرشفة أو الحذف أو وضع التعديل أو النصوص، ولا إضافة مكتبة."
+    },
+    {
+      "id": "T80",
+      "order": 80,
+      "title": "مصروف جماعي",
+      "phase": {
+        "num": "٩",
+        "name": "الشاشات"
+      },
+      "agent": "ui-implementer",
+      "goal": "حصص ومجموع بمبالغ Amount على صفوف مسطّرة",
+      "done_test": "مبلغ الحصة من Amount. · مفيش bg-cover صريح. · التلات أوامر تعدّي. · سكرين شوت 390×844.",
+      "files": [
+        "src/screens/AddSharedExpenseScreen.tsx"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T79"
+      ],
+      "decision": null,
+      "acceptance": [
+        "npm run typecheck يعدّي.",
+        "npm test يعدّي، ومفيش أي تعديل على ملفات tests/.",
+        "npm run export:web يعدّي.",
+        "grep -n 'bg-cover[^/]' src/screens/AddSharedExpenseScreen.tsx يرجّع صفر.",
+        "grep -nE '#[0-9A-Fa-f]{3,8}|shadow-|mr-|ml-|<TextInput' src/screens/AddSharedExpenseScreen.tsx يرجّع صفر.",
+        "grep -n 'formatAmount(' src/screens/AddSharedExpenseScreen.tsx يرجّع صفر لكل مبلغ واقف لوحده (حوالي السطر 392 كان formatAmount)، ومبالغ جوه جُمل تفضل زي ما هي.",
+        "شرائح وضع القسمة (بالتساوي/حصص مخصّصة) ارتفاعها 44 على الأقل.",
+        "سكرين شوت 390×844 للشاشة قبل وبعد، واتفتحت بعينك.",
+        "مفيش تغيير في السلوك: نفس حساب الحصص ونفس التحقق (مجموع الحصص = الإجمالي) ونفس النصوص."
+      ],
+      "body": "المهمة T80: src/screens/AddSharedExpenseScreen.tsx.\n\nالعلامة في الشاشة دي: الزرار الرئيسي الواحد («حفظ»). مفيش أصفر تاني.\n\n١. الحقول: الوصف والمبلغ بـField، والمبلغ font-mono باتجاه ltr.\n٢. الحصص: صفوف جوه Paper ruled — Avatar + الاسم + مبلغ الحصة <Amount size=\"sm\"> أو حقل إدخال font-mono لما الحصة بتتكتب (نفس المنطق الحالي).\n٣. المجموع: <Amount> بدل formatAmount، والنغمة credit/debit حسب التحقق (المجموع = الإجمالي).\n٤. شرائح الوضع: ارتفاع 44، المختار tint.\n٥. زرار الحفظ: primary واحد ثابت تحت المحتوى، معطّل بdisabledReason («اجعل مجموع الحصص مطابقاً للمبلغ…»).\n\nممنوع: تغيير حساب الحصص أو التحقق أو النصوص، ولا إضافة مكتبة."
+    },
+    {
+      "id": "T81",
+      "order": 81,
+      "title": "إدخال ذكي",
+      "phase": {
+        "num": "٩",
+        "name": "الشاشات"
+      },
+      "agent": "ui-implementer",
+      "goal": "التسجيل والتحليل والنتيجة: شكل واحد ومبلغ Amount",
+      "done_test": "مبلغ النتيجة من Amount. · مفيش bg-cover صريح. · التلات أوامر تعدّي. · سكرين شوت 390×844.",
+      "files": [
+        "src/screens/SmartInputScreen.tsx"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T80"
+      ],
+      "decision": null,
+      "acceptance": [
+        "npm run typecheck يعدّي.",
+        "npm test يعدّي، ومفيش أي تعديل على ملفات tests/.",
+        "npm run export:web يعدّي.",
+        "grep -n 'bg-cover[^/]' src/screens/SmartInputScreen.tsx يرجّع صفر.",
+        "grep -nE '#[0-9A-Fa-f]{3,8}|shadow-|mr-|ml-|<TextInput' src/screens/SmartInputScreen.tsx يرجّع صفر.",
+        "grep -n 'formatAmount(' src/screens/SmartInputScreen.tsx يرجّع صفر (مبلغ النتيجة حوالي السطر 262 كان formatAmount).",
+        "زرار التحليل primary واحد، وزرار التسجيل دايرة 44 على الأقل، وأهداف اللمس كلها 44.",
+        "سكرين شوت 390×844 للشاشة قبل وبعد، واتفتحت بعينك.",
+        "مفيش تغيير في السلوك: نفس التحليل ونفس الأخطاء ونفس الأوامر الصوتية ونفس النصوص."
+      ],
+      "body": "المهمة T81: src/screens/SmartInputScreen.tsx.\n\nالعلامة في الشاشة دي: الزرار الرئيسي الواحد («تحليل»). مفيش أصفر تاني.\n\n١. النصّ والتسجيل: حقل Field للنصّ، وزرار التسجيل دايرة 56 (مش أصفر) بحدّ rule-strong وأيقونة 20.\n٢. النتيجة: بلوك على Paper ruled — كل صفّ (المبلغ · النوع · الجهة · المناسبة) بتسمية caption بلون ink-soft وقيمة؛ والمبلغ <Amount> بدل formatAmount، وبإشارة showSign لما الاتجاه معروف.\n٣. الزرار: primary واحد («تحليل»)، معطّل بdisabledReason («اكتب ما حدث أو سجّله لإكمال التحليل»).\n٤. الأخطاء والتنبيهات: نصّ debit/warn تحت الحقل، أو Card recess بلا ظلّ.\n\nممنوع: تغيير التحليل أو الأوامر الصوتية أو الأخطاء أو النصوص، ولا إضافة مكتبة."
+    },
+    {
+      "id": "T82",
+      "order": 82,
+      "title": "قراءة إيصال",
+      "phase": {
+        "num": "٩",
+        "name": "الشاشات"
+      },
+      "agent": "ui-implementer",
+      "goal": "الكاميرا وخطوات التصوير وموافقة الذكاء الاصطناعي بشكل واحد",
+      "done_test": "مفيش bg-cover صريح. · موافقة الـAI بزرار واحد. · التلات أوامر تعدّي. · سكرين شوت 390×844.",
+      "files": [
+        "src/screens/ScanReceiptScreen.tsx",
+        "src/components/AiConsentGate.tsx"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T81"
+      ],
+      "decision": null,
+      "acceptance": [
+        "npm run typecheck يعدّي.",
+        "npm test يعدّي، ومفيش أي تعديل على ملفات tests/.",
+        "npm run export:web يعدّي.",
+        "grep -rn 'bg-cover[^/]' src/screens/ScanReceiptScreen.tsx src/components/AiConsentGate.tsx يرجّع صفر.",
+        "grep -rnE '#[0-9A-Fa-f]{3,8}|shadow-|mr-|ml-|<TextInput' في الملفين يرجّع صفر.",
+        "سكرين شوت 390×844 للشاشة وورقة الموافقة قبل وبعد، واتفتحت بعينك.",
+        "مفيش تغيير في السلوك: نفس إذن الكاميرا ونفس القراءة ونفس الموافقة ونفس النصوص."
+      ],
+      "body": "المهمة T82: src/screens/ScanReceiptScreen.tsx + src/components/AiConsentGate.tsx.\n\nالعلامة في الشاشة دي: الزرار الرئيسي الواحد («تصوير إيصال» أو «تحليل»). مفيش أصفر تاني.\n\n١. خطوات التصوير (إضاءة كافية · الإيصال كامل · ثبّت الهاتف): قائمة مسطّرة بأيقونة 20 ونصّ caption، جوه Paper ruled.\n٢. المعاينة: صورة الإيصال بحدّ rule-strong وزاوية 8، بلا ظلّ.\n٣. الأزرار: primary واحد للتصوير/التحليل، و«إدخال يدوي» outline، وأهداف اللمس 44.\n٤. AiConsentGate: نصّ الموافقة في Card بقراءة مريحة (body 15/26)، وزرار واحد primary («موافق») وواحد ghost («مش دلوقتي»)، وسطر caption يقول إن مفيش حاجة هتتبعت لو رفض.\n\nممنوع: تغيير إذن الكاميرا أو القراءة أو منطق الموافقة أو النصوص، ولا إضافة مكتبة."
+    },
+    {
+      "id": "T83",
+      "order": 83,
+      "title": "الملف الشخصي",
+      "phase": {
+        "num": "٩",
+        "name": "الشاشات"
+      },
+      "agent": "ui-implementer",
+      "goal": "أكبر شاشة إعدادات: أقسام مسطّرة، مفتاح بصمة 44، وورقتان",
+      "done_test": "مفيش bg-cover صريح. · مفتاح البصمة وشرائح العملة 44. · التلات أوامر تعدّي. · سكرين شوت 390×844.",
+      "files": [
+        "src/screens/ProfileScreen.tsx",
+        "src/components/PhoneLinkSheet.tsx",
+        "src/components/PolicyConsent.tsx"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T82"
+      ],
+      "decision": null,
+      "acceptance": [
+        "npm run typecheck يعدّي.",
+        "npm test يعدّي، ومفيش أي تعديل على ملفات tests/.",
+        "npm run export:web يعدّي.",
+        "grep -rn 'bg-cover[^/]' src/screens/ProfileScreen.tsx src/components/PhoneLinkSheet.tsx src/components/PolicyConsent.tsx يرجّع صفر.",
+        "grep -rnE '#[0-9A-Fa-f]{3,8}|shadow-|mr-|ml-|<TextInput' في التلات ملفات يرجّع صفر.",
+        "مفتاح البصمة (40×20) وشرائح العملة ارتفاعهم 44 على الأقل.",
+        "سكرين شوت 390×844 للملف وورقة ربط الهاتف وورقة السياسة قبل وبعد، واتفتحت بعينك.",
+        "مفيش تغيير في السلوك: نفس الحفظ ونفس ربط الهاتف ونفس الخروج من الأجهزة ونفس حذف الحساب ونفس النصوص."
+      ],
+      "body": "المهمة T83: src/screens/ProfileScreen.tsx + PhoneLinkSheet.tsx + PolicyConsent.tsx.\n\nالعلامة في الشاشة دي: الزرار الرئيسي الواحد (حفظ الاسم/الصورة). باقي الإجراءات outline أو ghost.\n\n١. الأقسام: SectionTitle لكل قسم (الحساب · الأمان · الخصوصية · الحذف)، وكل قسم جوه Paper ruled أو Card بحدّ — بلا ظلّ وبلا خلفيات ملوّنة.\n٢. مفتاح البصمة: مساحة لمس 44×44 حوالين المفتاح (40×20 يفضل شكله، والحاوية 44).\n٣. شرائح العملة: ارتفاع 44، المختار tint.\n٤. الأزرار: زرار حفظ primary واحد، و«تسجيل الخروج» و«الخروج من كل الأجهزة» و«حذف الحساب» outline أو ghost، والخطر منها جوه تأكيد Dialog.\n٥. PhoneLinkSheet: حقل Field للرقم والكود، وزرار واحد primary، والإغلاق 44.\n٦. PolicyConsent: نصّ body 15/26 بقراءة مريحة، وزرار موافقة primary واحد.\n\nممنوع: تغيير منطق الحفظ أو الربط أو الحذف أو النصوص، ولا إضافة مكتبة."
+    },
+    {
+      "id": "T84",
+      "order": 84,
+      "title": "الدخول والقفل",
+      "phase": {
+        "num": "٩",
+        "name": "الشاشات"
+      },
+      "agent": "ui-implementer",
+      "goal": "أول شاشة يشوفها المستخدم: زرار واحد، حقول Field، وأهداف لمس 44",
+      "done_test": "«نسيت كلمة المرور؟» 44. · مفيش bg-cover صريح. · التلات أوامر تعدّي. · سكرين شوت 390×844.",
+      "files": [
+        "src/screens/AuthScreen.tsx",
+        "src/components/BiometricGate.tsx",
+        "src/store/LockProvider.tsx"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T83"
+      ],
+      "decision": null,
+      "acceptance": [
+        "npm run typecheck يعدّي.",
+        "npm test يعدّي، ومفيش أي تعديل على ملفات tests/.",
+        "npm run export:web يعدّي.",
+        "grep -rn 'bg-cover[^/]' src/screens/AuthScreen.tsx src/components/BiometricGate.tsx src/store/LockProvider.tsx يرجّع صفر.",
+        "grep -rnE '#[0-9A-Fa-f]{3,8}|shadow-|mr-|ml-|<TextInput' في التلات ملفات يرجّع صفر.",
+        "«نسيت كلمة المرور؟» وشرائح نوع الحركة ارتفاعهم 44 على الأقل.",
+        "سكرين شوت 390×844 للدخول وشاشة القفل قبل وبعد، واتفتحت بعينك.",
+        "مفيش تغيير في السلوك: نفس تسجيل الدخول وإنشاء الحساب واسترجاع كلمة المرور ونفس القفل بالبصمة ونفس النصوص."
+      ],
+      "body": "المهمة T84: src/screens/AuthScreen.tsx + src/components/BiometricGate.tsx + src/store/LockProvider.tsx.\n\nالعلامة في الشاشة دي: الزرار الرئيسي الواحد («دخول»). «إنشاء حساب» و«Google» outline/ghost.\n\n١. الترويسة: شعار التطبيق على الورق بلا بلاطة صفراء، والاسم بخط display، وسطر caption واحد يشرح التطبيق.\n٢. الحقول: البريد وكلمة المرور بـField، وكلمة المرور بزرار إظهار 44.\n٣. «نسيت كلمة المرور؟»: هدف لمس 44 (89×24 حالياً) — الحشوة تكبّر المساحة والنصّ يفضل زي ما هو.\n٤. الأزرار: primary واحد، والباقي outline/ghost، ورسائل الخطأ نصّ debit تحت الحقل.\n٥. شاشة القفل (BiometricGate): زرار واحد primary («فتح») وأيقونة 24، والنصّ caption، على خلفية paper.\n\nممنوع: تغيير منطق الدخول أو الاسترجاع أو القفل أو النصوص، ولا إضافة مكتبة."
+    },
+    {
+      "id": "T85",
+      "order": 85,
+      "title": "الأرشيف",
+      "phase": {
+        "num": "٩",
+        "name": "الشاشات"
+      },
+      "agent": "ui-implementer",
+      "goal": "أرشيف مسطّر: استعادة وحذف نهائي بتأكيد، بلا أصفر",
+      "done_test": "مفيش bg-cover صريح. · المبالغ من Amount. · التلات أوامر تعدّي. · سكرين شوت 390×844.",
+      "files": [
+        "src/screens/ArchiveScreen.tsx"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T84"
+      ],
+      "decision": null,
+      "acceptance": [
+        "npm run typecheck يعدّي.",
+        "npm test يعدّي، ومفيش أي تعديل على ملفات tests/.",
+        "npm run export:web يعدّي.",
+        "grep -n 'bg-cover' src/screens/ArchiveScreen.tsx يرجّع صفر.",
+        "grep -nE '#[0-9A-Fa-f]{3,8}|shadow-|mr-|ml-' src/screens/ArchiveScreen.tsx يرجّع صفر.",
+        "grep -n 'formatAmount(' src/screens/ArchiveScreen.tsx يرجّع صفر لكل مبلغ واقف لوحده (حوالي 214 كان جوه عنوان صفّ — يتحوّل لـ<Amount> لو واقف لوحده)، ومبالغ جوه جُمل التأكيد تفضل زي ما هي.",
+        "الحذف النهائي جوه Dialog تأكيد، والاستعادة زرار outline 44.",
+        "سكرين شوت 390×844 للأرشيف قبل وبعد، واتفتحت بعينك.",
+        "مفيش تغيير في السلوك: نفس الاستعادة ونفس الحذف النهائي ونفس الترتيب ونفس النصوص."
+      ],
+      "body": "المهمة T85: src/screens/ArchiveScreen.tsx.\n\nالعلامة في الشاشة دي: مفيش أصفر. الشاشة دي استعادة وحذف، مش إجراء رئيسي.\n\n١. الترويسة: عنوان «الأرشيف» وسطر caption واحد يشرح إن المؤرشف خارج كل المجاميع.\n٢. القوائم: تبويب/شريحة (حركات · جهات) ارتفاع 44، والصفوف جوه Paper ruled — الاسم سطر واحد + سطر caption + المبلغ <Amount> + ختم Stamp «مؤرشف».\n٣. الإجراءات: «استعادة» outline 44، و«حذف نهائي» debit جوه Dialog تأكيد بنصّ واضح.\n٤. الحالة الفاضية: نصّ واحد ink-faint، بلا بطاقة كبيرة.\n\nممنوع: تغيير الاستعادة أو الحذف أو الترتيب أو النصوص، ولا إضافة مكتبة."
+    },
+    {
+      "id": "T86",
+      "order": 86,
+      "title": "المساعد",
+      "phase": {
+        "num": "٩",
+        "name": "الشاشات"
+      },
+      "agent": "ui-implementer",
+      "goal": "نافذة المساعد: ورقة من الأسفل، فقاعات بلا ظلّ، وزرار إرسال واحد",
+      "done_test": "مفيش bg-cover صريح في الملفات التلاتة. · زرار الإرسال 44. · التلات أوامر تعدّي. · سكرين شوت 390×844.",
+      "files": [
+        "src/components/Assistant/AssistantModal.tsx",
+        "src/components/Assistant/AssistantLauncher.tsx",
+        "src/components/Assistant/ReportAiButton.tsx"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T85"
+      ],
+      "decision": null,
+      "acceptance": [
+        "npm run typecheck يعدّي.",
+        "npm test يعدّي، ومفيش أي تعديل على ملفات tests/.",
+        "npm run export:web يعدّي.",
+        "grep -rn 'bg-cover[^/]' src/components/Assistant يرجّع صفر.",
+        "grep -rnE '#[0-9A-Fa-f]{3,8}|shadow-|mr-|ml-|<TextInput' src/components/Assistant يرجّع صفر.",
+        "زرار الإرسال والزرّ العائم هدف لمسهم 44 على الأقل.",
+        "سكرين شوت 390×844 لنافذة المساعد قبل وبعد، واتفتحت بعينك.",
+        "مفيش تغيير في السلوك: نفس إرسال الرسائل ونفس الردود ونفس الموافقة على الذكاء الاصطناعي ونفس النصوص."
+      ],
+      "body": "المهمة T86: src/components/Assistant/AssistantModal.tsx + AssistantLauncher.tsx + ReportAiButton.tsx.\n\nالعلامة في الشاشة دي: زرار الإرسال الواحد. مفيش أصفر تاني.\n\n١. الورقة: Sheet بزاوية 12 وحدّ rule-strong وظلّ sheet (الوحيد المسموح)، والعنوان «المساعد» بخط display.\n٢. الرسائل: فقاعات على card بحدّ rule-strong (ردّ المساعد) وrecess (رسالة المستخدم)، بلا ظلّ ولا زوايا فوق 12، ونصّ body 15/26.\n٣. الإدخال: Field بارتفاع 44 على الأقل، وزرار إرسال دايرة 44 بتعبئة cover وأيقونة cover-fg 20.\n٤. الزرّ العائم (AssistantLauncher): 44×44 على الأقل، على card بحدّ rule-strong، بلا ظلّ.\n٥. ReportAiButton: زرار outline 44 بنصّ caption.\n\nممنوع: تغيير منطق الإرسال أو الردود أو الموافقة أو النصوص، ولا إضافة مكتبة."
+    },
+    {
+      "id": "T87",
+      "order": 87,
+      "title": "الإقفال: فحص بصري وتحديث الدليل",
+      "phase": {
+        "num": "١٠",
+        "name": "الإقفال"
+      },
+      "agent": "store-readiness-checker",
+      "goal": "التصميم المعتمد مطبَّق على كل شاشة، والدليل مكتوب، والأوامر التلاتة خضراء",
+      "done_test": "التلات أوامر نجحت. · الحُرّاس (hex · ظلّ · mr/ml · bg-cover في غير مواضعه) كلهم صفر. · DESIGN.md وPROJECT.md وdocs/pre-upload-check.md محدَّثين. · سكرين شوت لكل شاشة على 390 و320.",
+      "files": [
+        "DESIGN.md",
+        "PROJECT.md",
+        "docs/pre-upload-check.md"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T86"
+      ],
+      "decision": null,
+      "acceptance": [
+        "npm run typecheck يعدّي.",
+        "npm test يعدّي، ومفيش أي تعديل على ملفات tests/.",
+        "npm run export:web يعدّي.",
+        "grep -rnE '#[0-9A-Fa-f]{3,8}' src --include=*.tsx --include=*.ts يرجّع بس src/lib/palette.ts وsrc/lib/brand.ts.",
+        "grep -rn 'mr-\\|ml-' src يرجّع صفر، وgrep -rn 'shadow-' src يرجّع بس src/components/ui/Sheet.tsx.",
+        "grep -rn 'bg-cover' src يرجّع تعبئة صريحة في Button.tsx وHighlight.tsx وEventCard.tsx (accentDate) وRootNavigator.tsx (خطّ التبويب) بس؛ وأي نتيجة تانية لازم تكون tint بصيغة bg-cover/10 أو bg-cover/20.",
+        "DESIGN.md فيه قسم «مخالفات معروفة» فاضي أو بيقول إنها اتقفلت، وجدول الرموز بالقيمة #FAF4E6، وقاعدة الأصفر مكتوبة.",
+        "docs/pre-upload-check.md القسم ٣ محدَّث بحالة كل فحص ودليله.",
+        "سكرين شوت لكل شاشة على 390×844 و320 عرض، واتفتحت بعينك.",
+        "مفيش push ومفيش PR ومفيش تغيير في منطق أو نصوص أي شاشة."
+      ],
+      "body": "المهمة T87: الإقفال. الملفات: DESIGN.md · PROJECT.md · docs/pre-upload-check.md.\n\n١. شغّل npm run typecheck · npm test · npm run export:web. التلاتة لازم يعدّوا، وأي فشل يتكتب بنصّه.\n٢. امشِ على كل شاشة في البناء: الدخول · الرئيسية · الجهات · ملف الجهة · إضافة جهة · المناسبات · دفتر المناسبة · المشاركون · الأعضاء · الانضمام · حركة جديدة · إدخال ذكي · إيصال · الأرشيف · الملف الشخصي · المساعد · الخصوصية.\n٣. سكرين شوت لكل شاشة على 390×844 وعلى 320 عرض، وافتحهم بعينك. لو مفيش متصفّح آلي على الجهاز، قول كده في التقرير واحكم على الفحوص الساكنة من الكود — ومتثبّتش أي حاجة.\n٤. اتأكد من الحُرّاس: مفيش hex برّه palette.ts وbrand.ts · مفيش ظلّ غير Sheet · grep -rn 'mr-\\|ml-' src صفر · كل مبلغ واقف لوحده من <Amount> · كل أيقونة 16/20/24 · أهداف اللمس 44 · أصفر واحد في الشاشة (وحد أقصى اتنين: الهايلايت + الزرار الرئيسي).\n٥. حدّث DESIGN.md: جدول الرموز (#FAF4E6)، قاعدة الأصفر (هايلايت تحت الرصيد · زرار رئيسي واحد · شيب تاريخ أقرب مناسبة · خطّ التبويب)، وقسم «مخالفات معروفة» يفضل فاضي أو يقول إنها اتقفلت في T68–T86.\n٦. حدّث PROJECT.md: صفّ اللوحة بالقيمة الجديدة، وسطر في «آخر ما تمّ» عن خطة التصميم (T68–T87).\n٧. حدّث docs/pre-upload-check.md القسم ٣ (فحوص التصميم) بحالة كل بند ودليله، وبند ب١١ في قسم «ب».\n\nممنوع: push · PR · تعديل أي كود أو اختبار في المهمة دي."
     }
   ]
 }

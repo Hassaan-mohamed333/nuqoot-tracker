@@ -19,7 +19,7 @@ export const palette = {
   coverDeep: '#E8C400',
   onCover: '#1C1A17',
   /** الورق: أرضية الشاشة، والبطاقة، والمنخفض. */
-  paper: '#FBF6E9',
+  paper: '#FAF4E6',
   card: '#FFFDF7',
   recess: '#F4ECD9',
   /** المسطرة. */

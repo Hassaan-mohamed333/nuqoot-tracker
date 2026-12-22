@@ -87,6 +87,11 @@ describe('تباين اللوحة', () => {
     }
   });
 
+  test('الورق #FAF4E6: لون السبلاش والأيقونة في app.json', () => {
+    assert.equal(palette.paper.toUpperCase(), '#FAF4E6');
+    assert.ok(read('app.json').toUpperCase().includes('#FAF4E6'), 'app.json لا يحمل لون الورق');
+  });
+
   test('المسطرة والهامش يُميَّزان عن الورق', () => {
     assert.ok(contrast(palette.ruleStrong, palette.paper) >= 1.4);
     assert.ok(contrast(palette.margin, palette.paper) >= AA_UI);
