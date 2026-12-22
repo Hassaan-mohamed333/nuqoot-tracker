@@ -2008,6 +2008,30 @@
         ".gitignore فيه log-*."
       ],
       "body": "المهمة T64: 16 ملف log-T41/T46/T55/T60-* اتكومتوا في جذر الريبو مع كوميتات T41 وT46 وT62. اشيلهم بـ git rm --cached (من غير ما تعيد كتابة التاريخ) وضيف log-* لـ .gitignore.\n\nOwner decision (Dec 22): delete the 16 committed log-* files, add log-* to .gitignore, commit as its own task, no history rewrite."
+    },
+    {
+      "id": "T65",
+      "order": 65,
+      "title": "عمود receipt_url ناقص من schema.sql",
+      "phase": {
+        "num": "٧",
+        "name": "جاهزية Google Play"
+      },
+      "agent": "logic-implementer",
+      "goal": "المخطّط يعرّف كل عمود بيكتبه التطبيق",
+      "done_test": "schema.sql فيه receipt_url على public.transactions. · npm run typecheck و npm test يعدّوا.",
+      "files": [
+        "supabase/schema.sql",
+        "tests/receiptColumn.test.ts"
+      ],
+      "parallel_with": [],
+      "depends_on": [],
+      "decision": null,
+      "acceptance": [
+        "schema.sql فيه receipt_url على public.transactions.",
+        "npm run typecheck و npm test يعدّوا."
+      ],
+      "body": "المهمة T65 (لقاها حكم T57): AddTransactionScreen.tsx وrepository.ts بيكتبوا transactions.receipt_url، والعمود مش معرّف في supabase/schema.sql، فقاعدة جديدة من المخطّط بترفض حفظ حركة بإيصال.\n\nالحل: alter table public.transactions add column if not exists receipt_url text; بنفس نمط is_archived/archived_at، واختبار نصّي يثبّته. idempotent ومش بيكسر قاعدة فيها العمود أصلاً."
     }
   ]
 }

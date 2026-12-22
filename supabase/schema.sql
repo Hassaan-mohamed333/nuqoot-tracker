@@ -640,6 +640,9 @@ alter table public.transactions
   add column if not exists is_archived boolean not null default false;
 alter table public.transactions
   add column if not exists archived_at timestamptz;
+-- مسار الإيصال في Storage (AddTransactionScreen يكتبه)؛ كان ناقصاً من المخطّط (T65).
+alter table public.transactions
+  add column if not exists receipt_url text;
 
 -- القوائم والإجماليات تقرأ النشط وحده، فالفهرس على الحالة لا على الصفّ.
 create index if not exists transactions_active_idx
