@@ -59,7 +59,8 @@ register(
 
 const { createContact, createTransaction, fetchContactLedger, updateTransaction } =
   await import('../src/lib/repository.ts');
-const { applyToLedger } = await import('../src/hooks/useContactLedger.ts');
+const ledgerFns = await import('../src/hooks/useContactLedger.ts');
+const { applyToLedger } = ledgerFns;
 const { attachSummaries, summarize } = await import('../src/utils/ledger.ts');
 const { store } = (await import(urls['@/lib/storage'])) as {
   store: Map<string, any>;
@@ -274,5 +275,37 @@ describe('حذف جهة الاتصال يطابق المفاتيح الأجنب�
     ]) {
       assert.ok(CASCADE.includes(key), `${key} غير مشمول في الحذف المحلي`);
     }
+  });
+});
+
+describe('دفتر الشخص: دوال التطبيق النقية', () => {
+  const { dropFromLedger, applyContactToLedger, applyToLedger } = ledgerFns;
+  const tx = (id: string, contact_id: string, amount: number) =>
+    ({ id, contact_id, amount, direction: 'OUT' }) as never;
+  const ledger = {
+    contact: { id: 'c1', full_name: 'سامي' },
+    transactions: [tx('t1', 'c1', 100), tx('t2', 'c1', 500)],
+    events: [],
+    offline: false,
+  } as never as Parameters<typeof dropFromLedger>[0];
+
+  test('الحذف يُسقط الحركة فقط ويترك صاحب الدفتر', () => {
+    const next = dropFromLedger(ledger, 't1');
+    assert.deepEqual(next.transactions.map((r) => r.id), ['t2']);
+    assert.equal(next.contact, ledger.contact);
+  });
+
+  test('تعديل بيانات الصاحب لا يغيّر الحركات', () => {
+    const next = applyContactToLedger(ledger, { id: 'c1', full_name: 'سامي علي' } as never);
+    assert.equal(next.contact?.full_name, 'سامي علي');
+    assert.equal(next.transactions, ledger.transactions);
+  });
+
+  test('استبدال الحركة لا يمسّ الصاحب، والنقل لغيره يُسقطها', () => {
+    const edited = applyToLedger(ledger, 'c1', tx('t2', 'c1', 300));
+    assert.equal(edited.contact, ledger.contact);
+    assert.equal(edited.transactions.find((r) => r.id === 't2')?.amount, 300);
+    const moved = applyToLedger(ledger, 'c1', tx('t2', 'c2', 500));
+    assert.deepEqual(moved.transactions.map((r) => r.id), ['t1']);
   });
 });

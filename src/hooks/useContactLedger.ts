@@ -36,6 +36,25 @@ export function applyToLedger(
   };
 }
 
+/** يُسقط حركة من دفتر شخص (بعد حذفها). */
+export function dropFromLedger(
+  ledger: ContactLedger,
+  transactionId: string,
+): ContactLedger {
+  return {
+    ...ledger,
+    transactions: ledger.transactions.filter((row) => row.id !== transactionId),
+  };
+}
+
+/** يستبدل بيانات صاحب الدفتر، ولا يمسّ حركاته. */
+export function applyContactToLedger(
+  ledger: ContactLedger,
+  contact: Contact,
+): ContactLedger {
+  return { ...ledger, contact };
+}
+
 /**
  * يجلب سجل شخص واحد مُرشَّحاً على الخادم، ويعيد الجلب عند كل عودة إلى
  * الشاشة حتى تظهر الحركة المضافة للتوّ فور الرجوع من شاشة الإضافة.
@@ -83,19 +102,14 @@ export function useContactLedger(contactId: string): UseContactLedgerResult {
 
   const dropTransaction = useCallback((transactionId: string) => {
     setData((current) =>
-      current
-        ? {
-            ...current,
-            transactions: current.transactions.filter(
-              (row) => row.id !== transactionId,
-            ),
-          }
-        : current,
+      current ? dropFromLedger(current, transactionId) : current,
     );
   }, []);
 
   const applyContact = useCallback((contact: Contact) => {
-    setData((current) => (current ? { ...current, contact } : current));
+    setData((current) =>
+      current ? applyContactToLedger(current, contact) : current,
+    );
   }, []);
 
   return {
