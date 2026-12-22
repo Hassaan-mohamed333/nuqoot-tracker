@@ -2060,6 +2060,31 @@
         "npm run typecheck و npm test يعدّوا."
       ],
       "body": "المهمة T66 (لقاها حكم T57): AddTransactionScreen بيرفع الإيصال ويحفظ مساره في receipt_url، لكن getReceiptUrl في src/lib/repository.ts مش متنادية في أي شاشة، فالمستخدم عمره ما يشوف الإيصال تاني.\n\n١. في src/components/TransactionEditSheet.tsx: لو transaction.receipt_url موجود، اعرض سطر/زرار نصّي «عرض الإيصال» بمكوّنات الواجهة الموجودة (اقرأ DESIGN.md: بلا ظلال ولا زوايا كبيرة ولا لون خامس). الضغط بينادي getReceiptUrl(path) ويفتح الرابط بـ Linking.openURL. لو رجع null اعرض رسالة عربية واضحة «الإيصال مش متاح دلوقتي» بالآلية الموجودة للتنبيهات.\n٢. حركة بلا receipt_url: مفيش أي تغيير في الشكل.\n٣. مفيش اعتمادية جديدة، ومتغيّرش أي حاجة تانية في الورقة.\n٤. اختبار نصّي في tests/receiptView.test.ts بيثبت إن الورقة بتستورد getReceiptUrl وبتشرط الزرار على receipt_url.\n\nDecision (Dec 22, unattended): a minimal text action in the existing edit sheet keeps current behaviour for transactions without a receipt, adds no dependency and is easy to reverse."
+    },
+    {
+      "id": "T67",
+      "order": 67,
+      "title": "اختبار تغطية T62: تاريخ المناسبة وإجمالي المساعد",
+      "phase": {
+        "num": "٧",
+        "name": "جاهزية Google Play"
+      },
+      "agent": "logic-implementer",
+      "goal": "تغطية eventDateToLocalNoon وإجمالي المساعد المختلط باختبار",
+      "done_test": "tests/assistantEvent.test.ts يغطي eventDateToLocalNoon (12:00 محلي، ومدخل فاضي/غير صالح) وإن إجمالي المساعد بيستخدم eventSpendBreakdown زي كارت المناسبة. · npm run typecheck و npm test يعدّوا.",
+      "files": [
+        "tests/assistantEvent.test.ts"
+      ],
+      "parallel_with": [],
+      "depends_on": [
+        "T62"
+      ],
+      "decision": null,
+      "acceptance": [
+        "tests/assistantEvent.test.ts يغطي eventDateToLocalNoon (12:00 محلي، ومدخل فاضي/غير صالح) وإن إجمالي المساعد بيستخدم eventSpendBreakdown زي كارت المناسبة.",
+        "npm run typecheck و npm test يعدّوا."
+      ],
+      "body": "المهمة T67 (طلبها حكم T62): مفيش اختبار بيغطي eventDateToLocalNoon (src/utils/ledger.ts) ولا إجمالي المساعد المختلط (مشترك + شخصي) في src/hooks/useAppAssistant.ts.\n\nاكتب tests/assistantEvent.test.ts فقط، من غير تعديل أي كود إنتاجي: ١. eventDateToLocalNoon بتدّي ساعة 12 محلية لتاريخ YYYY-MM-DD، وبتتعامل بأمان مع الفاضي/غير الصالح (اقرأ الدالة الأول). ٢. اختبار نصّي إن useAppAssistant بيحسب الإجمالي بـ eventSpendBreakdown(...).total ويستخدم eventDateToLocalNoon لـ event_date. ٣. حالة مختلطة بـ eventSpendBreakdown: مجموع المشترك + الشخصي المربوط بنفس المناسبة = الإجمالي اللي بيظهر في الكارت.\n\nDecision (Dec 22, unattended): test-only task, no production change, no new dependency."
     }
   ]
 }
