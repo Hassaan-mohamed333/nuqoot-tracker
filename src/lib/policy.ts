@@ -278,7 +278,7 @@ export async function acceptSharedEventTerms(
 // ---------------------------------------------------------------------
 
 /** بريد الدعم. المكان الوحيد له في الكود: كل رابط mailto يُبنى من هنا. */
-export const SUPPORT_EMAIL = 'Hassaanmohamed96@gmail.com';
+export const SUPPORT_EMAIL = 'Hassaanmohamed333@gmail.com';
 
 export const REPORT_LABEL = 'أبلغ عن محتوى أو عضو';
 
