@@ -43,7 +43,6 @@ import {
   toDataUri,
   type CompressedImage,
 } from '@/lib/imageCompress';
-import { PUBLIC_WEB_URL } from '@/lib/appLinks';
 import { formatPhone } from '@/lib/phoneAuth';
 import { useLock } from '@/store/LockProvider';
 import { DEFAULT_CURRENCY } from '@/utils/ledger';
@@ -60,6 +59,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   buildExportCsv,
   buildExportJson,
+  PRIVACY_POLICY_URL,
   syncPolicyAcceptance,
   type ExportInput,
 } from '@/lib/policy';
@@ -71,8 +71,6 @@ import { LIMITS } from '@/lib/validation';
 import { useAuth } from '@/store/AuthProvider';
 import type { UserProfileInput } from '@/types';
 
-/** الصفحة المنشورة لسياسة الخصوصية (public/privacy.html). */
-const PRIVACY_POLICY_URL = `${PUBLIC_WEB_URL}privacy.html`;
 
 /** الحدّ الذي يقبله دلو avatars؛ مطابق لـ file_size_limit في المخطط. */
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;

@@ -280,6 +280,10 @@ export async function acceptSharedEventTerms(
 /** بريد الدعم. المكان الوحيد له في الكود: كل رابط mailto يُبنى من هنا. */
 export const SUPPORT_EMAIL = 'Hassaanmohamed333@gmail.com';
 
+/** صفحات القانون المنشورة (Render Static Site: karrasa-legal). */
+export const PRIVACY_POLICY_URL = 'https://karrasa-legal.onrender.com/privacy.html';
+export const DELETE_ACCOUNT_URL = 'https://karrasa-legal.onrender.com/delete-account.html';
+
 export const REPORT_LABEL = 'أبلغ عن محتوى أو عضو';
 
 export interface ReportTarget {

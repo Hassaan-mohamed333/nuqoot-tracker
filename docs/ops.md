@@ -105,8 +105,11 @@ Google Play بيشترط API 36 للتطبيقات الجديدة والتحدي
 
 ### صفحتا الويب (السياسة والحذف)
 
-9. `privacy.html` و`delete-account.html` بيرجّعوا 404 أونلاين دلوقتي (اتفحصوا 2026-12-22). الملفات في `public/`، لكن النشر بيتم من `main` بس (`.github/workflows/deploy-web.yml` ← `branches: [main]`). ادمج الفرع في `main` (أو شغّل الـworkflow يدوي من GitHub ← Actions ← «Deploy web to GitHub Pages» ← Run workflow على `main` بعد الدمج)، وبعدين اتأكد إن الرابطين بيفتحوا من غير تسجيل دخول.
-10. قبلها غيّر `CONTACT_EMAIL_TBD` لبريد دعم حقيقي في `public/privacy.html:191` و`public/delete-account.html:105`.
+9. الصفحتان منشورتان على Render (Static Site باسم `karrasa-legal`، فرع `plan/store-ready`، مجلد النشر `public`):
+   - سياسة الخصوصية: https://karrasa-legal.onrender.com/privacy.html
+   - حذف الحساب: https://karrasa-legal.onrender.com/delete-account.html
+   استعمل الرابطين في Play Console (Privacy policy / Data safety ← Account deletion URL) وفي App Store Connect. ثابتان في `src/lib/policy.ts` و`app.json:extra.privacyPolicyUrl`.
+10. بريد التواصل في الصفحتين: Hassaanmohamed333@gmail.com (اتغيّر خلاص).
 
 ### مراقبة الأعطال (T47)
 

@@ -51,7 +51,7 @@
 | هل التطبيق بيجمّع أو بيشارك أي بيانات؟ | نعم | الجدول فوق |
 | هل كل البيانات مشفّرة أثناء النقل؟ | نعم: كل المسارات HTTPS (التطبيق ← Supabase ← Gemini). شرط: تصريح «نعم» مقبول بس لو ينطبق على كل البيانات بما فيها اللي بتجمّعها مكتبات، ومفيش SDK خارجي في `package.json` | `supabaseConfig.ts:114`، `gemini.ts:52` |
 | هل فيه طريقة للمستخدم يطلب حذف بياناته؟ | نعم: من داخل التطبيق (الملف الشخصي ← الخصوصية ← حذف حسابي) + صفحة ويب | `ProfileScreen.tsx:468-474,869`، `supabase/functions/delete-account/index.ts`، `public/delete-account.html`، `app.json:extra.privacyPolicyUrl` |
-| رابط سياسة الخصوصية | `https://hassaan-mohamed333.github.io/nuqoot-tracker/privacy.html` (موجود في `app.json:extra.privacyPolicyUrl`). **مفيش دليل إنه منشور فعلاً**: لقيت الملف `public/privacy.html` بس، ومفتحتش الرابط الحي | `app.json`، `public/privacy.html` |
+| رابط سياسة الخصوصية | `https://karrasa-legal.onrender.com/privacy.html` (موجود في `app.json:extra.privacyPolicyUrl`). منشور على Render (karrasa-legal) | `app.json`، `public/privacy.html` |
 | بيانات بتتجمّع إجبارياً أم اختيارياً؟ | الاسم/البريد/الهاتف: اختياري للضيف، مطلوب جزئياً للحساب. الإيصالات والصوت والنص للـGemini: اختيارية ومشروطة بموافقة | `AiConsentGate.tsx`، `AuthScreen.tsx:314,331` |
 | هل بيتباع أو بيُستخدم للإعلانات؟ | لا | `privacy.html:111-112`، `package.json` (مفيش SDK إعلانات) |
 
