@@ -35,7 +35,7 @@ import { mergeContacts } from '@/lib/repository';
 import type { RootStackParamList } from '@/navigation/types';
 import { SETTLEMENT_NOTE, useLedger } from '@/store/LedgerProvider';
 import type { Transaction, TransactionDirection } from '@/types';
-import { emptySummary, formatAmount, summarize } from '@/utils/ledger';
+import { emptySummary, formatAmount, roundMoney, summarize } from '@/utils/ledger';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 type ProfileRoute = RouteProp<RootStackParamList, 'ContactProfile'>;
@@ -120,7 +120,7 @@ export function ContactProfileScreen() {
   );
 
   // الرصيد مقرَّباً لخانتين كما يُخزَّن، حتى لا يخدعنا فتات الفاصلة العائمة.
-  const net = Math.round(summary.net * 100) / 100;
+  const net = roundMoney(summary.net);
   // التسوية لرصيد غير صفري فقط؛ الصفري يُؤرشف مباشرة.
   const canSettle = !isArchived && net !== 0;
   const netText = formatAmount(Math.abs(net), summary.currency);

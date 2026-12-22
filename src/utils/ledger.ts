@@ -304,7 +304,8 @@ export interface EventSpendBreakdown {
   total: number;
 }
 
-const roundMoney = (value: number): number => Math.round(value * 100) / 100;
+/** يقرّب مبلغاً لخانتين كما يُخزَّن، فلا يخدعنا فتات الفاصلة العائمة. */
+export const roundMoney = (value: number): number => Math.round(value * 100) / 100;
 
 /** يجمّع مصاريف جماعية حسب المناسبة (لاستدعاء واحد يخدم كل البطاقات). */
 export function sumSharedByEvent(

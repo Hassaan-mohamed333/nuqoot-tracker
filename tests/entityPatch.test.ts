@@ -309,3 +309,12 @@ describe('دفتر الشخص: دوال التطبيق النقية', () => {
     assert.deepEqual(moved.transactions.map((r) => r.id), ['t1']);
   });
 });
+
+describe('roundMoney', () => {
+  test('يقرّب لخانتين ويبتلع فتات الفاصلة العائمة', async () => {
+    const { roundMoney } = await import('../src/utils/ledger.ts');
+    assert.equal(roundMoney(0.1 + 0.2), 0.3);
+    assert.equal(roundMoney(100), 100);
+    assert.equal(roundMoney(12.3456), 12.35);
+  });
+});

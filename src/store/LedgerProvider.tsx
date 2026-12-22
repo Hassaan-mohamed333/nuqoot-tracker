@@ -47,6 +47,7 @@ import type {
 import {
   attachSummaries,
   buildContactSections,
+  roundMoney,
   summarize,
 } from '@/utils/ledger';
 
@@ -224,7 +225,7 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
    */
   const settleContact = useCallback(
     async (contactId: string, net: number, currency?: string) => {
-      const amount = Math.round(Math.abs(net) * 100) / 100;
+      const amount = roundMoney(Math.abs(net));
       if (amount === 0) {
         throw new Error('الرصيد صفر، لا شيء لتسويته.');
       }
