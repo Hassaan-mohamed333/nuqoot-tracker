@@ -29,7 +29,17 @@ import { NetBalanceBadge } from '@/components/NetBalanceBadge';
 import { TransactionCard } from '@/components/TransactionCard';
 import { TransactionEditSheet } from '@/components/TransactionEditSheet';
 import { useContactLedger } from '@/hooks/useContactLedger';
-import { Card, Icon, Sheet } from '@/components/ui';
+import {
+  Amount,
+  Avatar,
+  Button,
+  Card,
+  Icon,
+  IconButton,
+  Paper,
+  Sheet,
+  Stamp,
+} from '@/components/ui';
 import { palette } from '@/lib/palette';
 import { mergeContacts } from '@/lib/repository';
 import type { RootStackParamList } from '@/navigation/types';
@@ -307,11 +317,12 @@ export function ContactProfileScreen() {
         ) : null}
 
         <Card animate={false} className="items-center">
-          <View className="h-16 w-16 items-center justify-center rounded-full bg-cover/15">
-            <Text className="text-2xl font-display text-ink">
-              {contact.full_name.trim().charAt(0)}
-            </Text>
-          </View>
+          <Avatar
+            size={64}
+            profileName={contact.full_name}
+            accessibilityLabel={contact.full_name}
+            className="border border-rule-strong bg-card"
+          />
           <Text className="mt-3 text-lg font-display text-ink">
             {contact.full_name}
           </Text>
@@ -325,11 +336,7 @@ export function ContactProfileScreen() {
 
           <View className="mt-3">
             {isArchived ? (
-              <View className="rounded-[8px] bg-rule/60 px-3 py-1">
-                <Text className="text-caption font-sans-semibold text-ink-soft">
-                  مؤرشف
-                </Text>
-              </View>
+              <Stamp label="مؤرشف" tone="ink-soft" />
             ) : (
               <NetBalanceBadge summary={summary} size="lg" />
             )}
@@ -338,37 +345,30 @@ export function ContactProfileScreen() {
           {/* إجراء رئيسي واحد وثانوي واحد؛ الباقي (تسوية، أرشفة، استعادة)
               في قائمة «⋯». الأزرار الحمراء بجوار الرئيسي كانت تُضغط بالخطأ. */}
           <View className="gap-2 mt-4 w-full flex-row items-center">
-            <Pressable
+            <Button
+              title="إضافة حركة"
               onPress={() =>
                 navigation.navigate('AddTransaction', { contactId: contact.id })
               }
               disabled={isArchived}
-              accessibilityRole="button"
-              accessibilityState={{ disabled: isArchived }}
-              className={`gap-2 h-12 flex-1 flex-row items-center justify-center rounded-[8px] border border-cover-deep/70 bg-cover ${
-                isArchived ? 'opacity-40' : ''
-              }`}>
-              <Icon as={Plus} size={20} tone="cover-fg" />
-              <Text className="text-sm font-sans-semibold text-cover-fg">
-                إضافة حركة
-              </Text>
-            </Pressable>
+              icon={<Icon as={Plus} size={20} tone="cover-fg" />}
+              block={false}
+              className="flex-1"
+            />
 
-            <Pressable
+            <Button
+              title="تعديل"
+              variant="outline"
               onPress={() => setEditingContact(true)}
-              accessibilityRole="button"
+              block={false}
               accessibilityLabel="تعديل بيانات جهة الاتصال"
-              className="gap-2 h-12 flex-row items-center rounded-[8px] border border-rule-strong bg-card px-4">
-              <Text className="text-sm font-sans-semibold text-ink">تعديل</Text>
-            </Pressable>
+            />
 
-            <Pressable
+            <IconButton
               onPress={() => setMenuOpen(true)}
-              accessibilityRole="button"
-              accessibilityLabel="المزيد من الإجراءات"
-              className="h-12 w-12 items-center justify-center rounded-full border border-rule-strong bg-card">
+              accessibilityLabel="المزيد من الإجراءات">
               <Icon as={MoreHorizontal} size={20} />
-            </Pressable>
+            </IconButton>
           </View>
 
           {isArchived ? (
@@ -380,23 +380,28 @@ export function ContactProfileScreen() {
 
         {/* الحساب المؤرشف خارج الدفتر: لا ملخّص له (T72). */}
         {isArchived ? null : (
-          <View className="mt-4 flex-row">
+          <View className="gap-3 mt-4 flex-row">
             <Card animate={false} className="flex-1">
               <Text className="text-right text-caption text-ink-soft">
                 إجمالي دائن
               </Text>
-              <Text className="text-right text-base font-sans-semibold text-ink">
-                {formatAmount(summary.totalOut, summary.currency)}
-              </Text>
+              <Amount
+                value={summary.totalOut}
+                currency={summary.currency}
+                tone="credit"
+                className="text-right"
+              />
             </Card>
-            <View className="w-3" />
             <Card animate={false} className="flex-1">
               <Text className="text-right text-caption text-ink-soft">
                 إجمالي مدين
               </Text>
-              <Text className="text-right text-base font-sans-semibold text-debit">
-                {formatAmount(summary.totalIn, summary.currency)}
-              </Text>
+              <Amount
+                value={summary.totalIn}
+                currency={summary.currency}
+                tone="debit"
+                className="text-right"
+              />
             </Card>
           </View>
         )}
@@ -419,12 +424,12 @@ export function ContactProfileScreen() {
                 key={item.key}
                 onPress={() => setFilter(item.key)}
                 accessibilityRole="button"
-                className={`h-10 items-center justify-center rounded-[8px] px-4 ${
-                  isActive ? 'border border-cover-deep bg-cover/40' : 'bg-card border border-rule-strong'
+                className={`min-h-[44px] items-center justify-center rounded-[8px] px-4 ${
+                  isActive ? 'border border-ink bg-recess' : 'bg-card border border-rule-strong'
                 }`}>
                 <Text
                   className={`text-xs font-sans-semibold ${
-                    isActive ? 'text-cover-fg' : 'text-ink-soft'
+                    isActive ? 'text-ink' : 'text-ink-soft'
                   }`}>
                   {item.label}
                 </Text>
@@ -452,29 +457,32 @@ export function ContactProfileScreen() {
                 disabled={isArchived}
                 accessibilityRole="button"
                 accessibilityState={{ disabled: isArchived }}
-                className={`mt-3 rounded-[8px] bg-cover px-5 py-2 ${
+                className={`mt-3 min-h-[44px] items-center justify-center rounded-[8px] border border-rule-strong px-5 ${
                   isArchived ? 'opacity-40' : ''
                 }`}>
-                <Text className="text-sm font-sans-semibold text-cover-fg">
+                <Text className="text-sm font-sans-semibold text-ink">
                   تسجيل أول حركة
                 </Text>
               </Pressable>
             ) : null}
           </Card>
         ) : (
-          visibleTransactions.map((transaction) => (
-            <TransactionCard
-              key={transaction.id}
-              transaction={transaction}
-              eventTitle={
-                transaction.event_id
-                  ? (eventTitles.get(transaction.event_id) ?? null)
-                  : null
-              }
-              onEdit={() => setEditing(transaction)}
-              onDelete={() => void confirmArchiveTransaction(transaction)}
-            />
-          ))
+          <Paper ruled>
+            {visibleTransactions.map((transaction) => (
+              <TransactionCard
+                key={transaction.id}
+                row
+                transaction={transaction}
+                eventTitle={
+                  transaction.event_id
+                    ? (eventTitles.get(transaction.event_id) ?? null)
+                    : null
+                }
+                onEdit={() => setEditing(transaction)}
+                onDelete={() => void confirmArchiveTransaction(transaction)}
+              />
+            ))}
+          </Paper>
         )}
 
         <Text className="mb-2 mt-6 text-right text-base font-sans-semibold text-ink">

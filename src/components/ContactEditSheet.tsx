@@ -149,7 +149,7 @@ export function ContactEditSheet({
         className="mt-4"
       />
 
-      <View className="mt-5 flex-row">
+      <View className="gap-3 mt-5 flex-row">
         <Button
           title="حفظ"
           onPress={() => void handleSave()}
@@ -158,7 +158,6 @@ export function ContactEditSheet({
           block={false}
           className="flex-1"
         />
-        <View className="w-3" />
         <Button
           title="إلغاء"
           variant="outline"
