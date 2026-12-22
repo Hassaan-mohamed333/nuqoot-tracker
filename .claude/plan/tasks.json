@@ -1807,7 +1807,9 @@
       "goal": "نتأكد إن كل حاجة فوق واقفة",
       "done_test": "التقرير بيغطّي كل بند بحالته. · كل الأوامر التلاتة ناجحة. · مفيش push ومفيش PR.",
       "files": [
-        "docs/pre-upload-check.md"
+        "docs/pre-upload-check.md",
+        "DESIGN.md",
+        "docs/ops.md"
       ],
       "parallel_with": [],
       "depends_on": [
@@ -1857,7 +1859,6 @@
         "T44",
         "T45",
         "T46",
-        "T47",
         "T48",
         "T49",
         "T50",
@@ -1876,7 +1877,7 @@
         "كل الأوامر التلاتة ناجحة.",
         "مفيش push ومفيش PR."
       ],
-      "body": "المهمة T59: مراجعة نهائية قبل الرفع.\n\n١. npm run typecheck · npm test · npm run export:web. التلاتة لازم يعدّوا.\n٢. امشِ على كل شاشة في البناء: الدخول · الرئيسية · الجهات · ملف الجهة · إضافة جهة · المناسبات · دفتر المناسبة · المشاركون · حركة جديدة · إدخال ذكي · إيصال · الأرشيف · الملف الشخصي · المساعد · الخصوصية · حذف الحساب.\n٣. سكرين شوت لكل شاشة على 390×844، وعلى 320 عرض كمان.\n٤. اتأكد من: مفيش ظلّ غير الـSheet وشريط التبويب · مفيش زاوية أكبر من 12 غير الأزرار الدائرية · grep -rn \"mr-\\|ml-\" src يرجّع صفر · مفيش hex برّاه palette.ts وbrand.ts · كل مبلغ من <Amount> · كل أيقونة <Icon> بمقاس 16/20/24 · الكونسول نضيف · أهداف اللمس 44×44 · مفيش نصّ عربي مقصوص.\n٥. اكتب docs/pre-upload-check.md: كل بند من قائمة «قبل الرفع» في ملف المراجعة (أ: قبل أي بناء · ب: داخل التطبيق · د: Play Console) وحالته ودليله.\n٦. حدّث DESIGN.md بالكامل وشيل قسم «ما لم يُطبَّق بعد».\n\nمعايير القبول:\n- التقرير بيغطّي كل بند بحالته.\n- كل الأوامر التلاتة ناجحة.\n- مفيش push ومفيش PR."
+      "body": "المهمة T59: مراجعة نهائية قبل الرفع.\n\n١. npm run typecheck · npm test · npm run export:web. التلاتة لازم يعدّوا.\n٢. امشِ على كل شاشة في البناء: الدخول · الرئيسية · الجهات · ملف الجهة · إضافة جهة · المناسبات · دفتر المناسبة · المشاركون · حركة جديدة · إدخال ذكي · إيصال · الأرشيف · الملف الشخصي · المساعد · الخصوصية · حذف الحساب.\n٣. سكرين شوت لكل شاشة على 390×844، وعلى 320 عرض كمان.\n٤. اتأكد من: مفيش ظلّ غير الـSheet وشريط التبويب · مفيش زاوية أكبر من 12 غير الأزرار الدائرية · grep -rn \"mr-\\|ml-\" src يرجّع صفر · مفيش hex برّاه palette.ts وbrand.ts · كل مبلغ من <Amount> · كل أيقونة <Icon> بمقاس 16/20/24 · الكونسول نضيف · أهداف اللمس 44×44 · مفيش نصّ عربي مقصوص.\n٥. اكتب docs/pre-upload-check.md: كل بند من قائمة «قبل الرفع» في ملف المراجعة (أ: قبل أي بناء · ب: داخل التطبيق · د: Play Console) وحالته ودليله.\n٦. حدّث DESIGN.md بالكامل وشيل قسم «ما لم يُطبَّق بعد».\n\nمعايير القبول:\n- التقرير بيغطّي كل بند بحالته.\n- كل الأوامر التلاتة ناجحة.\n- مفيش push ومفيش PR.\n\nOwner decisions (Dec 22, unattended run):\n- T47 (Sentry) is skipped by the owner until a DSN exists; it is removed from depends_on and must appear in the report as an open owner item, not a failure of this task.\n- Item ٦ needs DESIGN.md and the dashboard-only steps need docs/ops.md, so both are added to files.\n- Dashboard-only settings (Supabase Auth providers incl. disabling anonymous sign-in, Attack Protection and auth rate limits, Render environment variables) are not changed from code: list them in docs/pre-upload-check.md and document the steps in docs/ops.md.\n- Screenshots go under .claude/plan/logs/screens-T59/ (untracked). If a headless browser cannot run on this machine, say so in the report and judge the static checks (grep, hex, Amount, Icon) from the code instead; do not install anything.\n- Do not push and do not open a PR; the supervisor pushes."
     },
     {
       "id": "T60",
