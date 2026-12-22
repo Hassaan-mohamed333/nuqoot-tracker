@@ -1742,7 +1742,9 @@
       "goal": "المراجع يلاقي تطبيق فيه بيانات",
       "done_test": "الحساب بيدخل وبيشوف البيانات من جهاز جديد. · الملاحظات جاهزة للّزق في Play Console و App Store Connect. · مفيش كلمة مرور حقيقية في المستودع، الملف في docs ومتجاهَل أو مكتوب في مكان آمن.",
       "files": [
-        "docs/review-notes.md"
+        "docs/review-notes.md",
+        "supabase/seed-review-account.sql",
+        "docs/ops.md"
       ],
       "parallel_with": [
         "T54"
@@ -1756,7 +1758,7 @@
         "الملاحظات جاهزة للّزق في Play Console و App Store Connect.",
         "مفيش كلمة مرور حقيقية في المستودع، الملف في docs ومتجاهَل أو مكتوب في مكان آمن."
       ],
-      "body": "المهمة T57: المراجع لازم يلاقي تطبيق فيه بيانات، مش نسخة محلية فاضية.\n\n١. أنشئ حساب مراجعة على مشروع Supabase الحقيقي، وفيه: 3 جهات، 5 حركات، مناسبة قادمة بمشاركين، إيصال واحد.\n٢. docs/review-notes.md بالإنجليزي: بيانات الحساب (بريد وكلمة مرور)، وشرح إن التطبيق سجل نقوط شخصي بين أشخاص يعرفون بعضهم، وإن المبالغ مش مدفوعات ولا تحويلات، وإن المساعد والإيصالات محتاجين إنترنت، وإن المناسبات بدعوة فقط وبلا محتوى عام.\n٣. اكتب ملاحظة إن واجهة التطبيق عربية، وإن الشاشات الرئيسية كذا وكذا.\n\nمعايير القبول:\n- الحساب بيدخل وبيشوف البيانات من جهاز جديد.\n- الملاحظات جاهزة للّزق في Play Console و App Store Connect.\n- مفيش كلمة مرور حقيقية في المستودع، الملف في docs ومتجاهَل أو مكتوب في مكان آمن."
+      "body": "المهمة T57: المراجع لازم يلاقي تطبيق فيه بيانات، مش نسخة محلية فاضية.\n\n١. أنشئ حساب مراجعة على مشروع Supabase الحقيقي، وفيه: 3 جهات، 5 حركات، مناسبة قادمة بمشاركين، إيصال واحد.\n٢. docs/review-notes.md بالإنجليزي: بيانات الحساب (بريد وكلمة مرور)، وشرح إن التطبيق سجل نقوط شخصي بين أشخاص يعرفون بعضهم، وإن المبالغ مش مدفوعات ولا تحويلات، وإن المساعد والإيصالات محتاجين إنترنت، وإن المناسبات بدعوة فقط وبلا محتوى عام.\n٣. اكتب ملاحظة إن واجهة التطبيق عربية، وإن الشاشات الرئيسية كذا وكذا.\n\nمعايير القبول:\n- الحساب بيدخل وبيشوف البيانات من جهاز جديد.\n- الملاحظات جاهزة للّزق في Play Console و App Store Connect.\n- مفيش كلمة مرور حقيقية في المستودع، الملف في docs ومتجاهَل أو مكتوب في مكان آمن.\n\nOwner decision (Dec 22, unattended run): the Supabase CLI is not installed and creating a real auth user needs keys this run may not read (.env and the service key are off-limits), so the account itself is an owner step. Do: write docs/review-notes.md in English with placeholders <REVIEW_EMAIL>/<REVIEW_PASSWORD> (never a real password), and supabase/seed-review-account.sql that, given the review account email, inserts 3 contacts, 5 transactions, one upcoming event with participants and one receipt row for that user, idempotently. Document in docs/ops.md: sign up the review account in the app, run the seed in the SQL editor, sign in from a fresh device. Acceptance criterion \"the account signs in and sees data from a new device\" is checked by the owner after these steps; the verifier should judge the notes, the seed script and the ops steps. Files widened for this reason."
     },
     {
       "id": "T58",
