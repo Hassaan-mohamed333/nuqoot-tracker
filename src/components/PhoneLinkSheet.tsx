@@ -144,7 +144,7 @@ export function PhoneLinkSheet({
             accessibilityRole="button"
             accessibilityLabel="إعادة إرسال الرمز"
             activeScale={0.97}
-            className="mt-3 items-center py-2">
+            className="mt-3 min-h-[44px] items-center justify-center">
             <Text className="text-xs font-sans-semibold text-ink">
               لم يصلك الرمز؟ أعد الإرسال
             </Text>
@@ -172,7 +172,7 @@ export function PhoneLinkSheet({
                   accessibilityLabel={`${country.label} ${country.dial}`}
                   accessibilityState={{ selected: active }}
                   activeScale={0.95}
-                  className={`rounded-[8px] px-3 py-2 ${
+                  className={`min-h-[44px] justify-center rounded-[8px] px-3 ${
                     active ? 'border border-cover-deep bg-cover/40' : 'border border-rule-strong bg-card'
                   }`}>
                   <Text

@@ -43,9 +43,7 @@ function PolicyText() {
           <Text className="text-right text-body font-sans-semibold text-ink">
             {section.title}
           </Text>
-          <Text
-            className="mt-1 text-right text-body text-ink-soft"
-            style={{ lineHeight: 24 }}>
+          <Text className="mt-1 text-right text-body text-ink-soft">
             {section.body}
           </Text>
         </View>

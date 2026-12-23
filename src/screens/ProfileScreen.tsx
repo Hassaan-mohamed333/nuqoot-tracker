@@ -17,6 +17,7 @@ import {
   ActivityIndicator,
   Linking,
   Platform,
+  ScrollView,
   Share,
   Switch,
   Text,
@@ -30,6 +31,7 @@ import {
   Avatar,
   Button,
   DateField,
+  Dialog,
   Field,
   Icon,
   Paper,
@@ -207,7 +209,7 @@ export function ProfileScreen() {
   const [linkBusy, setLinkBusy] = useState(false);
   const isGuest = !authDisabled && user?.is_anonymous === true;
 
-  // حذف الحساب: لوحة تأكيد مضمّنة في قسم الخصوصية.
+  // حذف الحساب: Dialog تأكيد يفتحه زرّ قسم الحذف.
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteWord, setDeleteWord] = useState('');
   const [deletePassword, setDeletePassword] = useState('');
@@ -651,7 +653,7 @@ export function ProfileScreen() {
           size={88}
           fallback="icon"
           accessibilityLabel="صورة الملف الشخصي"
-          className="border-2 border-cover bg-recess"
+          className="border-2 border-rule-strong bg-recess"
         />
 
         {fullName.trim().length > 0 ? (
@@ -701,274 +703,44 @@ export function ProfileScreen() {
         </View>
       </View>
 
-      <Field
-        label="الاسم الكامل"
-        value={fullName}
-        onChangeText={setFullName}
-        placeholder="اكتب اسمك"
-        maxLength={LIMITS.name}
-        className="mt-6"
-        error={nameValid ? null : 'الاسم حرفان على الأقل.'}
-      />
-
-      <DateField
-        label="تاريخ الميلاد"
-        value={birthDate}
-        onChange={setBirthDate}
-        maximumDate={today}
-        placeholder="لم يُحدَّد"
-        hint="اختياري — يُستخدم لتذكيرك بمناسباتك."
-        accessibilityLabel="اختيار تاريخ الميلاد"
-        className="mt-5"
-      />
-
-      <Text className="mb-2 mt-5 text-right font-sans-medium text-label text-ink-soft">
-        العملة الافتراضية
-      </Text>
-      <SegmentedControl
-        options={CURRENCIES}
-        value={currency}
-        onChange={setCurrency}
-      />
-      <Text className="mt-2 text-right text-caption text-ink-soft">
-        تُقترح في كل حركة جديدة، ويمكن تغييرها لكل حركة.
-      </Text>
-
-      <SectionTitle className="mt-8">الأمان</SectionTitle>
+      <SectionTitle className="mt-6">الحساب</SectionTitle>
 
       <Paper ruled>
-        {/* ---- رقم الهاتف ---- */}
-        <SettingRow
-          key="phone"
-          icon={Phone}
-          label="رقم الهاتف"
-          value={verifiedPhone ? formatPhone(verifiedPhone) : 'لم يُربط'}>
-          <Text
-            className={`text-right text-caption ${
-              verifiedPhone ? 'text-credit' : 'text-ink-soft'
-            }`}>
-            {verifiedPhone
-              ? 'رقم موثَّق.'
-              : 'الربط يسهّل استعادة حسابك.'}
-          </Text>
-          <Button
-            title={verifiedPhone ? 'تغيير الرقم' : 'ربط رقم'}
-            variant="outline"
-            size="sm"
-            onPress={() => setPhoneSheet(true)}
-            // الربط يمرّ برسالة SMS من الخادم، فلا معنى له بلا جلسة.
-            disabled={!usesServerData()}
-            disabledReason={
-              usesServerData() ? undefined : 'يحتاج تسجيل الدخول واتصالاً بالخادم.'
-            }
+        <View className="gap-4 px-3 py-4">
+          <Field
+            label="الاسم الكامل"
+            value={fullName}
+            onChangeText={setFullName}
+            placeholder="اكتب اسمك"
+            maxLength={LIMITS.name}
+            error={nameValid ? null : 'الاسم حرفان على الأقل.'}
           />
-        </SettingRow>
 
-        {/* ---- القفل الحيوي ---- */}
-        {lock ? (
-          <SettingRow
-            key="lock"
-            icon={Fingerprint}
-            label="قفل بالبصمة"
-            trailing={
-              lock.checking ? (
-                <ActivityIndicator color={palette.ink} size="small" />
-              ) : (
-                <Switch
-                  value={lock.enabled}
-                  onValueChange={(next) => void lock.setEnabled(next)}
-                  disabled={!lock.capability?.available}
-                  accessibilityLabel="تفعيل القفل بالبصمة"
-                  trackColor={{ false: palette.ruleStrong, true: palette.cover }}
-                  thumbColor={palette.card}
-                />
-              )
-            }>
-            <Text className="text-right text-caption text-ink-soft">
-              {lock.capability?.available
-                ? 'يُطلب التحقّق عند فتح التطبيق بعد غياب قصير.'
-                : (lock.capability?.reason ?? 'جارٍ فحص إمكانات الجهاز…')}
+          <DateField
+            label="تاريخ الميلاد"
+            value={birthDate}
+            onChange={setBirthDate}
+            maximumDate={today}
+            placeholder="لم يُحدَّد"
+            hint="اختياري — يُستخدم لتذكيرك بمناسباتك."
+            accessibilityLabel="اختيار تاريخ الميلاد"
+          />
+
+          <View>
+            <Text className="mb-2 text-right font-sans-medium text-label text-ink-soft">
+              العملة الافتراضية
             </Text>
-            {lock.lastError ? (
-              <Text className="text-right text-caption text-debit">
-                {lock.lastError}
-              </Text>
-            ) : null}
-          </SettingRow>
-        ) : null}
-      </Paper>
-
-      <SectionTitle className="mt-8">الخصوصية</SectionTitle>
-
-      <Paper ruled>
-        <SettingRow
-          key="policy"
-          icon={FileText}
-          label="مراجعة سياسة الاستخدام"
-          onPress={() => setPolicySheet(true)}
-          accessibilityLabel="مراجعة سياسة الاستخدام"
-        />
-        <SettingRow
-          key="privacy"
-          icon={ShieldCheck}
-          label="سياسة الخصوصية"
-          accessibilityRole="link"
-          accessibilityLabel="سياسة الخصوصية"
-          onPress={() => {
-            void Linking.openURL(PRIVACY_POLICY_URL).catch((error) =>
-              reportError('تعذّر فتح سياسة الخصوصية', error),
-            );
-          }}
-        />
-        <SettingRow key="export" icon={Download} label="تصدير بياناتي">
-          <Text className="text-right text-caption text-ink-soft">
-            الحركات وجهات الاتصال والمناسبات التي أضفتَها أنت.
-          </Text>
-          <View className="gap-2 flex-row">
-            <Button
-              title="JSON"
-              variant="outline"
-              size="sm"
-              onPress={() => void handleExport('json')}
-              loading={exporting}
-              className="flex-1"
+            <SegmentedControl
+              options={CURRENCIES}
+              value={currency}
+              onChange={setCurrency}
             />
-            <Button
-              title="CSV"
-              variant="outline"
-              size="sm"
-              onPress={() => void handleExport('csv')}
-              loading={exporting}
-              className="flex-1"
-            />
+            <Text className="mt-2 text-right text-caption text-ink-soft">
+              تُقترح في كل حركة جديدة، ويمكن تغييرها لكل حركة.
+            </Text>
           </View>
-        </SettingRow>
+        </View>
 
-        {authDisabled || !usesServerData() ? null : (
-          <SettingRow
-            key="delete"
-            icon={Trash2}
-            label="حذف حسابي"
-            tone="debit">
-            {deleteOpen ? (
-              <>
-                <Text className="text-right text-caption text-ink-soft">
-                  سيُحذف نهائياً: حسابك وملفك الشخصي وصورتك، وكل حركاتك وجهات
-                  اتصالك ودفترك، وكل صور الإيصالات التي رفعتها، والمناسبات
-                  التي لا عضو فيها غيرك. لا يمكن التراجع.
-                </Text>
-                <Text className="text-right text-caption text-ink-soft">
-                  سيبقى عند أعضاء المناسبات المشتركة الأخرى: المناسبة نفسها
-                  (تنتقل ملكيتها إلى عضو آخر)، والمصروفات والحصص التي أنشأتها
-                  فيها، وتظهر باسمك كاسم حرّ بلا حساب. وإيصالاتك المرفقة
-                  بتلك المصروفات تُحذف معك.
-                </Text>
-
-                {deleteMethod === 'guest' ? (
-                  <>
-                    <Text className="text-right text-caption text-debit">
-                      تحذير: هذا حساب ضيف بلا بريد ولا كلمة مرور، فلا سبيل
-                      لاسترجاع الدفتر بعد حذفه.
-                    </Text>
-                    <PressableScale
-                      onPress={() => setDeleteAck((value) => !value)}
-                      accessibilityRole="checkbox"
-                      accessibilityState={{ checked: deleteAck }}
-                      accessibilityLabel="أفهم أن الدفتر لن يُسترجع"
-                      activeScale={0.985}
-                      className="min-h-[44px] flex-row items-center rounded-[8px] border border-rule-strong p-3">
-                      <Text className="flex-1 text-right text-sm text-ink">
-                        {deleteAck ? '✓ ' : '☐ '}أفهم أن الدفتر لن يُسترجع
-                      </Text>
-                    </PressableScale>
-                  </>
-                ) : (
-                  <>
-                    <Field
-                      label="اكتب كلمة «حذف» للتأكيد"
-                      value={deleteWord}
-                      onChangeText={setDeleteWord}
-                      autoCapitalize="none"
-                    />
-                    {deleteMethod === 'password' ? (
-                      <Field
-                        label="كلمة المرور"
-                        value={deletePassword}
-                        onChangeText={setDeletePassword}
-                        secureTextEntry
-                        autoCapitalize="none"
-                        autoComplete="current-password"
-                      />
-                    ) : (
-                      <>
-                        <Button
-                          title={deleteOtpSent ? 'أعد إرسال الرمز' : 'أرسل رمز التأكيد'}
-                          variant="outline"
-                          size="sm"
-                          onPress={() => void handleSendDeleteOtp()}
-                          loading={deleting}
-                        />
-                        {deleteOtpSent ? (
-                          <Field
-                            label="رمز التأكيد"
-                            value={deleteOtp}
-                            onChangeText={setDeleteOtp}
-                            autoCapitalize="none"
-                            keyboardType="number-pad"
-                          />
-                        ) : null}
-                      </>
-                    )}
-                  </>
-                )}
-
-                <View className="gap-2 flex-row">
-                  <Button
-                    title="احذف حسابي نهائياً"
-                    size="sm"
-                    onPress={() => void handleDeleteAccount()}
-                    loading={deleting}
-                    disabled={!deleteReady || deleting}
-                    disabledReason={
-                      deleteReady ? undefined : 'أكمل خطوات التأكيد لإتمام الحذف'
-                    }
-                    className="flex-1"
-                  />
-                  <Button
-                    title="تراجع"
-                    variant="outline"
-                    size="sm"
-                    onPress={resetDeletePanel}
-                    disabled={deleting}
-                    className="flex-1"
-                  />
-                </View>
-              </>
-            ) : (
-              <>
-                <Text className="text-right text-caption text-ink-soft">
-                  حذف الحساب وبياناته نهائياً من الخادم.
-                </Text>
-                <Button
-                  title="حذف حسابي"
-                  variant="outline"
-                  size="sm"
-                  onPress={() => setDeleteOpen(true)}
-                />
-              </>
-            )}
-          </SettingRow>
-        )}
-      </Paper>
-
-      <PolicyReviewSheet
-        visible={policySheet}
-        onClose={() => setPolicySheet(false)}
-      />
-
-      <SectionTitle className="mt-8">الحساب</SectionTitle>
-
-      <Paper ruled>
         <SettingRow
           key="account"
           icon={Mail}
@@ -1029,6 +801,7 @@ export function ProfileScreen() {
                   />
                   <Button
                     title="تأكيد الربط"
+                    variant="outline"
                     size="sm"
                     onPress={() => void handleConfirmLink()}
                     loading={linkBusy}
@@ -1039,8 +812,101 @@ export function ProfileScreen() {
               )}
             </>
           ) : null}
+        </SettingRow>
 
-          {authDisabled ? null : (
+        <SettingRow
+          key="auth"
+          icon={authDisabled ? LogIn : LogOut}
+          label={authDisabled ? 'تسجيل الدخول' : 'تسجيل الخروج'}
+          onPress={() => void handleAuthAction()}
+          disabled={signingOut}
+          accessibilityLabel={authDisabled ? 'تسجيل الدخول' : 'تسجيل الخروج'}
+          trailing={
+            signingOut ? (
+              <ActivityIndicator color={palette.ink} size="small" />
+            ) : undefined
+          }
+        />
+      </Paper>
+
+      <SectionTitle className="mt-8">الأمان</SectionTitle>
+
+      <Paper ruled>
+        {/* ---- رقم الهاتف ---- */}
+        <SettingRow
+          key="phone"
+          icon={Phone}
+          label="رقم الهاتف"
+          value={verifiedPhone ? formatPhone(verifiedPhone) : 'لم يُربط'}>
+          <Text
+            className={`text-right text-caption ${
+              verifiedPhone ? 'text-credit' : 'text-ink-soft'
+            }`}>
+            {verifiedPhone
+              ? 'رقم موثَّق.'
+              : 'الربط يسهّل استعادة حسابك.'}
+          </Text>
+          <Button
+            title={verifiedPhone ? 'تغيير الرقم' : 'ربط رقم'}
+            variant="outline"
+            size="sm"
+            onPress={() => setPhoneSheet(true)}
+            // الربط يمرّ برسالة SMS من الخادم، فلا معنى له بلا جلسة.
+            disabled={!usesServerData()}
+            disabledReason={
+              usesServerData() ? undefined : 'يحتاج تسجيل الدخول واتصالاً بالخادم.'
+            }
+          />
+        </SettingRow>
+
+        {/* ---- القفل الحيوي ---- */}
+        {lock ? (
+          <SettingRow
+            key="lock"
+            icon={Fingerprint}
+            label="قفل بالبصمة"
+            trailing={
+              lock.checking ? (
+                <ActivityIndicator color={palette.ink} size="small" />
+              ) : (
+                // المفتاح يبقى 40×20؛ مساحة اللمس حوله 44×44.
+                <PressableScale
+                  onPress={() => void lock.setEnabled(!lock.enabled)}
+                  disabled={!lock.capability?.available}
+                  accessibilityRole="switch"
+                  accessibilityLabel="تفعيل القفل بالبصمة"
+                  accessibilityState={{
+                    checked: lock.enabled,
+                    disabled: !lock.capability?.available,
+                  }}
+                  activeScale={0.95}
+                  className="h-11 w-11 items-center justify-center">
+                  <View pointerEvents="none">
+                    <Switch
+                      value={lock.enabled}
+                      disabled={!lock.capability?.available}
+                      trackColor={{ false: palette.ruleStrong, true: palette.cover }}
+                      thumbColor={palette.card}
+                    />
+                  </View>
+                </PressableScale>
+              )
+            }>
+            <Text className="text-right text-caption text-ink-soft">
+              {lock.capability?.available
+                ? 'يُطلب التحقّق عند فتح التطبيق بعد غياب قصير.'
+                : (lock.capability?.reason ?? 'جارٍ فحص إمكانات الجهاز…')}
+            </Text>
+            {lock.lastError ? (
+              <Text className="text-right text-caption text-debit">
+                {lock.lastError}
+              </Text>
+            ) : null}
+          </SettingRow>
+        ) : null}
+
+        {authDisabled ? null : (
+          <SettingRow key="others" icon={LogOut} label="الأجهزة الأخرى">
             <Button
               title="اخرج من كل الأجهزة الأخرى"
               variant="outline"
@@ -1048,24 +914,187 @@ export function ProfileScreen() {
               onPress={() => void handleSignOutOthers()}
               loading={signingOutOthers}
             />
-          )}
-        </SettingRow>
-
-        <SettingRow
-          key="auth"
-          icon={authDisabled ? LogIn : LogOut}
-          label={authDisabled ? 'تسجيل الدخول' : 'تسجيل الخروج'}
-          tone="debit"
-          onPress={() => void handleAuthAction()}
-          disabled={signingOut}
-          accessibilityLabel={authDisabled ? 'تسجيل الدخول' : 'تسجيل الخروج'}
-          trailing={
-            signingOut ? (
-              <ActivityIndicator color={palette.debit} size="small" />
-            ) : undefined
-          }
-        />
+          </SettingRow>
+        )}
       </Paper>
+
+      <SectionTitle className="mt-8">الخصوصية</SectionTitle>
+
+      <Paper ruled>
+        <SettingRow
+          key="policy"
+          icon={FileText}
+          label="مراجعة سياسة الاستخدام"
+          onPress={() => setPolicySheet(true)}
+          accessibilityLabel="مراجعة سياسة الاستخدام"
+        />
+        <SettingRow
+          key="privacy"
+          icon={ShieldCheck}
+          label="سياسة الخصوصية"
+          accessibilityRole="link"
+          accessibilityLabel="سياسة الخصوصية"
+          onPress={() => {
+            void Linking.openURL(PRIVACY_POLICY_URL).catch((error) =>
+              reportError('تعذّر فتح سياسة الخصوصية', error),
+            );
+          }}
+        />
+        <SettingRow key="export" icon={Download} label="تصدير بياناتي">
+          <Text className="text-right text-caption text-ink-soft">
+            الحركات وجهات الاتصال والمناسبات التي أضفتَها أنت.
+          </Text>
+          <View className="gap-2 flex-row">
+            <Button
+              title="JSON"
+              variant="outline"
+              size="sm"
+              onPress={() => void handleExport('json')}
+              loading={exporting}
+              className="flex-1"
+            />
+            <Button
+              title="CSV"
+              variant="outline"
+              size="sm"
+              onPress={() => void handleExport('csv')}
+              loading={exporting}
+              className="flex-1"
+            />
+          </View>
+        </SettingRow>
+      </Paper>
+
+      {authDisabled || !usesServerData() ? null : (
+        <>
+          <SectionTitle className="mt-8">الحذف</SectionTitle>
+
+          <Paper ruled>
+            <SettingRow
+              key="delete"
+              icon={Trash2}
+              label="حذف حسابي"
+              tone="debit">
+              <Text className="text-right text-caption text-ink-soft">
+                حذف الحساب وبياناته نهائياً من الخادم.
+              </Text>
+              <Button
+                title="حذف حسابي"
+                variant="outline"
+                size="sm"
+                onPress={() => setDeleteOpen(true)}
+              />
+            </SettingRow>
+          </Paper>
+        </>
+      )}
+
+      <PolicyReviewSheet
+        visible={policySheet}
+        onClose={() => setPolicySheet(false)}
+      />
+
+      <Dialog
+        visible={deleteOpen}
+        onClose={() => {
+          if (!deleting) resetDeletePanel();
+        }}
+        title="حذف حسابي">
+        <ScrollView style={{ maxHeight: 420 }} contentContainerClassName="gap-3">
+          <Text className="text-right text-caption text-ink-soft">
+            سيُحذف نهائياً: حسابك وملفك الشخصي وصورتك، وكل حركاتك وجهات
+            اتصالك ودفترك، وكل صور الإيصالات التي رفعتها، والمناسبات
+            التي لا عضو فيها غيرك. لا يمكن التراجع.
+          </Text>
+          <Text className="text-right text-caption text-ink-soft">
+            سيبقى عند أعضاء المناسبات المشتركة الأخرى: المناسبة نفسها
+            (تنتقل ملكيتها إلى عضو آخر)، والمصروفات والحصص التي أنشأتها
+            فيها، وتظهر باسمك كاسم حرّ بلا حساب. وإيصالاتك المرفقة
+            بتلك المصروفات تُحذف معك.
+          </Text>
+
+          {deleteMethod === 'guest' ? (
+            <>
+              <Text className="text-right text-caption text-debit">
+                تحذير: هذا حساب ضيف بلا بريد ولا كلمة مرور، فلا سبيل
+                لاسترجاع الدفتر بعد حذفه.
+              </Text>
+              <PressableScale
+                onPress={() => setDeleteAck((value) => !value)}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: deleteAck }}
+                accessibilityLabel="أفهم أن الدفتر لن يُسترجع"
+                activeScale={0.985}
+                className="min-h-[44px] flex-row items-center rounded-[8px] border border-rule-strong p-3">
+                <Text className="flex-1 text-right text-sm text-ink">
+                  {deleteAck ? '✓ ' : '☐ '}أفهم أن الدفتر لن يُسترجع
+                </Text>
+              </PressableScale>
+            </>
+          ) : (
+            <>
+              <Field
+                label="اكتب كلمة «حذف» للتأكيد"
+                value={deleteWord}
+                onChangeText={setDeleteWord}
+                autoCapitalize="none"
+              />
+              {deleteMethod === 'password' ? (
+                <Field
+                  label="كلمة المرور"
+                  value={deletePassword}
+                  onChangeText={setDeletePassword}
+                  secureTextEntry
+                  autoCapitalize="none"
+                  autoComplete="current-password"
+                />
+              ) : (
+                <>
+                  <Button
+                    title={deleteOtpSent ? 'أعد إرسال الرمز' : 'أرسل رمز التأكيد'}
+                    variant="outline"
+                    size="sm"
+                    onPress={() => void handleSendDeleteOtp()}
+                    loading={deleting}
+                  />
+                  {deleteOtpSent ? (
+                    <Field
+                      label="رمز التأكيد"
+                      value={deleteOtp}
+                      onChangeText={setDeleteOtp}
+                      autoCapitalize="none"
+                      keyboardType="number-pad"
+                    />
+                  ) : null}
+                </>
+              )}
+            </>
+          )}
+
+          <View className="gap-2 flex-row">
+            <Button
+              title="احذف حسابي نهائياً"
+              variant="outline"
+              size="sm"
+              onPress={() => void handleDeleteAccount()}
+              loading={deleting}
+              disabled={!deleteReady || deleting}
+              disabledReason={
+                deleteReady ? undefined : 'أكمل خطوات التأكيد لإتمام الحذف'
+              }
+              className="flex-1"
+            />
+            <Button
+              title="تراجع"
+              variant="ghost"
+              size="sm"
+              onPress={resetDeletePanel}
+              disabled={deleting}
+              className="flex-1"
+            />
+          </View>
+        </ScrollView>
+      </Dialog>
 
       <PhoneLinkSheet
         visible={phoneSheet}
