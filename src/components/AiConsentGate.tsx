@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useCallback, useRef, useState } from 'react';
 import { Text } from 'react-native';
 
-import { Button, Sheet } from '@/components/ui';
+import { Button, Card, Sheet } from '@/components/ui';
 import { logger } from '@/lib/logger';
 import {
   AI_CONSENT_ACCEPT,
@@ -58,16 +58,16 @@ export function useAiConsent() {
 
   const gate = (
     <Sheet visible={visible} onClose={() => settle(false)} title={AI_CONSENT_TITLE}>
-      <Text className="text-right text-body text-ink-soft" style={{ lineHeight: 24 }}>
-        {AI_CONSENT_BODY}
-      </Text>
+      <Card variant="recess" animate={false}>
+        <Text className="text-right text-body text-ink">{AI_CONSENT_BODY}</Text>
+      </Card>
       <Text className="mt-2 text-right text-caption text-ink-soft">
         {AI_CONSENT_DECLINE_NOTE}
       </Text>
       <Button title={AI_CONSENT_ACCEPT} onPress={() => void handleAccept()} className="mt-4" />
       <Button
         title={AI_CONSENT_DECLINE}
-        variant="outline"
+        variant="ghost"
         onPress={() => settle(false)}
         className="mt-2"
       />

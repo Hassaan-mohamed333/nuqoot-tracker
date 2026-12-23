@@ -2,13 +2,14 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import * as ImagePicker from 'expo-image-picker';
 import React, { useState } from 'react';
+import { Receipt, Smartphone, Sun, type LucideIcon } from 'lucide-react-native';
 import { ActivityIndicator, Image, Text, View } from 'react-native';
 
 import { useAiConsent } from '@/components/AiConsentGate';
 import { ReportAiButton } from '@/components/Assistant/ReportAiButton';
 import { notify } from '@/lib/alerts';
 import { scanReceipt, type ReceiptScan } from '@/lib/ai';
-import { Amount, Button, Card, Screen } from '@/components/ui';
+import { Amount, Button, Card, Icon, Paper, Screen } from '@/components/ui';
 import { palette } from '@/lib/palette';
 import type { RootStackParamList } from '@/navigation/types';
 import { formatDate } from '@/utils/ledger';
@@ -20,10 +21,10 @@ type Navigation = NativeStackNavigationProp<RootStackParamList>;
  * ثم متابعة في نموذج الحركة. الصورة تُرفع عند الحفظ لا قبله.
  */
 /** نصائح تظهر قبل التصوير. */
-const RECEIPT_TIPS = [
-  'إضاءة كافية وبدون ظلّ على الورقة',
-  'الإيصال كاملاً وبدون ثنيات',
-  'ثبّت الهاتف قبل الالتقاط',
+const RECEIPT_TIPS: { icon: LucideIcon; text: string }[] = [
+  { icon: Sun, text: 'إضاءة كافية وبدون ظلّ على الورقة' },
+  { icon: Receipt, text: 'الإيصال كاملاً وبدون ثنيات' },
+  { icon: Smartphone, text: 'ثبّت الهاتف قبل الالتقاط' },
 ];
 
 export function ScanReceiptScreen() {
@@ -147,27 +148,32 @@ export function ScanReceiptScreen() {
       {imageUri ? (
         <Image
           source={{ uri: imageUri }}
-          className="mt-4 h-64 w-full rounded-[8px]"
+          className="mt-4 h-64 w-full rounded-[8px] border border-rule-strong"
           resizeMode="contain"
         />
       ) : (
         // بدل صفحة فاضية: إطار مرشد وثلاث نصائح تُحسّن القراءة.
-        <Card variant="recess" animate={false} className="mt-4 items-center">
-          <View className="h-52 w-44 items-center justify-center rounded-[8px] border-2 border-dashed border-rule-strong">
-            <Text className="text-center text-sm text-ink-soft">
-              ضع الإيصال داخل الإطار
-            </Text>
-          </View>
-          <View className="mt-5 w-full">
-            {RECEIPT_TIPS.map((tip) => (
-              <Text
-                key={tip}
-                className="mt-1 text-right text-caption text-ink-soft">
-                • {tip}
+        <>
+          <Card variant="recess" animate={false} className="mt-4 items-center">
+            <View className="h-52 w-44 items-center justify-center rounded-[8px] border-2 border-dashed border-rule-strong">
+              <Text className="text-center text-sm text-ink-soft">
+                ضع الإيصال داخل الإطار
               </Text>
+            </View>
+          </Card>
+          <Paper ruled className="mt-4">
+            {RECEIPT_TIPS.map((tip) => (
+              <View
+                key={tip.text}
+                className="min-h-[44px] flex-row items-center gap-3 py-2 pe-5 ps-4">
+                <Icon as={tip.icon} size={20} tone="ink-soft" />
+                <Text className="flex-1 text-right text-caption text-ink-soft">
+                  {tip.text}
+                </Text>
+              </View>
             ))}
-          </View>
-        </Card>
+          </Paper>
+        </>
       )}
 
       {busy ? (
