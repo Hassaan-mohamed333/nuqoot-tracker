@@ -1,10 +1,21 @@
 import type { RouteProp } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Archive, MoreHorizontal, Trash2 } from 'lucide-react-native';
 import React, { useLayoutEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { Button, Card, DateField, Field, RadioRow, Screen } from '@/components/ui';
+import {
+  Button,
+  Card,
+  DateField,
+  Field,
+  Icon,
+  IconButton,
+  RadioRow,
+  Screen,
+  Sheet,
+} from '@/components/ui';
 import { confirmAction, reportError } from '@/lib/alerts';
 import { getEventLinks } from '@/lib/repository';
 import type { RootStackParamList } from '@/navigation/types';
@@ -114,6 +125,7 @@ export function AddEventScreen() {
   const [location, setLocation] = useState(existing?.location ?? '');
   const [notes, setNotes] = useState(existing?.notes ?? '');
   const [saving, setSaving] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const { removing, confirmDelete, confirmArchive } = useEventRemoval();
 
   const sortedContacts = useMemo(
@@ -178,6 +190,7 @@ export function AddEventScreen() {
   }
 
   async function handleRemoval(action: typeof confirmDelete) {
+    setMenuOpen(false);
     if (!existing || saving) return;
     // إلى الجذر لا خطوةً للخلف: ما قبلها دفتر المناسبة التي خرجت.
     if (await action(existing.id, existing.title)) navigation.popToTop();
@@ -201,11 +214,21 @@ export function AddEventScreen() {
           size="lg"
         />
       }>
-      <Text className="mb-4 text-right text-caption text-ink-faint">
-        {editingId
-          ? 'ستُحفظ التعديلات على هذه المناسبة.'
-          : 'ستُسجَّل مناسبة جديدة في الكراسة.'}
-      </Text>
+      <View className="mb-4 flex-row items-center justify-between gap-3">
+        <Text className="min-w-0 flex-1 text-right text-caption text-ink-faint">
+          {editingId
+            ? 'ستُحفظ التعديلات على هذه المناسبة.'
+            : 'ستُسجَّل مناسبة جديدة في الكراسة.'}
+        </Text>
+        {existing ? (
+          <IconButton
+            onPress={() => setMenuOpen(true)}
+            disabled={removing || saving}
+            accessibilityLabel="المزيد من الإجراءات">
+            <Icon as={MoreHorizontal} size={20} />
+          </IconButton>
+        ) : null}
+      </View>
 
       <Field
         label="عنوان المناسبة"
@@ -228,7 +251,7 @@ export function AddEventScreen() {
               accessibilityState={{ selected: isActive }}
               className={`h-11 items-center justify-center rounded-[8px] border px-4 ${
                 isActive
-                  ? 'border-cover-deep bg-cover/40'
+                  ? 'border-cover-deep bg-cover/20'
                   : 'border-rule-strong bg-card'
               }`}>
               <Text
@@ -254,9 +277,11 @@ export function AddEventScreen() {
         صاحب المناسبة (اختياري)
       </Text>
       {hostArchived ? (
-        <Text className="mb-2 text-right text-caption text-ink-soft">
-          {ARCHIVED_MESSAGE}
-        </Text>
+        <Card variant="recess" animate={false} className="mb-2">
+          <Text className="text-right text-caption text-ink-soft">
+            {ARCHIVED_MESSAGE}
+          </Text>
+        </Card>
       ) : null}
       <Card padded={false} animate={false} className="p-2">
         <RadioRow
@@ -296,22 +321,26 @@ export function AddEventScreen() {
         placeholder="أي تفاصيل تخص المناسبة"
       />
 
-      {existing ? (
-        <View className="mt-6 gap-2">
-          <Button
-            title="أرشفة"
-            variant="outline"
-            onPress={() => void handleRemoval(confirmArchive)}
-            disabled={removing || saving}
-          />
-          <Button
-            title="حذف المناسبة"
-            variant="outline"
-            onPress={() => void handleRemoval(confirmDelete)}
-            disabled={removing || saving}
-          />
-        </View>
-      ) : null}
+      <Sheet visible={menuOpen} onClose={() => setMenuOpen(false)} title="إجراءات المناسبة">
+        <Pressable
+          onPress={() => void handleRemoval(confirmArchive)}
+          accessibilityRole="button"
+          className="min-h-[44px] flex-row items-center gap-3 border-b border-rule-strong py-3">
+          <Icon as={Archive} size={20} />
+          <Text className="flex-1 text-right font-sans-semibold text-body text-ink">
+            أرشفة
+          </Text>
+        </Pressable>
+        <Pressable
+          onPress={() => void handleRemoval(confirmDelete)}
+          accessibilityRole="button"
+          className="min-h-[44px] flex-row items-center gap-3 py-3">
+          <Icon as={Trash2} size={20} tone="debit" />
+          <Text className="flex-1 text-right font-sans-semibold text-body text-debit">
+            حذف المناسبة
+          </Text>
+        </Pressable>
+      </Sheet>
     </Screen>
   );
 }
