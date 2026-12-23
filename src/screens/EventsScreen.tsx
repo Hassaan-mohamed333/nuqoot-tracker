@@ -51,10 +51,9 @@ export function EventsScreen() {
           </Text>
           <View className="flex-row items-center gap-2">
             <IconButton
-              variant="primary"
               onPress={() => navigation.navigate('AddEvent')}
               accessibilityLabel="إضافة مناسبة">
-              <Icon as={Plus} size={20} tone="cover-fg" />
+              <Icon as={Plus} size={20} />
             </IconButton>
             <IconButton
               onPress={() => navigation.navigate('JoinEvent')}
@@ -78,8 +77,10 @@ export function EventsScreen() {
                 onPress={() => setTab(item.key)}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: isActive }}
-                className={`h-11 min-w-[44px] items-center justify-center rounded-none border-b-2 ${
-                  isActive ? 'border-cover' : 'border-transparent'
+                className={`min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] border px-4 ${
+                  isActive
+                    ? 'border-cover-deep bg-cover/20'
+                    : 'border-transparent'
                 }`}>
                 <Text
                   className={`text-label font-sans-semibold ${
@@ -101,9 +102,10 @@ export function EventsScreen() {
         keyExtractor={(item) => item.id}
         refreshing={loading}
         onRefresh={() => void refresh()}
-        renderItem={({ item }) => (
+        renderItem={({ item, index }) => (
           <EventCard
             event={item}
+            accentDate={tab === 'upcoming' && index === 0}
             hostName={
               item.host_contact_id
                 ? contactNames.get(item.host_contact_id)
@@ -124,14 +126,14 @@ export function EventsScreen() {
         )}
         ListEmptyComponent={
           <View className="mt-10 items-center">
-            <Text className="text-center text-sm font-sans-semibold text-ink">
+            <Text className="text-center text-sm font-sans-semibold text-ink-faint">
               {tab === 'upcoming'
                 ? 'لا توجد مناسبات قادمة.'
                 : 'لا توجد مناسبات سابقة.'}
             </Text>
             <Button
-              title="إضافة مناسبة"
-              variant="outline"
+              title="مناسبة جديدة"
+              variant="ghost"
               size="sm"
               block={false}
               className="mt-4 self-center"
