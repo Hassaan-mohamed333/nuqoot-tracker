@@ -4,7 +4,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { Button, Field, Screen } from '@/components/ui';
+import { Button, Card, Field, Screen } from '@/components/ui';
 import { isContactPickerSupported, pickDeviceContact } from '@/lib/contactPicker';
 import { reportError } from '@/lib/alerts';
 import { findDuplicateContact, type CreateContactInput } from '@/lib/repository';
@@ -19,6 +19,9 @@ import { useLedger } from '@/store/LedgerProvider';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 type AddContactRoute = RouteProp<RootStackParamList, 'AddContact'>;
+
+/** حقل الرقم من اليسار لليمين. `dir` يفهمه الويب، وليس ضمن أنواع TextInput. */
+const LTR_INPUT = { dir: 'ltr' };
 
 /** اقتراحات سريعة لصلة القرابة، والحقل يظل حراً. */
 const RELATION_SUGGESTIONS = [
@@ -129,12 +132,14 @@ export function AddContactScreen() {
       footer={
         duplicate ? (
           <View className="gap-2">
-            <Text className="text-center text-sm font-sans-semibold text-debit">
-              الاسم ده موجود بالفعل
-            </Text>
-            <Text className="text-center text-caption text-ink-soft">
-              {duplicate.full_name} — {duplicate.phone}
-            </Text>
+            <Card variant="recess" animate={false} className="gap-1">
+              <Text className="text-center text-sm font-sans-semibold text-debit">
+                الاسم ده موجود بالفعل
+              </Text>
+              <Text className="text-center text-caption text-ink-soft">
+                {duplicate.full_name} — {duplicate.phone}
+              </Text>
+            </Card>
             <Button
               title="افتح الملف"
               onPress={() =>
@@ -191,6 +196,8 @@ export function AddContactScreen() {
         placeholder="الاسم كاملاً"
       />
       <Field
+        {...LTR_INPUT}
+        inputClassName="!text-left font-mono text-ink"
         label="رقم الهاتف (اختياري)"
         className="mt-4"
         value={phone}
@@ -218,12 +225,12 @@ export function AddContactScreen() {
             accessibilityState={{ selected: relation === suggestion }}
             className={`h-11 items-center justify-center rounded-[8px] border px-4 ${
               relation === suggestion
-                ? 'border-cover-deep bg-cover/40'
+                ? 'border-cover-deep bg-cover/20'
                 : 'border-rule-strong bg-card'
             }`}>
             <Text
               className={`text-sm font-sans-semibold ${
-                relation === suggestion ? 'text-cover-fg' : 'text-ink-soft'
+                relation === suggestion ? 'text-ink' : 'text-ink-soft'
               }`}>
               {suggestion}
             </Text>
