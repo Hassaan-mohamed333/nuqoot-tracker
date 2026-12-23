@@ -14,6 +14,9 @@ import { formatInviteCode, parseInviteCode } from '@/utils/eventInvite';
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 type JoinRoute = RouteProp<RootStackParamList, 'JoinEvent'>;
 
+/** الكود لاتيني: يُكتب من اليسار لليمين. `dir` يفهمه الويب وليس ضمن أنواع TextInput. */
+const LTR_INPUT = { dir: 'ltr' };
+
 /** الانضمام إلى مناسبة بكود أو رابط دعوة. */
 export function JoinEventScreen() {
   const navigation = useNavigation<Navigation>();
@@ -57,26 +60,26 @@ export function JoinEventScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView
         className="flex-1"
-        contentContainerClassName="flex-grow justify-center p-6">
-        <View className="items-center">
-          <Text className="text-center font-display text-title text-ink">
-            الانضمام إلى مناسبة
-          </Text>
-          <Text className="mt-1 text-center text-caption text-ink-soft">
-            الصق رابط الدعوة أو اكتب الكود الذي وصلك من صاحب المناسبة.
-          </Text>
-        </View>
+        contentContainerClassName="flex-grow justify-center gap-4 p-6"
+        keyboardShouldPersistTaps="handled">
+        <Text className="text-center font-display text-title text-ink">
+          الانضمام إلى مناسبة
+        </Text>
 
         {!available ? (
-          <Card animate={false} className="mt-6">
+          <Card animate={false}>
             <Text className="text-right text-xs text-ink-soft">
               المشاركة تحتاج حساباً متصلاً. سجّل الدخول بحسابك ثم أعد المحاولة.
             </Text>
           </Card>
         ) : null}
 
+        <Text className="text-right text-caption text-ink-faint">
+          الصق رابط الدعوة أو اكتب الكود الذي وصلك من صاحب المناسبة.
+        </Text>
+
         <Field
-          className="mt-6"
+          {...LTR_INPUT}
           label="كود الدعوة أو رابطها"
           value={input}
           onChangeText={(text) => {
@@ -89,10 +92,12 @@ export function JoinEventScreen() {
           returnKeyType="done"
           onSubmitEditing={() => void handleJoin()}
           error={error}
+          inputClassName="font-mono tabular-nums text-ink"
         />
+      </ScrollView>
 
+      <View className="border-t border-rule-strong bg-paper p-4">
         <Button
-          className="mt-4"
           title="انضمام"
           onPress={() => void handleJoin()}
           loading={busy}
@@ -104,7 +109,7 @@ export function JoinEventScreen() {
           }
           size="lg"
         />
-      </ScrollView>
+      </View>
     </KeyboardAvoidingView>
   );
 }
