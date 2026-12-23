@@ -1,7 +1,7 @@
 import type { RouteProp } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Ban, Flag, UserMinus, UserPlus, X } from 'lucide-react-native';
+import { Ban, Flag, MoreHorizontal, UserMinus, UserPlus, X } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -14,7 +14,7 @@ import {
 
 import { useEventLedger } from '@/hooks/useEventLedger';
 import { confirmAction, notify, reportError } from '@/lib/alerts';
-import { Button, Card, CheckRow, Field, Icon } from '@/components/ui';
+import { Avatar, Button, Card, CheckRow, Field, Icon, Paper, Sheet } from '@/components/ui';
 import { palette } from '@/lib/palette';
 import { REPORT_LABEL } from '@/lib/policy';
 import { setEventParticipants } from '@/lib/repository';
@@ -68,6 +68,8 @@ export function EventParticipantsScreen() {
   const [role, setRole] = useState<EventRole | null>(null);
   const [members, setMembers] = useState<EventMember[]>([]);
   const [busyUser, setBusyUser] = useState<string | null>(null);
+  /** العضو الذي تُفتح له ورقة الإجراءات «⋯». */
+  const [actionMember, setActionMember] = useState<EventMember | null>(null);
   const isOwner = canManageEvent(role);
 
   const loadMembers = useCallback(async () => {
@@ -310,38 +312,42 @@ export function EventParticipantsScreen() {
             disabled={guestDraft.trim().length === 0}
             accessibilityRole="button"
             accessibilityLabel="إضافة عضو"
-            className={`h-[52px] w-[52px] items-center justify-center rounded-full ${
+            className={`h-[52px] w-[52px] items-center justify-center rounded-full border ${
               guestDraft.trim().length === 0
-                ? 'bg-recess'
-                : 'border border-cover-deep/70 bg-cover'
+                ? 'border-transparent bg-recess'
+                : 'border-cover-deep bg-cover/20'
             }`}>
             <Icon
               as={UserPlus}
               size={20}
-              tone={guestDraft.trim().length === 0 ? 'ink-faint' : 'cover-fg'}
+              tone={guestDraft.trim().length === 0 ? 'ink-faint' : 'ink'}
             />
           </Pressable>
         </View>
 
         {guests.length > 0 ? (
-          <Card padded={false} animate={false} className="p-2 mt-2">
+          <Paper ruled className="mt-2">
             {guests.map((name) => (
               <View
                 key={name}
-                className="mb-1 flex-row items-center justify-between rounded-none px-3 py-2">
-                <Text className="text-right text-sm text-ink">{name}</Text>
+                className="min-h-[44px] flex-row items-center justify-between gap-3 px-3">
+                <Text
+                  numberOfLines={1}
+                  className="min-w-0 flex-1 text-right text-sm text-ink">
+                  {name}
+                </Text>
                 <Pressable
                   onPress={() =>
                     setGuests((current) => current.filter((g) => g !== name))
                   }
                   accessibilityRole="button"
                   accessibilityLabel={`إزالة ${name}`}
-                  hitSlop={8}>
+                  className="h-[44px] w-[44px] items-center justify-center">
                   <Icon as={X} size={16} tone="ink-soft" />
                 </Pressable>
               </View>
             ))}
-          </Card>
+          </Paper>
         ) : null}
 
         {shared && role !== null && members.length > 0 ? (
@@ -349,61 +355,42 @@ export function EventParticipantsScreen() {
             <Text className="mb-2 mt-6 text-right text-sm font-sans-semibold text-ink">
               أعضاء المناسبة
             </Text>
-            <Card padded={false} animate={false} className="p-2">
+            <Paper ruled>
               {members.map((member) => {
                 const mine = member.user_id === userId;
                 const name = memberName(member);
                 return (
                   <View
                     key={member.user_id}
-                    className="gap-3 flex-row items-center px-3 py-2">
-                    <View className="flex-1">
-                      <Text className="text-right text-sm text-ink">
+                    className="min-h-[56px] flex-row items-center gap-3 px-3 py-2">
+                    <Avatar profileName={member.full_name} size={40} className="bg-recess" />
+                    <View className="min-w-0 flex-1">
+                      <Text
+                        numberOfLines={1}
+                        className="text-right text-sm text-ink">
                         {mine ? `${name} (أنت)` : name}
                       </Text>
-                      <Text className="text-right text-caption text-ink-soft">
+                      <Text
+                        numberOfLines={1}
+                        className="text-right text-caption text-ink-soft">
                         {ROLE_LABELS[member.role]}
                       </Text>
                     </View>
                     {busyUser === member.user_id ? (
                       <ActivityIndicator color={palette.ink} />
                     ) : mine ? null : (
-                      <>
-                        <Pressable
-                          onPress={() =>
-                            void openReport({
-                              eventId: params.eventId,
-                              eventTitle,
-                              memberName: name,
-                            })
-                          }
-                          accessibilityRole="button"
-                          accessibilityLabel={`${REPORT_LABEL}: ${name}`}
-                          hitSlop={8}>
-                          <Icon as={Flag} size={18} tone="ink-soft" />
-                        </Pressable>
-                        <Pressable
-                          onPress={() => void handleBlockMember(member)}
-                          accessibilityRole="button"
-                          accessibilityLabel={`حجب ${name}`}
-                          hitSlop={8}>
-                          <Icon as={Ban} size={18} tone="ink-soft" />
-                        </Pressable>
-                        {isOwner && member.role !== 'owner' ? (
-                          <Pressable
-                            onPress={() => void handleRemoveMember(member)}
-                            accessibilityRole="button"
-                            accessibilityLabel={`إزالة ${name}`}
-                            hitSlop={8}>
-                            <Icon as={UserMinus} size={18} tone="debit" />
-                          </Pressable>
-                        ) : null}
-                      </>
+                      <Pressable
+                        onPress={() => setActionMember(member)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`خيارات ${name}`}
+                        className="h-[44px] w-[44px] items-center justify-center">
+                        <Icon as={MoreHorizontal} size={20} tone="ink-soft" />
+                      </Pressable>
                     )}
                   </View>
                 );
               })}
-            </Card>
+            </Paper>
             <Pressable
               onPress={() =>
                 void openReport({ eventId: params.eventId, eventTitle })
@@ -418,6 +405,55 @@ export function EventParticipantsScreen() {
           </>
         ) : null}
       </ScrollView>
+
+      <Sheet
+        visible={actionMember !== null}
+        onClose={() => setActionMember(null)}
+        title={actionMember ? memberName(actionMember) : undefined}>
+        {actionMember ? (
+          <View className="gap-2">
+            <Button
+              title={REPORT_LABEL}
+              variant="outline"
+              size="sm"
+              icon={<Icon as={Flag} size={20} tone="ink-soft" />}
+              onPress={() => {
+                const member = actionMember;
+                setActionMember(null);
+                void openReport({
+                  eventId: params.eventId,
+                  eventTitle,
+                  memberName: memberName(member),
+                });
+              }}
+            />
+            <Button
+              title="حجب"
+              variant="outline"
+              size="sm"
+              icon={<Icon as={Ban} size={20} tone="ink-soft" />}
+              onPress={() => {
+                const member = actionMember;
+                setActionMember(null);
+                void handleBlockMember(member);
+              }}
+            />
+            {isOwner && actionMember.role !== 'owner' ? (
+              <Button
+                title="إزالة"
+                variant="outline"
+                size="sm"
+                icon={<Icon as={UserMinus} size={20} tone="debit" />}
+                onPress={() => {
+                  const member = actionMember;
+                  setActionMember(null);
+                  void handleRemoveMember(member);
+                }}
+              />
+            ) : null}
+          </View>
+        ) : null}
+      </Sheet>
 
       <View className="absolute inset-x-0 bottom-0 border-t border-rule-strong bg-card p-4 pb-6">
         <Text className="text-right text-caption text-ink-soft">
