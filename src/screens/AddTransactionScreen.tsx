@@ -14,7 +14,6 @@ import {
   Field,
   RadioRow,
   Screen,
-  SegmentedControl,
 } from '@/components/ui';
 import { reportError } from '@/lib/alerts';
 import type { SplitEntry } from '@/lib/repository';
@@ -232,11 +231,32 @@ export function AddTransactionScreen() {
         <Text className="mb-2 text-right font-sans-medium text-label text-ink-soft">
           نوع الحركة
         </Text>
-        <SegmentedControl
-          options={DIRECTION_OPTIONS}
-          value={direction}
-          onChange={setDirection}
-        />
+        <View className="flex-row gap-2">
+          {DIRECTION_OPTIONS.map((option) => {
+            const active = option.value === direction;
+            return (
+              <PressableScale
+                key={option.value}
+                onPress={() => setDirection(option.value)}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={option.label}
+                activeScale={0.97}
+                className={`h-11 flex-1 items-center justify-center rounded-[8px] border ${
+                  active
+                    ? 'border-cover-deep bg-cover/20'
+                    : 'border-rule-strong bg-card'
+                }`}>
+                <Text
+                  className={`text-xs font-sans-semibold ${
+                    active ? 'text-ink' : 'text-ink-soft'
+                  }`}>
+                  {option.label}
+                </Text>
+              </PressableScale>
+            );
+          })}
+        </View>
       </FadeSlideIn>
 
       <FadeSlideIn index={1} className="mt-6">
@@ -293,7 +313,7 @@ export function AddTransactionScreen() {
                   />
                 </View>
               ))}
-              <View className="mt-3 flex-row">
+              <View className="mt-3 flex-row gap-3">
                 <Button
                   title="تعديل القسمة"
                   variant="outline"
@@ -302,7 +322,6 @@ export function AddTransactionScreen() {
                   className="flex-1"
                   onPress={() => setSplitOpen(true)}
                 />
-                <View className="w-3" />
                 <Button
                   title="إلغاء القسمة"
                   variant="outline"
@@ -381,7 +400,7 @@ export function AddTransactionScreen() {
             </View>
           ) : (
             // شرائح تلتفّ على أكثر من سطر بدل قايمة طويلة بأزرار اختيار:
-            // الاسم الطويل يُقطع بسطر، والمحدّد يمتلئ بلون الغلاف.
+            // الاسم الطويل يُقطع بسطر، والمحدّد بتظليل خفيف وحدّ غامق.
             <View className="gap-2 flex-row flex-wrap p-1">
               {sortedContacts.map((contact) => {
                 const selected = contactId === contact.id;
@@ -395,7 +414,7 @@ export function AddTransactionScreen() {
                     activeScale={0.95}
                     className={`h-11 max-w-full flex-row items-center gap-2 rounded-[8px] border px-4 ${
                       selected
-                        ? 'border-cover-deep bg-cover/40'
+                        ? 'border-cover-deep bg-cover/20'
                         : 'border-rule-strong bg-card'
                     }`}>
                     <Text

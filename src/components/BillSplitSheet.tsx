@@ -1,6 +1,6 @@
 import { Check, Plus } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
 import { PressableScale } from '@/components/motion';
 import { Amount, Button, Card, Field, Icon, SegmentedControl, Sheet } from '@/components/ui';
@@ -14,10 +14,8 @@ import {
   type SplitInputs,
   type SplitParticipant,
 } from '@/lib/billSplit';
-import { palette } from '@/lib/palette';
 import { sanitizeLine } from '@/lib/validation';
 import type { Contact } from '@/types';
-import { formatAmount } from '@/utils/ledger';
 import { ME_LABEL } from '@/utils/split';
 
 interface BillSplitSheetProps {
@@ -162,20 +160,25 @@ export function BillSplitSheet({
           return (
             <View
               key={participant.key}
-              className="gap-3 mb-2 flex-row items-center rounded-none border border-rule-strong bg-card p-3">
+              className="flex-row items-center gap-3 border-b border-rule py-1">
               <PressableScale
                 onPress={() => toggle(participant.key)}
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: selected }}
                 accessibilityLabel={participant.name}
                 activeScale={0.95}
-                className={`h-8 w-8 items-center justify-center rounded-full ${
-                  selected ? 'bg-cover' : 'border border-rule-strong bg-card'
-                }`}>
-                {selected ? <Icon as={Check} size={16} tone="cover-fg" /> : null}
+                className="h-11 w-11 items-center justify-center">
+                <View
+                  className={`h-8 w-8 items-center justify-center rounded-full border ${
+                    selected
+                      ? 'border-cover-deep bg-cover/20'
+                      : 'border-rule-strong bg-card'
+                  }`}>
+                  {selected ? <Icon as={Check} size={16} tone="ink" /> : null}
+                </View>
               </PressableScale>
 
-              <Text className="flex-1 text-right text-base text-ink">
+              <Text className="min-w-0 flex-1 text-right text-base text-ink">
                 {participant.name}
                 {participant.isSelf ? (
                   <Text className="text-caption text-ink-faint"> · حصّتك</Text>
@@ -186,28 +189,26 @@ export function BillSplitSheet({
               </Text>
 
               {selected && mode !== 'equal' ? (
-                <View className="w-24 flex-row items-center rounded-field border border-rule-strong bg-recess px-2">
-                  <TextInput
-                    value={inputs[participant.key] ?? ''}
-                    onChangeText={(text) =>
-                      setInputs((current) => ({
-                        ...current,
-                        [participant.key]: text,
-                      }))
-                    }
-                    keyboardType="decimal-pad"
-                    accessibilityLabel={`حصّة ${participant.name}`}
-                    placeholderTextColor={palette.inkFaint}
-                    className="flex-1 py-2 text-center text-sm text-ink"
-                  />
-                  <Text className="text-[11px] text-ink-faint">
-                    {mode === 'percent' ? '%' : currency}
-                  </Text>
-                </View>
+                <Field
+                  value={inputs[participant.key] ?? ''}
+                  onChangeText={(text) =>
+                    setInputs((current) => ({
+                      ...current,
+                      [participant.key]: text,
+                    }))
+                  }
+                  keyboardType="decimal-pad"
+                  accessibilityLabel={`حصّة ${participant.name}`}
+                  className="w-36"
+                  inputClassName="!text-center font-mono text-ink"
+                  trailing={
+                    <Text className="text-[11px] text-ink-faint">
+                      {mode === 'percent' ? '%' : currency}
+                    </Text>
+                  }
+                />
               ) : selected && share ? (
-                <Text className="text-sm font-sans-semibold text-ink">
-                  {formatAmount(share.amount, currency)}
-                </Text>
+                <Amount value={share.amount} currency={currency} tone="ink" />
               ) : null}
             </View>
           );
@@ -231,10 +232,10 @@ export function BillSplitSheet({
           accessibilityRole="button"
           accessibilityLabel="إضافة الاسم إلى القسمة"
           activeScale={0.9}
-          className={`h-11 w-11 items-center justify-center rounded-full bg-cover ${
+          className={`h-11 w-11 items-center justify-center rounded-full border border-rule-strong bg-card ${
             sanitizeLine(guestName).length < 2 ? 'opacity-40' : ''
           }`}>
-          <Icon as={Plus} size={20} tone="cover-fg" />
+          <Icon as={Plus} size={20} tone="ink" />
         </PressableScale>
       </View>
 
@@ -243,12 +244,11 @@ export function BillSplitSheet({
           <Text className="text-right text-caption text-ink-soft">
             مجموع الحصص
           </Text>
-          <Text
-            className={`text-sm font-sans-semibold ${
-              result.valid ? 'text-credit' : 'text-debit'
-            }`}>
-            {formatAmount(result.total, currency)}
-          </Text>
+          <Amount
+            value={result.total}
+            currency={currency}
+            tone={result.valid ? 'credit' : 'debit'}
+          />
         </View>
 
         {mine > 0 ? (
@@ -272,7 +272,7 @@ export function BillSplitSheet({
         )}
       </Card>
 
-      <View className="mt-4 flex-row">
+      <View className="mt-4 flex-row gap-3">
         <Button
           title="تأكيد القسمة"
           onPress={confirm}
@@ -280,7 +280,6 @@ export function BillSplitSheet({
           block={false}
           className="flex-1"
         />
-        <View className="w-3" />
         <Button
           title="إلغاء"
           variant="outline"
