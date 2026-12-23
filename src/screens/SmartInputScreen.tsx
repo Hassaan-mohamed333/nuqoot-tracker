@@ -13,10 +13,9 @@ import { Platform, Pressable, Text, View } from 'react-native';
 import { notify, reportError } from '@/lib/alerts';
 import { smartParse } from '@/lib/ai';
 import { readLocalFile } from '@/lib/files';
-import { Amount, Button, Card, Field, Icon, Screen } from '@/components/ui';
+import { Amount, Button, Card, Field, Icon, Paper, Screen } from '@/components/ui';
 import type { RootStackParamList } from '@/navigation/types';
 import { useLedger } from '@/store/LedgerProvider';
-import { formatAmount } from '@/utils/ledger';
 import { isUsableParse, type ParsedTransaction } from '@/utils/parseTransactionText';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
@@ -228,71 +227,77 @@ export function SmartInputScreen() {
       ) : null}
 
       {result ? (
-        <Card animate={false} className="mt-4">
-          <Text className="text-right text-sm font-sans-semibold text-ink">
+        <View className="mt-4 gap-2">
+          <Text className="text-right text-label font-sans-semibold text-ink">
             ما فهمناه
           </Text>
 
-          <Row
-            label="الشخص"
-            value={
-              matchedContact?.full_name ??
-              (result.contactName
-                ? `${result.contactName} (غير مسجّل)`
-                : '—')
-            }
-          />
-          {result.amount !== null && result.direction ? (
-            <View className="mt-2 flex-row items-center justify-between">
-              <Text className="text-right text-xs text-ink-soft">المبلغ</Text>
-              <Amount
-                value={result.direction === 'OUT' ? result.amount : -result.amount}
-                currency={result.currency ?? 'EGP'}
-                tone={result.direction === 'OUT' ? 'credit' : 'debit'}
-                showSign
+          <Paper ruled>
+            <Row label="المبلغ">
+              {result.amount === null ? (
+                <RowValue value="—" />
+              ) : result.direction ? (
+                <Amount
+                  value={result.direction === 'OUT' ? result.amount : -result.amount}
+                  currency={result.currency ?? 'EGP'}
+                  tone={result.direction === 'OUT' ? 'credit' : 'debit'}
+                  showSign
+                />
+              ) : (
+                // بلا اتجاه لا تُعرف الإشارة، فيبقى المبلغ محايداً.
+                <Amount value={result.amount} currency={result.currency ?? 'EGP'} />
+              )}
+            </Row>
+            <Row label="النوع">
+              <RowValue
+                value={
+                  result.direction === 'OUT'
+                    ? 'دفعت (دائن)'
+                    : result.direction === 'IN'
+                      ? 'استلمت (مدين)'
+                      : '—'
+                }
               />
-            </View>
-          ) : (
-            // بلا اتجاه لا تُعرف الإشارة، فيبقى المبلغ نصّاً محايداً.
-            <Row
-              label="المبلغ"
-              value={
-                result.amount === null
-                  ? '—'
-                  : formatAmount(result.amount, result.currency ?? 'EGP')
-              }
-            />
-          )}
-          <Row
-            label="النوع"
-            value={
-              result.direction === 'OUT'
-                ? 'دفعت (دائن)'
-                : result.direction === 'IN'
-                  ? 'استلمت (مدين)'
-                  : '—'
-            }
-          />
-          <Row label="الملاحظة" value={result.note ?? '—'} />
+            </Row>
+            <Row label="الشخص">
+              <RowValue
+                value={
+                  matchedContact?.full_name ??
+                  (result.contactName
+                    ? `${result.contactName} (غير مسجّل)`
+                    : '—')
+                }
+              />
+            </Row>
+            <Row label="الملاحظة">
+              <RowValue value={result.note ?? '—'} />
+            </Row>
+          </Paper>
 
           {result.contactName && !matchedContact ? (
-            <Text className="mt-2 text-right text-caption text-ink-soft">
+            <Text className="text-right text-caption text-ink-soft">
               لا توجد جهة اتصال بهذا الاسم — ستحتاج لاختيارها أو إضافتها.
             </Text>
           ) : null}
-        </Card>
+        </View>
       ) : null}
     </Screen>
   );
 }
 
-function Row({ label, value }: { label: string; value: string }) {
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <View className="mt-2 flex-row items-center justify-between">
-      <Text className="text-right text-xs text-ink-soft">{label}</Text>
-      <Text className="text-right text-sm font-sans-semibold text-ink">
-        {value}
-      </Text>
+    <View className="min-h-[44px] flex-row items-center justify-between gap-3 px-4 py-2">
+      <Text className="text-right text-caption text-ink-soft">{label}</Text>
+      {children}
     </View>
+  );
+}
+
+function RowValue({ value }: { value: string }) {
+  return (
+    <Text className="min-w-0 shrink text-right text-label font-sans-semibold text-ink">
+      {value}
+    </Text>
   );
 }
