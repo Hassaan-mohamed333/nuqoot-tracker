@@ -334,16 +334,18 @@ export function EventLedgerScreen() {
           {event.location ? ` · ${event.location}` : ''}
         </Text>
 
-        <View className="mt-3 flex-row items-center gap-2 border-y border-rule-strong py-2">
-          <Text numberOfLines={1} className="shrink text-caption text-ink-soft">
-            إجمالي المناسبة
-          </Text>
-          <Amount value={breakdown.total} currency={currency} />
-          <Text className="text-caption text-ink-faint">·</Text>
-          <Text numberOfLines={1} className="text-caption text-ink-soft">
-            <Text className="font-mono tabular-nums">{participants.length}</Text> مشارك
-          </Text>
-        </View>
+        <Card variant="surface" padded={false} animate={false} className="mt-3">
+          <View className="flex-row items-center gap-2 p-3">
+            <Text numberOfLines={1} className="shrink text-caption text-ink-soft">
+              إجمالي المناسبة
+            </Text>
+            <Amount value={breakdown.total} currency={currency} />
+            <Text className="text-caption text-ink-faint">·</Text>
+            <Text numberOfLines={1} className="text-caption text-ink-soft">
+              <Text className="font-mono tabular-nums">{participants.length}</Text> مشارك
+            </Text>
+          </View>
+        </Card>
 
         <View className="mt-4 flex-row gap-2">
           <Button
@@ -421,7 +423,7 @@ export function EventLedgerScreen() {
             </Text>
             <Button
               title="تحديد المشاركين"
-              variant="primary"
+              variant="outline"
               size="sm"
               block={false}
               className="mt-3"
