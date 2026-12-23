@@ -2737,7 +2737,7 @@
       "files": [
         "DESIGN.md",
         "PROJECT.md",
-        "docs/pre-upload-check.md"
+        "docs/pre-upload-check.md", "src/components/ui/Selection.tsx", "src/components/Assistant/AssistantModal.tsx"
       ],
       "parallel_with": [],
       "depends_on": [
