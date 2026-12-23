@@ -87,7 +87,7 @@ export function RadioRow({
         className={`h-5 w-5 items-center justify-center rounded-full border-2 ${
           selected ? 'border-cover-deep' : 'border-rule-strong'
         }`}>
-        {selected ? <View className="h-2.5 w-2.5 rounded-full bg-cover" /> : null}
+        {selected ? <View className="h-2.5 w-2.5 rounded-full bg-ink" /> : null}
       </View>
       <View className="flex-1">
         <Text className="text-right text-body font-sans-semibold text-ink">

@@ -93,7 +93,7 @@ npm run export:web       # تصدير الويب إلى dist
 | plugins في `app.json` | `expo-splash-screen`, `expo-image-picker`, `expo-contacts`, `expo-audio`, `expo-web-browser`, `expo-font`, `expo-secure-store` |
 | الجهات | منتقي النظام (`contactPicker.ts`) دون إذن جهات الاتصال؛ `expo-contacts` يبقى في الاعتماديات |
 | الإعداد | `app.config.js` يقرأ `app.json` ويضيف `baseUrl` من `EXPO_BASE_URL`؛ أي plugin يُضاف في `app.json` |
-| اللوحة (T07 اكتملت) | غلاف `#FDDB01`، ورق `#FAF4E6`، حبر `#1C1A17`؛ المصدر `global.css` و`src/lib/palette.ts`، وشارة الشعار تقرأ منها |
+| اللوحة (T07، وحُدِّثت في T68) | غلاف `#FDDB01`، ورق `#FAF4E6` (الأرضية الكريمية)، بطاقة `#FFFDF7`، حبر `#1C1A17`؛ المصدر `global.css` و`src/lib/palette.ts`، وشارة الشعار تقرأ منها. الأصفر علامة في أربعة مواضع فقط (`DESIGN.md` القاعدة ٢) |
 
 قرارات مفتوحة تنتظر صاحب التطبيق (حسب الخطة): T24 حذف مناسبة عليها مصاريف، T29 حفظ «أنا» تلقائيًا، T32 الزر المركزي، T41 الدخول كضيف، T42 استضافة الويب.
 
@@ -103,6 +103,7 @@ npm run export:web       # تصدير الويب إلى dist
 
 بناء الإنتاج: `eas.json` بثلاث بيئات، و`scripts/check-build-env.js` بيفشّل بناء production لو مفاتيح Supabase ناقصة؛ `eas login`/`eas init` وبناء AAB لسه ما اتعملوش. جدول `ai_reports` (بلاغات ردود الذكاء الاصطناعي) متكتوب في `supabase/schema.sql` ولسه ما اتطبّقش على القاعدة.
 المنتظرة قرار صاحب التطبيق: T24 وT29 وT32 وT41 وT42.
+آخر ما تمّ: خطة التصميم (T68–T87): الورق والعلامة الواحدة ثم إعادة تنسيق كل الشاشات (الرئيسية، الجهات، ملف الجهة، المناسبات، الدفتر، المشاركون، الأعضاء، الانضمام، حركة جديدة، المصروف الجماعي، الإدخال الذكي، الإيصال، الملف الشخصي، الدخول، الأرشيف، المساعد)، وT87 فحص الإقفال وتحديث `DESIGN.md` و`docs/pre-upload-check.md`. السكرين شوت على الشاشات لسه على صاحب التطبيق.
 الفرع `plan/store-ready` محلي، لم يُدفع إلى `origin`.
 المصدر الدقيق للحالة: `node scripts/plan-run.mjs --status`.
 

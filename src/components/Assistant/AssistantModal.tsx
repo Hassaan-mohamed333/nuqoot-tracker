@@ -143,7 +143,7 @@ export function AssistantModal({
               accessibilityLabel="إرسال"
               accessibilityState={{ disabled: sendDisabled }}
               activeScale={0.9}
-              className={`h-[44px] w-[44px] items-center justify-center rounded-full bg-cover/100 ${
+              className={`h-[44px] w-[44px] items-center justify-center rounded-full border border-cover-deep bg-cover/40 ${
                 sendDisabled ? 'opacity-40' : ''
               }`}>
               <Icon as={Send} size={20} tone="cover-fg" />
