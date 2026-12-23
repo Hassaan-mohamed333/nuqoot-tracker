@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Text } from 'react-native';
+import { ActivityIndicator, Text } from 'react-native';
 
-import { Button } from '@/components/ui';
+import { PressableScale } from '@/components/motion';
 import type { AiReportSurface } from '@/lib/aiReports';
 import { reportError } from '@/lib/alerts';
+import { palette } from '@/lib/palette';
 import { reportAiResponse } from '@/lib/repository';
 
 /**
@@ -45,13 +46,21 @@ export function ReportAiButton({
   }
 
   return (
-    <Button
-      title="أبلغ عن ردّ غير مناسب"
-      variant="ghost"
-      size="sm"
-      block={false}
-      loading={sending}
-      onPress={() => void handlePress()}
-    />
+    <PressableScale
+      onPress={sending ? undefined : () => void handlePress()}
+      disabled={sending}
+      accessibilityRole="button"
+      accessibilityLabel="أبلغ عن ردّ غير مناسب"
+      accessibilityState={{ disabled: sending, busy: sending }}
+      activeScale={0.955}
+      className="mt-2 min-h-[44px] items-center justify-center self-start rounded-[8px] border border-rule-strong px-4 py-2">
+      {sending ? (
+        <ActivityIndicator size="small" color={palette.ink} />
+      ) : (
+        <Text className="text-center text-caption font-sans-semibold text-ink">
+          أبلغ عن ردّ غير مناسب
+        </Text>
+      )}
+    </PressableScale>
   );
 }

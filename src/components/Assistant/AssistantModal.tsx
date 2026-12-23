@@ -11,6 +11,7 @@ import {
 
 import { useAiConsent } from '@/components/AiConsentGate';
 import { ReportAiButton } from '@/components/Assistant/ReportAiButton';
+import { PressableScale } from '@/components/motion';
 import { Button, Card, Field, Icon, IconButton, Sheet } from '@/components/ui';
 import type { AppAssistant, AssistantMessage } from '@/hooks/useAppAssistant';
 import { palette } from '@/lib/palette';
@@ -48,6 +49,8 @@ export function AssistantModal({
     );
     return () => clearTimeout(timer);
   }, [messages.length, pending, visible]);
+
+  const sendDisabled = loading || draft.trim().length === 0;
 
   async function handleSend() {
     const text = draft;
@@ -133,13 +136,18 @@ export function AssistantModal({
           onSubmitEditing={() => void handleSend()}
           accessibilityLabel="رسالة إلى المساعد"
           trailing={
-            <IconButton
-              onPress={() => void handleSend()}
-              disabled={loading || draft.trim().length === 0}
+            <PressableScale
+              onPress={sendDisabled ? undefined : () => void handleSend()}
+              disabled={sendDisabled}
+              accessibilityRole="button"
               accessibilityLabel="إرسال"
-              variant="primary">
+              accessibilityState={{ disabled: sendDisabled }}
+              activeScale={0.9}
+              className={`h-[44px] w-[44px] items-center justify-center rounded-full bg-cover/100 ${
+                sendDisabled ? 'opacity-40' : ''
+              }`}>
               <Icon as={Send} size={20} tone="cover-fg" />
-            </IconButton>
+            </PressableScale>
           }
         />
       </KeyboardAvoidingView>
@@ -158,10 +166,10 @@ function MessageRow({ message }: { message: AssistantMessage }) {
       // في التخطيط العربي تُعرض رسائل المستخدم على اليسار والواردة على
       // اليمين حيث تبدأ القراءة — عكس الإنجليزية. `self-end` في حاوية
       // RTL هو اليسار، فالاتجاه يتبع اللغة تلقائياً بلا شرط منفصل.
-      className={`mt-2 max-w-[85%] rounded-[8px] px-3 py-2 ${
+      className={`mt-2 max-w-[85%] rounded-sheet border border-rule-strong px-3 py-2 ${
         isUser
           ? 'self-end bg-recess'
-          : 'self-start border border-rule-strong bg-card'
+          : 'self-start bg-card'
       }`}>
       <Text className="text-right text-body text-ink">
         {message.text}
