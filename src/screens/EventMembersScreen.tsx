@@ -4,14 +4,21 @@ import { UserMinus } from 'lucide-react-native';
 import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
-  Pressable,
   RefreshControl,
   ScrollView,
   Text,
   View,
 } from 'react-native';
 
-import { Avatar, Button, Card, Icon, SegmentedControl } from '@/components/ui';
+import {
+  Avatar,
+  Button,
+  Card,
+  Icon,
+  IconButton,
+  Paper,
+  SegmentedControl,
+} from '@/components/ui';
 import { confirmAction, notify, reportError } from '@/lib/alerts';
 import { inviteBaseUrl } from '@/lib/appLinks';
 import { palette } from '@/lib/palette';
@@ -213,19 +220,23 @@ export function EventMembersScreen() {
       <Text className="mb-2 text-right text-sm font-sans-semibold text-ink">
         الأعضاء ({members.length})
       </Text>
-      <Card padded={false} animate={false} className="p-2">
+      <Paper ruled>
         {members.map((member) => {
           const mine = member.user_id === userId;
           const name = member.full_name?.trim() || 'عضو';
           return (
-            <View key={member.user_id} className="px-2 py-2">
-              <View className="gap-3 flex-row items-center">
+            <View key={member.user_id} className="px-4 py-3">
+              <View className="flex-row items-center gap-3">
                 <Avatar profileName={name} size={40} />
-                <View className="flex-1">
-                  <Text className="text-right text-sm font-sans-semibold text-ink">
+                <View className="min-w-0 flex-1">
+                  <Text
+                    numberOfLines={1}
+                    className="text-right text-sm font-sans-semibold text-ink">
                     {mine ? `${name} (أنت)` : name}
                   </Text>
-                  <Text className="text-right text-caption text-ink-soft">
+                  <Text
+                    className="text-right text-caption text-ink-soft"
+                    style={{ lineHeight: 20 }}>
                     {ROLE_LABELS[member.role]} · {ROLE_HINTS[member.role]}
                   </Text>
                 </View>
@@ -233,13 +244,11 @@ export function EventMembersScreen() {
                 {busyUser === member.user_id ? (
                   <ActivityIndicator color={palette.ink} />
                 ) : isOwner && member.role !== 'owner' ? (
-                  <Pressable
+                  <IconButton
                     onPress={() => void handleRemove(member, false)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`إزالة ${name}`}
-                    hitSlop={8}>
+                    accessibilityLabel={`إزالة ${name}`}>
                     <Icon as={UserMinus} size={20} tone="debit" />
-                  </Pressable>
+                  </IconButton>
                 ) : null}
               </View>
 
@@ -254,7 +263,7 @@ export function EventMembersScreen() {
             </View>
           );
         })}
-      </Card>
+      </Paper>
 
       {!isOwner && role ? (
         <Button
@@ -295,25 +304,39 @@ export function EventMembersScreen() {
 
           {inviteCode && link ? (
             <Card variant="recess" animate={false} className="mt-4">
-              <Text className="text-center text-caption text-ink-soft">
+              <Text
+                className="text-center text-caption text-ink-soft"
+                style={{ lineHeight: 20 }}>
                 كود الدعوة
               </Text>
               <Text
                 selectable
-                className="mt-1 text-center font-display text-title tracking-widest text-ink">
+                className="mt-1 text-center font-mono text-title tracking-widest text-ink"
+                style={{
+                  writingDirection: 'ltr',
+                  fontVariant: ['tabular-nums'],
+                  lineHeight: 32,
+                }}>
                 {formatInviteCode(inviteCode)}
               </Text>
-              <Text selectable className="mt-2 text-center text-caption text-ink-soft">
+              <Text
+                selectable
+                className="mt-2 text-center font-mono-regular text-caption text-ink-soft"
+                style={{
+                  writingDirection: 'ltr',
+                  fontVariant: ['tabular-nums'],
+                  lineHeight: 20,
+                }}>
                 {link}
               </Text>
 
-              <View className="mt-3 flex-row justify-center">
+              <View className="mt-3 flex-row justify-center gap-2">
                 <Button
                   title="مشاركة"
                   size="sm"
+                  variant="outline"
                   onPress={() => void handleShare()}
                 />
-                <View className="w-2" />
                 <Button
                   title="نسخ الكود"
                   size="sm"
@@ -321,7 +344,9 @@ export function EventMembersScreen() {
                   onPress={() => void handleCopyCode()}
                 />
               </View>
-              <Text className="mt-3 text-center text-[11px] text-ink-faint">
+              <Text
+                className="mt-3 text-center text-caption text-ink-faint"
+                style={{ lineHeight: 20 }}>
                 لا يُعرض الكود مرة أخرى بعد إغلاق هذه الشاشة.
               </Text>
             </Card>
