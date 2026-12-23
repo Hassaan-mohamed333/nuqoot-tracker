@@ -6,18 +6,23 @@ import {
 } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
-import { BalanceBar, FadeSlideIn } from '@/components/motion';
 import {
+  AnimatedCheck,
+  BalanceBar,
+  FadeSlideIn,
+  PressableScale,
+} from '@/components/motion';
+import {
+  Amount,
+  Avatar,
   Button,
   Card,
-  Amount,
-  CheckRow,
   Field,
+  Paper,
   RadioRow,
   Screen,
-  SegmentedControl,
 } from '@/components/ui';
 import { reportError } from '@/lib/alerts';
 import { palette } from '@/lib/palette';
@@ -28,7 +33,7 @@ import type { RootStackParamList } from '@/navigation/types';
 import { useAuth } from '@/store/AuthProvider';
 import { useLedger } from '@/store/LedgerProvider';
 import type { EventParticipant, SplitMode } from '@/types';
-import { DEFAULT_CURRENCY, formatAmount } from '@/utils/ledger';
+import { DEFAULT_CURRENCY } from '@/utils/ledger';
 import { participantName, sharesMatchAmount, splitEqually } from '@/utils/split';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
@@ -345,59 +350,93 @@ export function AddSharedExpenseScreen() {
             <Text className="mb-2 text-right font-sans-medium text-label text-ink-soft">
               طريقة القسمة
             </Text>
-            <SegmentedControl
-              options={SPLIT_MODES}
-              value={mode}
-              onChange={changeMode}
-            />
+            <View className="gap-2 flex-row">
+              {SPLIT_MODES.map((item) => {
+                const isActive = mode === item.value;
+                return (
+                  <Pressable
+                    key={item.value}
+                    onPress={() => changeMode(item.value)}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: isActive }}
+                    accessibilityLabel={item.label}
+                    className={`h-11 flex-1 items-center justify-center rounded-[8px] border px-4 ${
+                      isActive
+                        ? 'border-cover-deep bg-cover/20'
+                        : 'border-rule-strong bg-card'
+                    }`}>
+                    <Text
+                      className={`text-sm font-sans-semibold ${
+                        isActive ? 'text-cover-fg' : 'text-ink-soft'
+                      }`}>
+                      {item.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
           </FadeSlideIn>
 
           <FadeSlideIn index={4} className="mt-6">
             <Text className="mb-2 text-right font-sans-medium text-label text-ink-soft">
               على من تُقسم؟
             </Text>
-            <Card
-              variant="recess"
-              padded={false}
-              animate={false}
-              className="p-2">
+            <Paper ruled>
               {participants.map((row) => {
                 const included = includedKeys.has(row.id);
                 const share = shareByParticipant.get(row.id);
+                const name = nameOf(row);
 
                 return (
-                  <CheckRow
+                  <PressableScale
                     key={row.id}
-                    label={nameOf(row)}
-                    checked={included}
-                    onToggle={() => toggleIncluded(row.id)}
-                    trailing={
-                      included && mode === 'custom' ? (
-                        <Field
-                          {...LTR_INPUT}
-                          accessibilityLabel={`حصة ${nameOf(row)}`}
-                          value={customShares[row.id] ?? ''}
-                          onChangeText={(value) =>
-                            setCustomShares((current) => ({
-                              ...current,
-                              [row.id]: value,
-                            }))
-                          }
-                          keyboardType="decimal-pad"
-                          placeholder="0"
-                          className="w-36"
-                          inputClassName="min-w-0 !text-left font-mono !text-amount-lg text-ink"
-                        />
-                      ) : included && share !== undefined ? (
-                        <Text className="text-body font-sans-semibold text-ink">
-                          {formatAmount(share, DEFAULT_CURRENCY)}
-                        </Text>
-                      ) : null
-                    }
-                  />
+                    onPress={() => toggleIncluded(row.id)}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: included }}
+                    accessibilityLabel={name}
+                    activeScale={0.985}
+                    className={`min-h-[56px] flex-row items-center gap-3 px-3 py-2 ${
+                      included ? 'bg-cover/10' : 'bg-transparent'
+                    }`}>
+                    <AnimatedCheck
+                      checked={included}
+                      activeColor={palette.cover}
+                      inactiveColor={palette.ruleStrong}
+                      markColor={palette.onCover}
+                    />
+                    <Avatar profileName={name} size={40} className="bg-recess" />
+                    <Text
+                      numberOfLines={1}
+                      className="min-w-0 flex-1 text-right text-body font-sans-semibold text-ink">
+                      {name}
+                    </Text>
+                    {included && mode === 'custom' ? (
+                      <Field
+                        {...LTR_INPUT}
+                        accessibilityLabel={`حصة ${name}`}
+                        value={customShares[row.id] ?? ''}
+                        onChangeText={(value) =>
+                          setCustomShares((current) => ({
+                            ...current,
+                            [row.id]: value,
+                          }))
+                        }
+                        keyboardType="decimal-pad"
+                        placeholder="0"
+                        className="w-32"
+                        inputClassName="min-w-0 !text-left font-mono !text-amount text-ink"
+                      />
+                    ) : included && share !== undefined ? (
+                      <Amount
+                        value={share}
+                        currency={DEFAULT_CURRENCY}
+                        size="sm"
+                      />
+                    ) : null}
+                  </PressableScale>
                 );
               })}
-            </Card>
+            </Paper>
 
             {includedList.length === 0 ? (
               <Text className="mt-2 text-right text-caption text-debit">
@@ -421,14 +460,14 @@ export function AddSharedExpenseScreen() {
                   <Amount
                     value={sharesTotal}
                     currency={DEFAULT_CURRENCY}
-                    tone={sharesValid ? 'ink-soft' : 'debit'}
+                    tone={sharesValid ? 'credit' : 'debit'}
                     size="sm"
                   />{' '}
                   من{' '}
                   <Amount
                     value={parsedAmount}
                     currency={DEFAULT_CURRENCY}
-                    tone={sharesValid ? 'ink-soft' : 'debit'}
+                    tone={sharesValid ? 'credit' : 'debit'}
                     size="sm"
                   />
                   {sharesValid ? '' : ' — يجب أن يتطابقا.'}
