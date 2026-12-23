@@ -3,8 +3,9 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
-import { Amount, Button, Card, Paper, Screen, SectionTitle, Stamp } from '@/components/ui';
-import { confirmAction, reportError } from '@/lib/alerts';
+import { PressableScale } from '@/components/motion';
+import { Amount, Button, Dialog, Paper, Screen, SectionTitle, Stamp } from '@/components/ui';
+import { reportError } from '@/lib/alerts';
 import { palette } from '@/lib/palette';
 import type { RootStackParamList } from '@/navigation/types';
 import { useLedger } from '@/store/LedgerProvider';
@@ -37,6 +38,11 @@ export function ArchiveScreen() {
   } = useLedger();
 
   const [busy, setBusy] = useState<string | null>(null);
+  // الحذف النهائي يمرّ بحوار تأكيد: ما يُحذف ونصّ التحذير ودالة التنفيذ.
+  const [pendingPurge, setPendingPurge] = useState<{
+    message: string;
+    run: () => Promise<void>;
+  } | null>(null);
 
   const contactNames = useMemo(
     () => new Map(contacts.map((contact) => [contact.id, contact.full_name])),
@@ -71,25 +77,22 @@ export function ArchiveScreen() {
   }
 
   async function purgeTransaction(row: Transaction) {
-    const approved = await confirmAction({
-      title: 'حذف نهائي',
+    setPendingPurge({
       message: `ستُحذف حركة بمبلغ ${formatAmount(
         row.amount,
         row.currency,
       )} نهائياً. لا يمكن التراجع بعدها.`,
-      confirmLabel: 'حذف نهائي',
-      destructive: true,
+      run: async () => {
+        setBusy(row.id);
+        try {
+          await removeTransaction(row.id);
+        } catch (error) {
+          reportError('تعذّر الحذف', error);
+        } finally {
+          setBusy(null);
+        }
+      },
     });
-    if (!approved) return;
-
-    setBusy(row.id);
-    try {
-      await removeTransaction(row.id);
-    } catch (error) {
-      reportError('تعذّر الحذف', error);
-    } finally {
-      setBusy(null);
-    }
   }
 
   async function restoreContact(contact: Contact) {
@@ -111,25 +114,28 @@ export function ArchiveScreen() {
       (row) => row.contact_id === contact.id,
     ).length;
 
-    const approved = await confirmAction({
-      title: 'حذف نهائي',
+    setPendingPurge({
       message:
         count > 0
           ? `سيُحذف ${contact.full_name} نهائياً، ومعه ${count} حركة مسجّلة في دفتره. لا يمكن التراجع بعدها.`
           : `سيُحذف ${contact.full_name} نهائياً. لا يمكن التراجع بعدها.`,
-      confirmLabel: 'حذف نهائي',
-      destructive: true,
+      run: async () => {
+        setBusy(contact.id);
+        try {
+          await removeContact(contact.id);
+        } catch (error) {
+          reportError('تعذّر الحذف', error);
+        } finally {
+          setBusy(null);
+        }
+      },
     });
-    if (!approved) return;
+  }
 
-    setBusy(contact.id);
-    try {
-      await removeContact(contact.id);
-    } catch (error) {
-      reportError('تعذّر الحذف', error);
-    } finally {
-      setBusy(null);
-    }
+  function confirmPurge() {
+    const pending = pendingPurge;
+    setPendingPurge(null);
+    if (pending) void pending.run();
   }
 
   if (loading && isEmpty) {
@@ -158,11 +164,8 @@ export function ArchiveScreen() {
     return (
       <Screen scroll={false}>
         <View className="flex-1 items-center justify-center px-6">
-          <Text className="text-center font-display text-title text-ink">
-            الأرشيف فارغ
-          </Text>
-          <Text className="mt-2 text-center text-sm text-ink-soft">
-            ما تحذفه من الدفتر يظهر هنا، ويمكنك استعادته في أي وقت.
+          <Text className="text-center text-body text-ink-faint">
+            {'الأرشيف فارغ\nما تحذفه من الدفتر يظهر هنا، ويمكنك استعادته في أي وقت.'}
           </Text>
           {backButton}
         </View>
@@ -172,12 +175,11 @@ export function ArchiveScreen() {
 
   return (
     <Screen>
-      <Card variant="recess" animate={false} className="mb-4">
-        <Text className="text-right text-xs text-ink-soft">
-          العناصر هنا خارج كل الأرصدة والإجماليات. استعدها لتعود، أو احذفها
-          نهائياً — والحذف النهائي لا تراجع عنه.
-        </Text>
-      </Card>
+      <Text className="text-right font-display text-title text-ink">الأرشيف</Text>
+      <Text className="mb-4 mt-1 text-right text-caption text-ink-soft">
+        العناصر هنا خارج كل الأرصدة والإجماليات. استعدها لتعود، أو احذفها
+        نهائياً — والحذف النهائي لا تراجع عنه.
+      </Text>
 
       {archivedContacts.length > 0 ? (
         <>
@@ -213,10 +215,7 @@ export function ArchiveScreen() {
                 key={row.id}
                 lead={row.direction === 'IN' ? 'استلمت' : 'دفعت'}
                 amount={{ value: row.amount, currency: row.currency }}
-                title={`${row.direction === 'IN' ? 'استلمت' : 'دفعت'} ${formatAmount(
-                  row.amount,
-                  row.currency,
-                )}`}
+                title={`${row.direction === 'IN' ? 'استلمت' : 'دفعت'} ${row.amount} ${row.currency}`}
                 subtitle={`${contactNames.get(row.contact_id) ?? 'بلا صاحب'} · ${formatDate(
                   row.occurred_at,
                 )}`}
@@ -257,6 +256,28 @@ export function ArchiveScreen() {
       ) : null}
 
       {backButton}
+
+      <Dialog
+        visible={pendingPurge !== null}
+        onClose={() => setPendingPurge(null)}
+        title="حذف نهائي"
+        message={pendingPurge?.message}>
+        <View className="gap-2">
+          <PressableScale
+            onPress={confirmPurge}
+            accessibilityRole="button"
+            accessibilityLabel="حذف نهائي"
+            className="min-h-[44px] items-center justify-center rounded-[8px] border border-debit px-4 py-2">
+            <Text className="text-center font-sans-semibold text-xs text-debit">حذف نهائي</Text>
+          </PressableScale>
+          <Button
+            title="إلغاء"
+            variant="outline"
+            size="sm"
+            onPress={() => setPendingPurge(null)}
+          />
+        </View>
+      </Dialog>
     </Screen>
   );
 }
