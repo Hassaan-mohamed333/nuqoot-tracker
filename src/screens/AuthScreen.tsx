@@ -9,12 +9,14 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Eye, EyeOff } from 'lucide-react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { BrandLogo } from '@/components/brand/BrandLogo';
+import { BrandFace, BrandLogo } from '@/components/brand/BrandLogo';
+import { PressableScale } from '@/components/motion';
 import { notify, reportError } from '@/lib/alerts';
 import { APP_NAME } from '@/lib/brand';
-import { Button, Card, Field, SegmentedControl } from '@/components/ui';
+import { Button, Card, Field, Icon, SegmentedControl } from '@/components/ui';
 import { GOOGLE_LOGO } from '@/lib/palette';
 import { SUPABASE_CONFIG_MESSAGES } from '@/lib/supabase';
 import { userMessage } from '@/lib/supabaseError';
@@ -126,7 +128,7 @@ function ForgotPasswordView({ onBack }: { onBack: () => void }) {
       <Pressable
         onPress={onBack}
         accessibilityRole="button"
-        className="mt-5 items-center py-2">
+        className="mt-5 min-h-[44px] items-center justify-center py-2">
         <Text className="text-sm font-sans-semibold text-ink-soft">
           العودة لتسجيل الدخول
         </Text>
@@ -191,7 +193,7 @@ function NewPasswordView() {
       <Pressable
         onPress={() => void signOut()}
         accessibilityRole="button"
-        className="mt-5 items-center py-2">
+        className="mt-5 min-h-[44px] items-center justify-center py-2">
         <Text className="text-sm font-sans-semibold text-ink-soft">إلغاء</Text>
       </Pressable>
     </RecoveryShell>
@@ -240,6 +242,7 @@ export function AuthScreen() {
   const [forgot, setForgot] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   // يُعرض داخل الصفحة: أوثق من حوار المتصفّح الذي قد يُحجب.
   const [formError, setFormError] = useState<string | null>(null);
@@ -323,19 +326,14 @@ export function AuthScreen() {
           className="flex-1"
           contentContainerClassName="flex-grow justify-center p-6">
           <View className="items-center">
-            <BrandLogo width={220} label={APP_NAME} />
-            <Text className="mt-3 text-center text-caption text-ink-soft">
+            <BrandFace height={72} />
+            <Text className="mt-3 text-center font-display text-display text-ink">
+              {APP_NAME}
+            </Text>
+            <Text className="mt-1 text-center text-caption text-ink-soft">
               سجّل الدخول لحفظ نقوطك وواجباتك ومزامنتها بين أجهزتك.
             </Text>
           </View>
-
-          {formError ? (
-            <Card variant="recess" animate={false} className="mt-6">
-              <Text className="text-right text-xs text-debit">
-                {formError}
-              </Text>
-            </Card>
-          ) : null}
 
           {configIssue ? (
             <Card variant="recess" animate={false} className="mt-6">
@@ -391,8 +389,21 @@ export function AuthScreen() {
             label="كلمة المرور"
             value={password}
             onChangeText={setPassword}
-            secureTextEntry
+            secureTextEntry={!showPassword}
             autoCapitalize="none"
+            error={formError}
+            trailing={
+              <PressableScale
+                onPress={() => setShowPassword((shown) => !shown)}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'
+                }
+                activeScale={0.9}
+                className="h-[44px] w-[44px] items-center justify-center">
+                <Icon as={showPassword ? EyeOff : Eye} size={20} tone="ink-soft" />
+              </PressableScale>
+            }
             autoComplete={mode === 'signUp' ? 'new-password' : 'current-password'}
             placeholder={
               mode === 'signUp'
@@ -406,7 +417,7 @@ export function AuthScreen() {
               onPress={() => setForgot(true)}
               disabled={blocked}
               accessibilityRole="button"
-              className="mt-2 self-end py-1">
+              className="mt-2 min-h-[44px] justify-center self-end px-2">
               <Text className="text-xs font-sans-semibold text-ink-soft">
                 نسيت كلمة المرور؟
               </Text>
@@ -453,9 +464,9 @@ export function AuthScreen() {
             className="mt-6"
           />
 
-          <View className="my-5 flex-row items-center">
+          <View className="my-5 flex-row items-center gap-3">
             <View className="h-px flex-1 bg-rule/60" />
-            <Text className="mx-3 text-xs text-ink-faint">أو</Text>
+            <Text className="text-xs text-ink-faint">أو</Text>
             <View className="h-px flex-1 bg-rule/60" />
           </View>
 

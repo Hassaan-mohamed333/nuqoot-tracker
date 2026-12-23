@@ -2,10 +2,10 @@ import { Fingerprint } from 'lucide-react-native';
 import React from 'react';
 import { ActivityIndicator, Modal, Text, View } from 'react-native';
 
-import { PressableScale } from '@/components/motion';
-import { AppLogo } from '@/components/brand/AppLogo';
+import { BrandFace } from '@/components/brand/BrandLogo';
 import type { BiometricLock } from '@/hooks/useBiometricLock';
 import { APP_NAME } from '@/lib/brand';
+import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { palette } from '@/lib/palette';
 
@@ -25,11 +25,11 @@ export function BiometricGate({ lock }: { lock: BiometricLock }) {
       // لا إغلاق بزرّ الرجوع في أندرويد: الحاجب لا يُتجاوَز.
       onRequestClose={() => undefined}>
       <View className="flex-1 items-center justify-center bg-paper px-8">
-        <AppLogo size={64} variant="badge" />
+        <BrandFace height={72} />
 
         <Text className="mt-6 font-display text-title text-ink">{APP_NAME} مقفل</Text>
 
-        <Text className="mt-2 text-center text-sm text-ink-soft">
+        <Text className="mt-2 text-center text-caption text-ink-soft">
           افتح بالبصمة أو الوجه لعرض دفترك.
         </Text>
 
@@ -39,25 +39,21 @@ export function BiometricGate({ lock }: { lock: BiometricLock }) {
           </Text>
         ) : null}
 
-        <PressableScale
+        <Button
+          title={lock.checking ? 'جارٍ التحقّق…' : 'فتح'}
           onPress={() => void lock.unlock()}
           disabled={lock.checking}
-          accessibilityRole="button"
           accessibilityLabel="فتح القفل بالبصمة"
-          accessibilityState={{ disabled: lock.checking, busy: lock.checking }}
-          activeScale={0.95}
-          className={`gap-2 mt-8 flex-row items-center rounded-[8px] bg-cover px-6 py-3 ${
-            lock.checking ? 'opacity-50' : ''
-          }`}>
-          {lock.checking ? (
-            <ActivityIndicator color={palette.onCover} size="small" />
-          ) : (
-            <Icon as={Fingerprint} size={20} tone="cover-fg" />
-          )}
-          <Text className="text-sm font-sans-semibold text-cover-fg">
-            {lock.checking ? 'جارٍ التحقّق…' : 'فتح'}
-          </Text>
-        </PressableScale>
+          size="lg"
+          className="mt-8"
+          icon={
+            lock.checking ? (
+              <ActivityIndicator color={palette.onCover} size="small" />
+            ) : (
+              <Icon as={Fingerprint} size={24} tone="cover-fg" />
+            )
+          }
+        />
       </View>
     </Modal>
   );
