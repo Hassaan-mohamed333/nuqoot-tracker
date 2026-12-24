@@ -1,0 +1,21 @@
+# ترويسات الأمان لبناء الويب — صيغة Cloudflare Pages (وNetlify تقبل الصيغة نفسها).
+#
+# لا أثر لهذا الملف على GitHub Pages (الاستضافة الحالية): هناك يُنشر كملف
+# ساكن عادي ولا تُطبَّق ترويساته. الخطوات في SECURITY.md §استضافة بناء الويب.
+#
+# CSP الكاملة تُحقن وسم <meta> وقت التصدير (scripts/expo.js). هنا فقط ما لا
+# يعمل من الوسم: frame-ancestors. لم تُكرَّر بقية السياسة عمداً حتى لا تنحرف
+# نسختان عن بعضهما (المتصفح يطبّق تقاطعهما فتنكسر الصفحة بصمت).
+#
+# HSTS بلا preload عمداً: الإدراج في قائمة المتصفحات شبه نهائي ويشمل كل
+# النطاقات الفرعية، فيُقرَّر بعد تثبيت النطاق لا قبله.
+#
+# Permissions-Policy: الكاميرا (مسح الإيصال) والمايك (الإدخال الصوتي) مسموحان
+# للأصل نفسه فقط لأن الويب يستعملهما فعلاً. منعهما بـ () يكسر الميزتين.
+
+/*
+  Strict-Transport-Security: max-age=63072000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: frame-ancestors 'none'
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=()

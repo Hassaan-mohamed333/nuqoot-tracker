@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="
+        default-src 'self';
+        script-src 'self';
+        style-src 'self' 'unsafe-inline';
+        img-src 'self' data: blob: https://*.supabase.co;
+        media-src 'self' data: blob: https://*.supabase.co;
+        font-src 'self' data:;
+        connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co;
+        worker-src 'self' blob:;
+        object-src 'none';
+        base-uri 'self';
+        form-action 'self';
+        frame-src 'none';
+        upgrade-insecure-requests;
+      "
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+
+    <!--
+      سياسة أمن المحتوى (CSP) ليست هنا: `scripts/expo.js` يحقنها في
+      dist/index.html بعد تصدير الويب. خادم التطوير يعمل بلا CSP.
+    -->
+
+    <!-- لا يُرسل المسار الكامل إلى أي أصل آخر. -->
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+    <title>الكراسة الصفرا</title>
+
+    <!--
+      الوصف وبطاقة المشاركة.
+
+      `og:` لواتساب وفيسبوك ولينكدإن، و`twitter:` لتويتر — لا يقرأ أحدهما
+      وسوم الآخر، فتُكتب المجموعتان أو تظهر المعاينة رابطاً عارياً.
+
+      `og:image` وملف الويب بمسارين نسبيين فيعملان من أي مسار استضافة.
+      باقي الأيقونات تحمل بادئة `/nuqoot-tracker` لأن الموقع يُنشر في مجلد
+      فرعي على GitHub Pages، و`scripts/expo.js` يرفض أي أصلٍ مطلق بلا البادئة.
+    -->
+    <meta
+      name="description"
+      content="دفتر النقوط والواجبات: سجّل ما دفعته وما استلمته، واعرف ما لك وما عليك عند كل شخص."
+    />
+    <meta name="application-name" content="الكراسة الصفرا" />
+    <meta name="apple-mobile-web-app-title" content="الكراسة الصفرا" />
+    <meta name="theme-color" content="#FDDB01" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="الكراسة الصفرا" />
+    <meta property="og:title" content="الكراسة الصفرا" />
+    <meta
+      property="og:description"
+      content="دفتر النقوط والواجبات: سجّل ما دفعته وما استلمته، واعرف ما لك وما عليك عند كل شخص."
+    />
+    <meta property="og:locale" content="ar_EG" />
+    <meta property="og:image" content="favicon.ico" />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="الكراسة الصفرا" />
+    <meta
+      name="twitter:description"
+      content="دفتر النقوط والواجبات: سجّل ما دفعته وما استلمته، واعرف ما لك وما عليك عند كل شخص."
+    />
+
+    <link rel="icon" type="image/png" sizes="32x32" href="/nuqoot-tracker/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/nuqoot-tracker/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/nuqoot-tracker/apple-touch-icon-180.png" />
+    <link rel="manifest" href="manifest.json" />
+
+    <style id="root-reset">
+      /*
+       * وضع فاتح واحد. NativeWind يعلن `darkMode: media`، وفي وضع التطوير
+       * تصل أنماطه بعد السكربت فيرمي "Cannot manually set color scheme".
+       * `html:root` أقوى من `:root` فيغلب هذا الإعلان أياً كان ترتيبه.
+       */
+      html:root {
+        --css-interop-darkMode: class dark;
+      }
+      html,
+      body,
+      #root {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+      }
+      /* ورقُ الكراسة خلف التطبيق: بدونه يظهر الأبيض عند السحب الزائد
+         على iOS، ويومض الأبيض قبل أوّل رسم. */
+      body {
+        background: #faf8f3;
+      }
+      #root {
+        display: flex;
+        flex: 1 1 auto;
+      }
+    </style>
+  <link rel="icon" href="/nuqoot-tracker/favicon.ico"/><link rel="preload" href="/nuqoot-tracker/_expo/static/css/web-6a221feec0b25f114183648abe106867.css" as="style">
+<link rel="stylesheet" href="/nuqoot-tracker/_expo/static/css/web-6a221feec0b25f114183648abe106867.css"></head>
+  <body>
+    <div id="root"></div>
+  <script src="/nuqoot-tracker/_expo/static/js/web/__expo-metro-runtime-e61693ae33497368646febbbae1b21fe.js" defer></script><script src="/nuqoot-tracker/_expo/static/js/web/__common-c6032cb56db0c585d93362b47e9739b6.js" defer></script><script src="/nuqoot-tracker/_expo/static/js/web/index-123c46db70ad53250e60650e6b9125ac.js" defer></script>
+</body>
+</html>
