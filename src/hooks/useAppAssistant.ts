@@ -27,6 +27,7 @@ import {
 import { userMessage } from '@/lib/supabaseError';
 import { sanitizeLine } from '@/lib/validation';
 import { navigationRef } from '@/navigation/navigationRef';
+import { untrustedNewName } from '@/utils/contactNameGuard';
 import { buildAssistantContext, trimHistory, type OpenEvent } from '@/utils/assistantContext';
 import { useAuth } from '@/store/AuthProvider';
 import { useLedger } from '@/store/LedgerProvider';
@@ -648,6 +649,30 @@ export function useAppAssistant(onRequestClose?: () => void): AppAssistant {
         }
 
         const { action } = parsed;
+
+        // اسمٌ من النموذج لا يُوثق به لا يُنشأ له صفّ ولا تُعرض بطاقة موافقة
+        // عليه: يُطلب من المستخدم اسمٌ واضح، ويعلم النموذج بالسبب.
+        const untrusted = untrustedNewName(action, (name) =>
+          Boolean(matchByName(contacts, (item) => item.full_name, name)),
+        );
+        if (untrusted) {
+          push({
+            id: nextId('act'),
+            role: 'action',
+            text: untrusted,
+            status: 'failed',
+          });
+          feedback.push({
+            role: 'model',
+            functionCall: { name: call.name, args: call.args },
+          });
+          feedback.push({
+            role: 'user',
+            functionResponse: { name: call.name, response: { error: untrusted } },
+          });
+          continue;
+        }
+
         let description = describeAction(action);
 
         // الإنشاء التلقائي لجهة الاتصال يُذكر في البطاقة، فالموافقة
