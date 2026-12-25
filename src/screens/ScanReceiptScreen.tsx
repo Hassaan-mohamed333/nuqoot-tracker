@@ -41,6 +41,13 @@ function readFileAsBase64(file: Blob): Promise<string> {
   });
 }
 
+/** هاتف أو جهاز لمسي على الويب: المؤشّر الأساسي «خشن». لا نفحص user-agent. */
+function isTouchWeb(): boolean {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return false;
+  if (typeof window.matchMedia !== 'function') return false;
+  return window.matchMedia('(pointer: coarse)').matches;
+}
+
 export function ScanReceiptScreen() {
   const navigation = useNavigation<Navigation>();
   const { ensureConsent, gate } = useAiConsent();
@@ -51,12 +58,48 @@ export function ScanReceiptScreen() {
   const [dragOver, setDragOver] = useState(false);
   const dropZoneRef = useRef<View>(null);
   const dropHandlerRef = useRef<(file: File) => Promise<void>>(async () => {});
+  const cameraInputRef = useRef<HTMLInputElement | null>(null);
   const showFrame = !imageUri;
 
   // نُبقي المعالج الأحدث، فالمستمعون الأصليون على الـDOM لا يرون حالة `busy` الجديدة إلا بهذا.
   useEffect(() => {
-    dropHandlerRef.current = handleDroppedFile;
+    dropHandlerRef.current = handleWebFile;
   });
+
+  // الكاميرا على هاتف الويب: حقل ملف مخفٍ بـ capture، يُنشأ مرةً عند التركيب ويُزال عند الخروج.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.setAttribute('capture', 'environment');
+    input.style.display = 'none';
+    const onChange = () => {
+      const file = input.files?.[0];
+      input.value = ''; // يسمح باختيار الصورة نفسها مرةً أخرى
+      if (file) void dropHandlerRef.current(file);
+    };
+    input.addEventListener('change', onChange);
+    document.body.appendChild(input);
+    cameraInputRef.current = input;
+    return () => {
+      input.removeEventListener('change', onChange);
+      input.remove();
+      cameraInputRef.current = null;
+    };
+  }, []);
+
+  // إفلات خارج الإطار لا يترك المتصفّح يفتح الملف ويغادر الصفحة. الإطار نفسه يعالج إفلاته داخلياً.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const keepPage = (event: Event) => event.preventDefault();
+    window.addEventListener('dragover', keepPage);
+    window.addEventListener('drop', keepPage);
+    return () => {
+      window.removeEventListener('dragover', keepPage);
+      window.removeEventListener('drop', keepPage);
+    };
+  }, []);
 
   // السحب والإفلات على الويب وحده: الـDOM غير موجود على الهاتف.
   useEffect(() => {
@@ -162,11 +205,11 @@ export function ScanReceiptScreen() {
     }
   }
 
-  /** إفلات ملف على الإطار (ويب). يمرّ على المسار نفسه: الموافقة ثم handleImage. */
-  async function handleDroppedFile(file: File) {
+  /** ملف قادم من الإطار على الويب: إفلات، أو حقل الكاميرا. يمرّ على المسار نفسه: الموافقة ثم handleImage. */
+  async function handleWebFile(file: File) {
     if (busy) return;
     if (!file.type.startsWith('image/')) {
-      setError('الملف المسحوب ليس صورة.');
+      setError('الملف المختار ليس صورة.');
       return;
     }
     if (!(await consentOrManual())) return;
@@ -175,15 +218,33 @@ export function ScanReceiptScreen() {
       // المنتقي على الويب يعطي uri بعنوان blob: و base64 خاماً، فنطابقه.
       await handleImage(URL.createObjectURL(file), base64);
     } catch {
-      setError('تعذّرت قراءة الملف المسحوب.');
+      setError('تعذّرت قراءة الملف المختار.');
     }
   }
 
-  /** الإطار زرّ: على الهاتف الكاميرا، وعلى الويب المنتقي (الكاميرا لا تفتح على سطح المكتب). */
+  /**
+   * الكاميرا على هاتف الويب: الموافقة أولاً كما في الكاميرا الأصلية، ثم فتح حقل الكاميرا.
+   * الفتح يبقى داخل نقرة المستخدم (نفس الحدث) فيقبله المتصفّح.
+   */
+  async function openWebCamera() {
+    const input = cameraInputRef.current;
+    if (!input) {
+      void pick();
+      return;
+    }
+    if (!(await consentOrManual())) return;
+    input.click();
+  }
+
+  /**
+   * الإطار زرّ: على الهاتف الكاميرا (الأصلي وهاتف الويب)، وعلى سطح المكتب المنتقي
+   * (الكاميرا لا تفتح على سطح المكتب).
+   */
   function openFromFrame() {
     if (busy) return;
-    if (Platform.OS === 'web') void pick();
-    else void capture();
+    if (Platform.OS !== 'web') void capture();
+    else if (isTouchWeb()) void openWebCamera();
+    else void pick();
   }
 
   function continueToForm(split = false) {
