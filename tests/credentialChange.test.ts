@@ -63,6 +63,11 @@ describe('التنفيذ', () => {
     const body = auth.slice(auth.indexOf('const confirmCurrentPassword'));
     assert.match(body.slice(0, 600), /guarded\('signIn'/);
   });
+  test('رسالة تغيير البريد تذكر العنوانين (Secure email change مفعّل)', () => {
+    const src = read('src', 'components', 'CredentialForms.tsx');
+    assert.match(src, /بريدك الحالي وأخرى إلى \$\{address\}/);
+    assert.match(src, /من العنوانين/);
+  });
   test('الشاشة تعرض النماذج لمن يصلح حسابه فقط', () => {
     assert.match(read('src', 'screens', 'ProfileScreen.tsx'), /canChangeCredentials\(user\) \? \(/);
   });
