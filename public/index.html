@@ -20,7 +20,10 @@
       `og:` لواتساب وفيسبوك ولينكدإن، و`twitter:` لتويتر — لا يقرأ أحدهما
       وسوم الآخر، فتُكتب المجموعتان أو تظهر المعاينة رابطاً عارياً.
 
-      `og:image` وملف الويب بمسارين نسبيين فيعملان من أي مسار استضافة.
+      `og:image` و`og:url` و`twitter:image` رابطٌ مطلق: واتساب وفيسبوك
+      لا يحلّان المسار النسبي. المصدر `public/og-image.png` (1200×630،
+      `node scripts/make-og-image.mjs`) والرابط يطابق `PUBLIC_WEB_URL`.
+      ملف الويب يبقى نسبياً.
       باقي الأيقونات تحمل بادئة `/nuqoot-tracker` لأن الموقع يُنشر في مجلد
       فرعي على GitHub Pages، و`scripts/expo.js` يرفض أي أصلٍ مطلق بلا البادئة.
     -->
@@ -40,9 +43,15 @@
       content="دفتر النقوط والواجبات: سجّل ما دفعته وما استلمته، واعرف ما لك وما عليك عند كل شخص."
     />
     <meta property="og:locale" content="ar_EG" />
-    <meta property="og:image" content="favicon.ico" />
+    <meta property="og:url" content="https://hassaan-mohamed333.github.io/nuqoot-tracker/" />
+    <meta property="og:image" content="https://hassaan-mohamed333.github.io/nuqoot-tracker/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="الكراسة الصفرا" />
 
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://hassaan-mohamed333.github.io/nuqoot-tracker/og-image.png" />
     <meta name="twitter:title" content="الكراسة الصفرا" />
     <meta
       name="twitter:description"
