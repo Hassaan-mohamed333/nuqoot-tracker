@@ -178,6 +178,9 @@ Deno.serve(async (request: Request): Promise<Response> => {
       parts,
       RESPONSE_SCHEMA as unknown as Record<string, unknown>,
       SYSTEM_INSTRUCTION,
+      // استخراج حقول من جملة قصيرة: بلا تفكير. scan-receipt لا يمرّر
+      // الخيار فيبقى على افتراضه.
+      { thinkingBudget: 0 },
     );
 
     return jsonResponse(

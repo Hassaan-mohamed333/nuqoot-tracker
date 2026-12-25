@@ -651,6 +651,15 @@ async function requestOnce<T>(
   return spec.parse(candidate);
 }
 
+/** خيارات اختيارية لكل نداء على حدة. */
+export interface GenerateJsonOptions {
+  /**
+   * ميزانية «التفكير» بالرموز. 0 يعطّله: استخراج خمسة حقول من جملة قصيرة
+   * لا يستحق ثواني من الاستدلال. غير المحدَّد = افتراضي الطراز.
+   */
+  thinkingBudget?: number;
+}
+
 /**
  * ينادي Gemini ويطلب مخرجاً بصيغة JSON مطابقاً للمخطط المعطى.
  *
@@ -667,6 +676,7 @@ export async function generateJson<T>(
   parts: GeminiPart[],
   responseSchema: Record<string, unknown>,
   systemInstruction: string,
+  options: GenerateJsonOptions = {},
 ): Promise<T> {
   return runWithFallback<T>({
     buildBody: () => ({
@@ -676,6 +686,11 @@ export async function generateJson<T>(
         responseMimeType: 'application/json',
         responseSchema,
         temperature: 0,
+        // يُضاف فقط عند الطلب: غيابه يُبقي سلوك المنادين الآخرين
+        // (scan-receipt) كما كان، أي ما يختاره الطراز افتراضياً.
+        ...(options.thinkingBudget === undefined
+          ? {}
+          : { thinkingConfig: { thinkingBudget: options.thinkingBudget } }),
       },
     }),
     parse: (candidate) => {
