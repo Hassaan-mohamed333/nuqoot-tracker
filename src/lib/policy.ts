@@ -173,11 +173,11 @@ export async function syncPolicyAcceptance(
 export const AI_CONSENT_STORAGE_KEY = 'nuqoot:ai_consent_v1';
 
 /** النسخة المسجَّلة في policy_versions، متمايزة عن POLICY_VERSION. */
-export const AI_CONSENT_VERSION = 'ai-consent-v1';
+export const AI_CONSENT_VERSION = 'ai-consent-v2';
 
 export const AI_CONSENT_TITLE = 'إرسال إلى خدمة ذكاء اصطناعي خارجية';
 export const AI_CONSENT_BODY =
-  'لتحليل الإيصال أو فهم طلبك، ستُرسَل الصورة أو النصّ الذي تكتبه إلى خدمة ذكاء اصطناعي خارجية (Gemini من Google) للتحليل.';
+  'لتحليل الإيصال أو فهم طلبك، ستُرسَل إلى خدمة ذكاء اصطناعي خارجية (Gemini من Google): صورة الإيصال، أو النصّ الذي تكتبه، أو تسجيلك الصوتي، وأسماء جهات الاتصال التي يذكرها نصّك فقط. لا تُرسَل قائمة جهاتك كاملةً.';
 export const AI_CONSENT_DECLINE_NOTE =
   'يمكنك الرفض وإكمال العمل يدوياً دون أن يُرسَل أي شيء.';
 export const AI_CONSENT_ACCEPT = 'أوافق على الإرسال';

@@ -10,6 +10,7 @@ import { Mic, Square } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 
+import { useAiConsent } from '@/components/AiConsentGate';
 import { notify, reportError } from '@/lib/alerts';
 import { smartParse } from '@/lib/ai';
 import { readLocalFile } from '@/lib/files';
@@ -36,6 +37,7 @@ const EXAMPLES = [
 export function SmartInputScreen() {
   const navigation = useNavigation<Navigation>();
   const { contacts } = useLedger();
+  const { ensureConsent, gate } = useAiConsent();
 
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -78,6 +80,25 @@ export function SmartInputScreen() {
   }) {
     setBusy(true);
     setNotice(null);
+
+    // لا يغادر الجهازَ نصٌّ ولا تسجيلٌ قبل موافقة صريحة. الرفض لا يعطّل
+    // الشاشة: النص يُحلَّل على الجهاز وحده، والتسجيل يُستبدل بالكتابة.
+    if (!(await ensureConsent())) {
+      if (input.text) {
+        const local = parseTransactionText(input.text, knownNames);
+        setResult(local);
+        setNotice(
+          isUsableParse(local)
+            ? 'حُلِّل النص على جهازك فقط، ولم يُرسَل شيء. راجع النتيجة.'
+            : 'لم يُرسَل شيء. لم نتعرّف على مبلغ أو اسم على جهازك؛ أكمل الحركة يدوياً.',
+        );
+      } else {
+        setNotice('لن يُرسَل التسجيل. اكتب ما حدث وسيُحلَّل على جهازك.');
+      }
+      setBusy(false);
+      return;
+    }
+
     // النص يُحلَّل محلياً فوراً ويُعرض، ثم تحلّ نتيجة النموذج محلّه حين
     // تصل. الصوت لا تحليل محلياً له، فينتظر النموذج كما كان.
     const instant = input.text ? parseTransactionText(input.text, knownNames) : null;
@@ -104,6 +125,11 @@ export function SmartInputScreen() {
 
   async function startRecording() {
     try {
+      // قبل التسجيل لا بعده: رفضٌ بعد تسجيلٍ يهدر جهد المستخدم.
+      if (!(await ensureConsent())) {
+        setNotice('لن يُرسَل التسجيل. اكتب ما حدث وسيُحلَّل على جهازك.');
+        return;
+      }
       const permission = await AudioModule.requestRecordingPermissionsAsync();
       if (!permission.granted) {
         notify('إذن مطلوب', 'فعّل إذن الميكروفون لاستخدام الإدخال الصوتي.');
@@ -299,6 +325,7 @@ export function SmartInputScreen() {
           ) : null}
         </View>
       ) : null}
+      {gate}
     </Screen>
   );
 }

@@ -21,7 +21,7 @@
    - **صورة الإيصال:** `src/lib/ai.ts:165` ← `scan-receipt` ← `generateJson` (`supabase/functions/scan-receipt/index.ts`).
    - **نص أو تسجيل صوتي + أسماء جهات الاتصال المعروفة:** `src/lib/ai.ts:122` (`body: { ...input, knownContacts }`) ← `parse-transaction/index.ts:138-173` (`audioBase64`، `text`، «أسماء جهات الاتصال المتاحة: …»).
    - **رسائل المساعد (آخر ١٦ دورة) + أسماء كل جهات الاتصال + عناوين المناسبات + العملة:** `src/hooks/useAppAssistant.ts:696-700` و`src/lib/gemini.ts:100` ← `assistant/index.ts:355-359`.
-4. **موافقة صريحة قبل الإرسال لـGemini:** نافذة `AiConsentGate` (`src/components/AiConsentGate.tsx`) بنصّ `AI_CONSENT_BODY` (`src/lib/policy.ts:179`)، ومسجّلة في `profiles.policy_versions` بنسخة `ai-consent-v1` (`policy.ts:176`). (جاية من T53.)
+4. **موافقة صريحة قبل الإرسال لـGemini:** نافذة `AiConsentGate` (`src/components/AiConsentGate.tsx`) بنصّ `AI_CONSENT_BODY` (`src/lib/policy.ts:179`)، ومسجّلة في `profiles.policy_versions` بنسخة `ai-consent-v2` (النص بيذكر الصوت وأسماء الجهات المذكورة في النص؛ أي مستخدم وافق على v1 بيتسأل تاني) (`policy.ts:176`). (جاية من T53.)
 5. **مفيش SDK طرف ثالث للتحليلات أو الإعلانات أو الأعطال:** `package.json` مفيهوش Sentry ولا Firebase ولا Amplitude ولا أي مكتبة إعلانات، والبحث في `src` عن `Sentry` رجّع صفر. السجل المحلي `src/lib/logger.ts` بيخفي البريد والهاتف والتوكنات (`logger.ts:30-60`) ومفيهوش أي نداء شبكة.
 6. **التخزين المحلي:** AsyncStorage للدفتر (`src/lib/storage.ts`)، وSecureStore لجلسة الدخول (`src/lib/secureStore.ts`).
 
