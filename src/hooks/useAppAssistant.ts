@@ -27,6 +27,7 @@ import {
 import { userMessage } from '@/lib/supabaseError';
 import { sanitizeLine } from '@/lib/validation';
 import { navigationRef } from '@/navigation/navigationRef';
+import { buildAssistantContext, trimHistory, type OpenEvent } from '@/utils/assistantContext';
 import { useAuth } from '@/store/AuthProvider';
 import { useLedger } from '@/store/LedgerProvider';
 import type { QueryAction } from '@/lib/assistantTools';
@@ -130,6 +131,17 @@ export interface AppAssistant {
   confirmPending: () => Promise<void>;
   cancelPending: () => void;
   reset: () => void;
+}
+
+
+/** المناسبة المفتوحة الآن (شاشة تحمل eventId)، أو undefined. */
+function currentOpenEvent(events: readonly { id: string; title: string }[]): OpenEvent | undefined {
+  if (!navigationRef.isReady()) return undefined;
+  const params = navigationRef.getCurrentRoute()?.params as { eventId?: unknown } | undefined;
+  const id = typeof params?.eventId === 'string' ? params.eventId : null;
+  if (!id) return undefined;
+  const event = events.find((item) => item.id === id);
+  return event ? { id: event.id, title: event.title } : undefined;
 }
 
 /**
@@ -730,13 +742,19 @@ export function useAppAssistant(onRequestClose?: () => void): AppAssistant {
   );
 
   const runTurn = useCallback(
-    async (turns: AssistantTurn[], depth = 0): Promise<void> => {
-      history.current = [...history.current, ...turns].slice(-16);
+    async (turns: AssistantTurn[], message: string, depth = 0): Promise<void> => {
+      history.current = trimHistory([...history.current, ...turns]);
 
-      const result = await processUserCommand(history.current, {
-        contactNames: contacts.map((contact) => contact.full_name),
-        eventTitles: events.map((event) => event.title),
-      });
+      // الحدّ الأدنى مما يغادر الجهاز: أسماء الرسالة الحالية فقط، والمناسبة
+      // المفتوحة الآن بمعرّفها وعنوانها. لا قائمة جهات ولا قائمة مناسبات.
+      const result = await processUserCommand(
+        history.current,
+        buildAssistantContext({
+          message,
+          contactNames: contacts.map((contact) => contact.full_name),
+          openEvent: currentOpenEvent(events),
+        }),
+      );
 
       if (result.kind === 'error') {
         push({ id: nextId('msg'), role: 'assistant', text: result.message });
@@ -758,7 +776,7 @@ export function useAppAssistant(onRequestClose?: () => void): AppAssistant {
       // دورة تصحيح واحدة لا حلقة: نداءٌ خاطئ يستحقّ فرصة ثانية، أمّا
       // التكرار بلا حدّ فيحرق الحصة ويُبقي المستخدم ينتظر.
       if (feedback.length > 0 && depth < 1) {
-        await runTurn(feedback, depth + 1);
+        await runTurn(feedback, message, depth + 1);
       }
     },
     [contacts, events, handleCalls, push],
@@ -792,7 +810,7 @@ export function useAppAssistant(onRequestClose?: () => void): AppAssistant {
           return;
         }
 
-        await runTurn([{ role: 'user', text: clean }]);
+        await runTurn([{ role: 'user', text: clean }], clean);
       } finally {
         setLoading(false);
       }

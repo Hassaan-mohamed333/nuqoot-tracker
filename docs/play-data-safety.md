@@ -19,8 +19,8 @@
 2. **Edge Function ← Google Gemini** (`https://generativelanguage.googleapis.com/v1beta/models`: `supabase/functions/_shared/gemini.ts:52`). مفتاح Gemini سرّ على الخادم (`gemini.ts:12`)، مش في التطبيق.
 3. اللي بيتبعت لـGemini فعلاً:
    - **صورة الإيصال:** `src/lib/ai.ts:165` ← `scan-receipt` ← `generateJson` (`supabase/functions/scan-receipt/index.ts`).
-   - **نص أو تسجيل صوتي + أسماء جهات الاتصال المعروفة:** `src/lib/ai.ts:122` (`body: { ...input, knownContacts }`) ← `parse-transaction/index.ts:138-173` (`audioBase64`، `text`، «أسماء جهات الاتصال المتاحة: …»).
-   - **رسائل المساعد (آخر ١٦ دورة) + أسماء كل جهات الاتصال + عناوين المناسبات + العملة:** `src/hooks/useAppAssistant.ts:696-700` و`src/lib/gemini.ts:100` ← `assistant/index.ts:355-359`.
+   - **نص أو تسجيل صوتي + أسماء جهات الاتصال المذكورة في النص بس:** `src/lib/ai.ts` (`smartParse`) ← `parse-transaction/index.ts` (`audioBase64`، `text`، «أسماء جهات الاتصال المتاحة: …»). الأسماء المبعوتة = اللي ظهرت في النص المكتوب (حد أقصى ٥، `src/utils/contactMatch.ts`)؛ الصوت بيتبعت من غير أسماء. القائمة الكاملة بتفضل على الجهاز للتحليل المحلي.
+   - **رسائل المساعد (آخر ٦ دورات بس) + أسماء جهات الاتصال المذكورة في الرسالة الحالية (حد أقصى ١٠) + المناسبة المفتوحة الآن (المعرّف والعنوان) + العملة:** `src/hooks/useAppAssistant.ts` و`src/utils/assistantContext.ts` و`src/lib/gemini.ts` ← `assistant/index.ts` (`parseOpenEvent`، `MAX_TURNS`، `MAX_CONTEXT_NAMES`). مفيش قائمة جهات كاملة ولا قائمة مناسبات بتتبعت.
 4. **موافقة صريحة قبل الإرسال لـGemini:** نافذة `AiConsentGate` (`src/components/AiConsentGate.tsx`) بنصّ `AI_CONSENT_BODY` (`src/lib/policy.ts:179`)، ومسجّلة في `profiles.policy_versions` بنسخة `ai-consent-v2` (النص بيذكر الصوت وأسماء الجهات المذكورة في النص؛ أي مستخدم وافق على v1 بيتسأل تاني) (`policy.ts:176`). (جاية من T53.)
 5. **مفيش SDK طرف ثالث للتحليلات أو الإعلانات أو الأعطال:** `package.json` مفيهوش Sentry ولا Firebase ولا Amplitude ولا أي مكتبة إعلانات، والبحث في `src` عن `Sentry` رجّع صفر. السجل المحلي `src/lib/logger.ts` بيخفي البريد والهاتف والتوكنات (`logger.ts:30-60`) ومفيهوش أي نداء شبكة.
 6. **التخزين المحلي:** AsyncStorage للدفتر (`src/lib/storage.ts`)، وSecureStore لجلسة الدخول (`src/lib/secureStore.ts`).
@@ -54,6 +54,12 @@
 | رابط سياسة الخصوصية | `https://karrasa-legal.onrender.com/privacy.html` (موجود في `app.json:extra.privacyPolicyUrl`). منشور على Render (karrasa-legal) | `app.json`، `public/privacy.html` |
 | بيانات بتتجمّع إجبارياً أم اختيارياً؟ | الاسم/البريد/الهاتف: اختياري للضيف، مطلوب جزئياً للحساب. الإيصالات والصوت والنص للـGemini: اختيارية ومشروطة بموافقة | `AiConsentGate.tsx`، `AuthScreen.tsx:314,331` |
 | هل بيتباع أو بيُستخدم للإعلانات؟ | لا | `privacy.html:111-112`، `package.json` (مفيش SDK إعلانات) |
+
+### ملاحظة مطابقة: جهات الاتصال والمناسبات
+الإقرار لازم يطابق اللي الكود بيبعته فعلاً (حسب آخر تعديل):
+- **جهات الاتصال:** أسماء جهات الدفتر **بتتجمّع** (بتروح Supabase كجزء من الدفتر)، وبتُستخدم لـ**App functionality**. وفي الإدخال الذكي والمساعد بتروح لـGemini **الأسماء اللي ذكرها المستخدم في رسالته بس** (حد أقصى ٥ للإدخال الذكي، ١٠ للمساعد)، بعد الموافقة. الأرقام والبريد مش بتتبعت للـGemini.
+- **المناسبات (بيانات الـcalendar/occasion):** المناسبات (عنوان وتاريخ ومكان وملاحظات) **بتتجمّع** في Supabase وبتُستخدم لـ**App functionality**. للـGemini بيروح **معرّف وعنوان المناسبة المفتوحة الآن بس** في المساعد، مش القائمة. ده تقويم داخلي في التطبيق: التطبيق **مش بيقرأ تقويم الجهاز** (مفيش إذن ولا مكتبة)، فصف «التقويم» تحت يفضل «لا» بمعنى تقويم النظام.
+- لو الكود اتغيّر وبقى يبعت أكتر من كده، الجدول والنص ده لازم يتحدّثوا معاه، وكمان `AI_CONSENT_BODY`.
 
 ### الغرض (تصنيفات Google) المقترحة لكل البنود
 App functionality لكل الصفوف، وAccount management للاسم والبريد والهاتف ومعرّف المستخدم. **مفيش** Analytics ولا Advertising ولا Personalization ولا Fraud prevention: مفيش كود بيعمل ده. (Rate-limit وCAPTCHA موجودين لكن CAPTCHA غير مركّب فعلياً: `setCaptchaProvider` مش بيتنادى في أي مكان، فمفيش بيانات بتروح hCaptcha.)

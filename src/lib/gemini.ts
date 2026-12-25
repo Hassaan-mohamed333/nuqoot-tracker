@@ -58,8 +58,10 @@ export interface AssistantTurn {
 export interface AssistantContext {
   /** الشاشة المعروضة الآن، ليفهم «ارجع» و«هنا». */
   screen?: string;
+  /** أسماء الجهات التي ذكرتها الرسالة الحالية فقط (حتى 10). */
   contactNames?: string[];
-  eventTitles?: string[];
+  /** المناسبة المفتوحة الآن: المعرّف والعنوان فقط. */
+  openEvent?: { id: string; title: string };
   currency?: string;
 }
 
