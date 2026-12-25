@@ -17,7 +17,7 @@ describe('قارئ الإيصالات على هاتف الويب (الكامير
     assert.match(screen, /document\.createElement\('input'\)/);
     assert.match(screen, /input\.type = 'file'/);
     assert.match(screen, /input\.accept = 'image\/\*'/);
-    assert.match(screen, /input\.setAttribute\('capture', 'environment'\)/);
+    assert.match(screen, /if \(capture\) input\.setAttribute\('capture', 'environment'\)/);
   });
 
   test('حقل الكاميرا يُنشأ داخل مفعّل الويب فقط، ويُزال عند الخروج', () => {
@@ -36,23 +36,38 @@ describe('قارئ الإيصالات على هاتف الويب (الكامير
     assert.doesNotMatch(body, /userAgent/);
   });
 
-  test('الإطار على الهاتف يفتح الكاميرا، وعلى سطح المكتب المنتقي', () => {
-    const frame = functionBody('function openFromFrame', 'function continueToForm');
-    assert.match(frame, /if \(Platform\.OS !== 'web'\) void capture\(\);/);
-    assert.match(frame, /else if \(isTouchWeb\(\)\) void openWebCamera\(\);/);
-    assert.match(frame, /else void pick\(\);/);
+  test('زرّ التصوير والإطار على مسار واحد: الهاتف كاميرا وسطح المكتب منتقي', () => {
+    const body = functionBody('function openCamera', 'function openLibrary');
+    assert.match(body, /if \(Platform\.OS !== 'web'\) void capture\(\);/);
+    assert.match(body, /openWebInput\(isTouchWeb\(\) \? 'camera' : 'library'\)/);
+    // لا نداء مباشر للكاميرا/المنتقي من الأزرار: الكل عبر openCamera/openLibrary.
+    assert.match(screen, /onPress: openCamera,/);
+    assert.match(screen, /onPress=\{openCamera\}/);
+    assert.match(screen, /onPress=\{openLibrary\}/);
+    assert.doesNotMatch(screen, /onPress: \(\) => void capture\(\)/);
   });
 
-  test('الموافقة تُطلب قبل فتح الكاميرا، وفتح الحقل من داخل النقرة', () => {
-    const body = functionBody('async function openWebCamera', 'function openFromFrame');
-    const consent = body.indexOf('await consentOrManual()');
-    const click = body.indexOf('input.click()');
-    assert.ok(consent >= 0, 'الموافقة غائبة من openWebCamera');
-    assert.ok(click > consent, 'input.click() لازم يجي بعد الموافقة');
+  test('نقرة الحقل متزامنة: لا await قبل input.click()', () => {
+    const body = functionBody('function openWebInput', 'function openCamera');
+    assert.doesNotMatch(body, /\bawait\b/);
+    assert.match(body, /input\.click\(\)/);
+    // الموافقة تُقرأ عند التركيب لا وقت النقرة.
+    assert.match(screen, /const \{ ensureConsent, gate, accepted \} = useAiConsent\(\)/);
+    // غير مقبولة: تظهر البوّابة ولا يُفتح شيء.
+    const gateAt = body.indexOf('accepted !== true');
+    assert.ok(gateAt >= 0 && gateAt < body.indexOf('input.click()'));
+    assert.match(body, /void consentOrManual\(\);\s*return;/);
+  });
+
+  test('الحقلان: كاميرا بـ capture ومنتقٍ بلا capture، والمعرض على الويب بلا ImagePicker', () => {
+    assert.match(screen, /make\(true\)/);
+    assert.match(screen, /make\(false\)/);
+    const lib = functionBody('function openLibrary', 'function continueToForm');
+    assert.match(lib, /else openWebInput\('library'\)/);
   });
 
   test('تغيير الحقل يمرّ على الموافقة قبل القراءة والإرسال', () => {
-    const body = functionBody('async function handleWebFile', 'async function openWebCamera');
+    const body = functionBody('async function handleWebFile', 'function openWebInput');
     const consent = body.indexOf('await consentOrManual()');
     const read = body.indexOf('readFileAsBase64(file)');
     const handle = body.indexOf('await handleImage(URL.createObjectURL(file), base64)');

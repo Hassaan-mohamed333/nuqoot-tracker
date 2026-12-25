@@ -50,7 +50,7 @@ function isTouchWeb(): boolean {
 
 export function ScanReceiptScreen() {
   const navigation = useNavigation<Navigation>();
-  const { ensureConsent, gate } = useAiConsent();
+  const { ensureConsent, gate, accepted } = useAiConsent();
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [scan, setScan] = useState<ReceiptScan | null>(null);
   const [busy, setBusy] = useState(false);
@@ -59,6 +59,7 @@ export function ScanReceiptScreen() {
   const dropZoneRef = useRef<View>(null);
   const dropHandlerRef = useRef<(file: File) => Promise<void>>(async () => {});
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
+  const libraryInputRef = useRef<HTMLInputElement | null>(null);
   const showFrame = !imageUri;
 
   // نُبقي المعالج الأحدث، فالمستمعون الأصليون على الـDOM لا يرون حالة `busy` الجديدة إلا بهذا.
@@ -66,26 +67,41 @@ export function ScanReceiptScreen() {
     dropHandlerRef.current = handleWebFile;
   });
 
-  // الكاميرا على هاتف الويب: حقل ملف مخفٍ بـ capture، يُنشأ مرةً عند التركيب ويُزال عند الخروج.
+  // حقلا ملف مخفيان على الويب، يُنشآن مرةً عند التركيب ويُزالان عند الخروج:
+  // كاميرا (capture) ومعرض/منتقي. نقرتهما برمجياً تتمّ داخل نقرة المستخدم
+  // مباشرةً بلا await (انظر openWebInput)، فيقبلها متصفّح iOS.
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'image/*';
-    input.setAttribute('capture', 'environment');
-    input.style.display = 'none';
-    const onChange = () => {
-      const file = input.files?.[0];
-      input.value = ''; // يسمح باختيار الصورة نفسها مرةً أخرى
-      if (file) void dropHandlerRef.current(file);
+    const make = (capture: boolean) => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*';
+      if (capture) input.setAttribute('capture', 'environment');
+      input.style.display = 'none';
+      const onChange = () => {
+        const file = input.files?.[0];
+        input.value = ''; // يسمح باختيار الصورة نفسها مرةً أخرى
+        if (file) void dropHandlerRef.current(file);
+      };
+      input.addEventListener('change', onChange);
+      document.body.appendChild(input);
+      return {
+        input,
+        dispose: () => {
+          input.removeEventListener('change', onChange);
+          input.remove();
+        },
+      };
     };
-    input.addEventListener('change', onChange);
-    document.body.appendChild(input);
-    cameraInputRef.current = input;
+    const camera = make(true);
+    const library = make(false);
+    cameraInputRef.current = camera.input;
+    libraryInputRef.current = library.input;
     return () => {
-      input.removeEventListener('change', onChange);
-      input.remove();
+      camera.dispose();
+      library.dispose();
       cameraInputRef.current = null;
+      libraryInputRef.current = null;
     };
   }, []);
 
@@ -223,28 +239,36 @@ export function ScanReceiptScreen() {
   }
 
   /**
-   * الكاميرا على هاتف الويب: الموافقة أولاً كما في الكاميرا الأصلية، ثم فتح حقل الكاميرا.
-   * الفتح يبقى داخل نقرة المستخدم (نفس الحدث) فيقبله المتصفّح.
+   * نقرة حقل الملف على الويب، متزامنة تماماً. متصفّح iOS يُسقط نقرة برمجية
+   * تأتي بعد `await`، فلا ننتظر الموافقة هنا: حالتها تُقرأ عند التركيب
+   * (`accepted`). إن لم تكن مقبولة نعرض البوّابة ولا نفتح شيئاً؛ يوافق
+   * المستخدم ثم يضغط ثانيةً. الرفض يأخذه إلى الإدخال اليدوي.
    */
-  async function openWebCamera() {
-    const input = cameraInputRef.current;
-    if (!input) {
-      void pick();
+  function openWebInput(kind: 'camera' | 'library') {
+    const input = (kind === 'camera' ? cameraInputRef : libraryInputRef).current;
+    if (!input) return;
+    if (accepted !== true) {
+      void consentOrManual();
       return;
     }
-    if (!(await consentOrManual())) return;
     input.click();
   }
 
   /**
-   * الإطار زرّ: على الهاتف الكاميرا (الأصلي وهاتف الويب)، وعلى سطح المكتب المنتقي
-   * (الكاميرا لا تفتح على سطح المكتب).
+   * مسار واحد لزرّ «تصوير إيصال» والإطار: على الهاتف الكاميرا (الأصلي
+   * وهاتف الويب)، وعلى سطح المكتب المنتقي لأن الكاميرا لا تفتح هناك.
    */
-  function openFromFrame() {
+  function openCamera() {
     if (busy) return;
     if (Platform.OS !== 'web') void capture();
-    else if (isTouchWeb()) void openWebCamera();
-    else void pick();
+    else openWebInput(isTouchWeb() ? 'camera' : 'library');
+  }
+
+  /** «من المعرض»: على الويب حقل المنتقي نفسه، بلا ImagePicker. */
+  function openLibrary() {
+    if (busy) return;
+    if (Platform.OS !== 'web') void pick();
+    else openWebInput('library');
   }
 
   function continueToForm(split = false) {
@@ -263,7 +287,7 @@ export function ScanReceiptScreen() {
   const canContinue = Boolean(imageUri) && !busy;
   const captureButton = {
     title: 'تصوير إيصال',
-    onPress: () => void capture(),
+    onPress: openCamera,
   };
 
   return (
@@ -287,7 +311,7 @@ export function ScanReceiptScreen() {
         <Button
           title="من المعرض"
           variant="outline"
-          onPress={() => void pick()}
+          onPress={openLibrary}
           disabled={busy}
         />
       </View>
@@ -304,7 +328,7 @@ export function ScanReceiptScreen() {
           <Card variant="recess" animate={false} className="mt-4 items-center">
             <View ref={dropZoneRef}>
               <PressableScale
-                onPress={openFromFrame}
+                onPress={openCamera}
                 disabled={busy}
                 accessibilityRole="button"
                 accessibilityLabel={

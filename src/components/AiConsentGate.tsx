@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Text } from 'react-native';
 
 import { Button, Card, Sheet } from '@/components/ui';
@@ -26,10 +26,25 @@ const store: PolicyStore = {
  * `ensureConsent()` تُرجع true إن وافق (الآن أو من قبل) وfalse إن رفض.
  * الرفض لا يُخزَّن ولا يرمي: المنادي يكمل بمسار يدوي، وتُسأل مجدداً
  * عند المحاولة التالية. ارسم `gate` مرةً في الشاشة.
+ *
+ * `accepted` يُقرأ مرةً عند التركيب: null حتى يُعرف، ثم true/false. يخدم
+ * من يحتاج قراراً متزامناً داخل نقرة المستخدم (متصفّح iOS يُسقط نقرة
+ * برمجية تأتي بعد `await`)، فلا ينتظر القراءة من التخزين وقت الضغط.
  */
 export function useAiConsent() {
   const [visible, setVisible] = useState(false);
+  const [accepted, setAccepted] = useState<boolean | null>(null);
   const resolver = useRef<((ok: boolean) => void) | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void hasAcceptedAiConsent(store).then((ok) => {
+      if (alive) setAccepted(ok);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const settle = useCallback((ok: boolean) => {
     setVisible(false);
@@ -38,7 +53,10 @@ export function useAiConsent() {
   }, []);
 
   const ensureConsent = useCallback(async (): Promise<boolean> => {
-    if (await hasAcceptedAiConsent(store)) return true;
+    if (await hasAcceptedAiConsent(store)) {
+      setAccepted(true);
+      return true;
+    }
     return new Promise<boolean>((resolve) => {
       resolver.current?.(false);
       resolver.current = resolve;
@@ -53,6 +71,7 @@ export function useAiConsent() {
       // تخزين متعذّر: لا نحجب من وافق الآن، وسنسأله ثانيةً لاحقاً.
       logger.warn('policy', 'تعذّر حفظ موافقة الذكاء الاصطناعي', error);
     }
+    setAccepted(true);
     settle(true);
   }, [settle]);
 
@@ -74,5 +93,5 @@ export function useAiConsent() {
     </Sheet>
   );
 
-  return { ensureConsent, gate };
+  return { ensureConsent, gate, accepted };
 }
