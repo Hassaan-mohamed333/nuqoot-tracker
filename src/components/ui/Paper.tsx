@@ -53,11 +53,16 @@ export function Paper({
             ))
           : children}
         {ruled ? (
+          // خطّ الهامش متقطّعاً بنفس تقنية `DashedRule`: إطار كامل يُقصّ
+          // بغلافٍ بعرضه، والحدّان الأعلى والأسفل يُزاحان خارج الغلاف.
           <View
             pointerEvents="none"
-            style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: 2 }}
-            className="bg-margin"
-          />
+            style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: 2, overflow: 'hidden' }}>
+            <View
+              style={{ position: 'absolute', top: -1, bottom: -1, left: 0, right: 0 }}
+              className="border border-dashed border-margin"
+            />
+          </View>
         ) : null}
       </View>
     </View>
