@@ -153,10 +153,10 @@ export function HomeScreen() {
         refreshControl={
           <RefreshControl refreshing={loading} onRefresh={() => void refresh()} />
         }>
-        <View className="gap-3 flex-row items-center px-4 py-3">
+        <View className="gap-4 flex-row items-center px-4 pb-2 pt-3">
           {/* لوحة واحدة: الشعار الكامل (الوجه والاسم المرسوم معاً)، ولا عنوان
               نصّي بجانبه. الوصف البديل على الغلاف لأن الصورة وحدها لا تُقرأ. */}
-          <View className="min-w-0 flex-1 gap-1">
+          <View className="min-w-0 flex-1 gap-2">
             <View accessible accessibilityRole="image" accessibilityLabel={APP_NAME}>
               <BrandLogo width={132} />
             </View>
@@ -211,7 +211,7 @@ export function HomeScreen() {
 
         <View className="px-4">
         {/* التحية بالاسم لا بالبريد: البريد معرّف حساب لا اسم. */}
-        <Text numberOfLines={1} className="mt-2 text-right text-subtitle font-sans-medium text-ink">
+        <Text numberOfLines={1} className="mt-4 text-right text-subtitle font-sans-medium text-ink">
           {greeting({
             profileName: profile?.full_name,
             metadataName: user?.user_metadata?.full_name,
