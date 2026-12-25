@@ -219,10 +219,11 @@ interface AuthContextValue {
   signUpWithEmail: (email: string, password: string) => Promise<boolean>;
   /** دخول عبر Google. يرمي خطأً واضحاً عند الإلغاء أو الفشل. */
   signInWithGoogle: () => Promise<void>;
+  /** خروج من هذا الجهاز وحده؛ الجلسات الأخرى تبقى (`signOutOthers` تطردها). */
   signOut: () => Promise<void>;
   /**
    * خروجٌ من هذا الجهاز وحده (`scope: 'local'`): الجلسات على الأجهزة
-   * الأخرى تبقى. لمخرج كلمة المرور في حاجب القفل، لا لزرّ الخروج العام.
+   * الأخرى تبقى. لمخرج كلمة المرور في حاجب القفل (وزرّ الخروج العام صار محلياً أيضاً).
    */
   signOutThisDevice: () => Promise<void>;
   /**
@@ -758,13 +759,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = useCallback(async () => {
     if (!supabase) return;
 
-    try {
-      await supabase.auth.signOut();
-    } catch {
-      // تعذّر إبطال الجلسة على الخادم (شبكة أو مهلة): نُخرج محلياً على
-      // الأقل، فالبديل هو إبقاء المستخدم داخل حساب أراد الخروج منه.
-      await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
-    }
+    // خروج من هذا الجهاز وحده (`local`): جلسات الأجهزة الأخرى تبقى. طرد
+    // الأجهزة الأخرى له زرّه («الأجهزة الأخرى» ← `signOutOthers`).
+    // `local` لا يحتاج الخادم أصلاً، فلا احتياط لتعذّر الشبكة كما كان.
+    await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
 
     await finishSignOut();
   }, [finishSignOut]);

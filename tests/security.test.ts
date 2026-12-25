@@ -469,12 +469,15 @@ describe('قفل البصمة على الهاتف: الحجب والمخرج و�
     );
   });
 
-  test('زرّ الخروج العام لم يتغيّر نطاقه', () => {
+  test('زرّ الخروج من الملف الشخصي محلي: لا يطرد الأجهزة الأخرى', () => {
     const fn = AUTH.slice(
       AUTH.indexOf('const signOut = useCallback'),
       AUTH.indexOf('const signOutThisDevice = useCallback'),
     );
-    assert.match(fn, /await supabase\.auth\.signOut\(\);/);
+    assert.match(fn, /await supabase\.auth\.signOut\(\{ scope: 'local' \}\)/);
+    assert.ok(!/auth\.signOut\(\)/.test(fn), 'خروج عامّ بلا نطاق');
+    // طرد الأجهزة الأخرى يبقى عالمياً الأثر: scope 'others' بزرّه الخاص.
+    assert.match(AUTH, /auth\.signOut\(\{ scope: 'others' \}\)/);
   });
 
   test('انتهاء الجلسة يطفئ التفضيل على الهاتف، فلا يرثه حساب آخر', () => {
