@@ -107,7 +107,10 @@ function TabsNavigator() {
           marginBottom: tabBarMarginBottom(insets.bottom),
           height: TAB_BAR_HEIGHT,
           borderRadius: 12,
-          borderTopWidth: 0,
+          // الفصل عن الصفحة بحدّ 1px `rule-strong` لا بظلّ (DESIGN.md: لا ظلّ
+          // على السطوح)؛ `card` و`paper` متقاربان فلا يكفي فرق اللون.
+          borderWidth: 1,
+          borderColor: palette.ruleStrong,
           paddingBottom: 10,
           paddingTop: 10,
           backgroundColor: palette.card,

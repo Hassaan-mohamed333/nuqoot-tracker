@@ -16,6 +16,14 @@ describe('حشوة شريط التبويب العائم', () => {
     assert.match(TAB_BAR, /TAB_BAR_HEIGHT \+ tabBarMarginBottom\(safeBottom\)/);
   });
 
+  test('الشريط مفصول عن الصفحة بحدّ rule-strong بلا ظلّ ولا لون خام', () => {
+    const block = NAV.slice(NAV.indexOf('tabBarStyle: {'), NAV.indexOf('tabBarItemStyle'));
+    assert.match(block, /borderWidth: 1/);
+    assert.match(block, /borderColor: palette\.ruleStrong/);
+    assert.match(block, /shadowOpacity: 0/);
+    assert.ok(!/#[0-9a-fA-F]{3,8}/.test(block), 'لون خام في tabBarStyle');
+  });
+
   test('كل شاشة تبويب تستعمل useTabBarInset لا رقماً ثابتاً', () => {
     for (const file of ['HomeScreen', 'ContactsListScreen', 'EventsScreen']) {
       const src = read('src', 'screens', `${file}.tsx`);
