@@ -5,6 +5,7 @@ import {
   Download,
   FileText,
   Fingerprint,
+  KeyRound,
   LogIn,
   LogOut,
   Mail,
@@ -23,6 +24,8 @@ import {
   Text,
   View,
 } from 'react-native';
+import { CredentialForms } from '@/components/CredentialForms';
+import { canChangeCredentials } from '@/utils/credentialChange';
 
 import { PressableScale } from '@/components/motion';
 import { PhoneLinkSheet } from '@/components/PhoneLinkSheet';
@@ -815,6 +818,15 @@ export function ProfileScreen() {
             </>
           ) : null}
         </SettingRow>
+
+        {canChangeCredentials(user) ? (
+          <SettingRow
+            key="credentials"
+            icon={KeyRound}
+            label="البريد وكلمة المرور">
+            <CredentialForms />
+          </SettingRow>
+        ) : null}
 
         <SettingRow
           key="auth"

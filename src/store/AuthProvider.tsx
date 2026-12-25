@@ -31,6 +31,7 @@ import {
 import { clearBiometricLock } from '@/lib/secureFlag';
 import { logStepFailure, userMessage } from '@/lib/supabaseError';
 import { checkEmail, checkPassword, ValidationError } from '@/lib/validation';
+import { validateEmailChange, validatePasswordChange } from '@/utils/credentialChange';
 
 // يُغلق نافذة المصادقة المنبثقة على الويب عند العودة.
 WebBrowser.maybeCompleteAuthSession();
@@ -250,6 +251,13 @@ interface AuthContextValue {
   linkEmail: (email: string, password: string) => Promise<void>;
   /** يؤكّد رمز البريد؛ الحساب يبقى بنفس user_id فلا نقل بيانات. */
   confirmEmailLink: (email: string, token: string) => Promise<void>;
+  /** مستخدم مسجَّل يغيّر كلمة مروره: يُتحقَّق من الحالية أولاً. */
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+  /**
+   * يطلب تغيير البريد: يُتحقَّق من كلمة المرور الحالية، ثم يُرسَل رابط
+   * تأكيد. البريد لا يتغيّر قبل الضغط عليه. يعيد العنوان الجديد المطبَّع.
+   */
+  changeEmail: (currentPassword: string, newEmail: string) => Promise<string>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -744,6 +752,61 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [failAuth],
   );
 
+  /**
+   * إعادة التحقّق بكلمة المرور الحالية قبل تعديل بيانات الدخول: جهازٌ
+   * متروك مفتوحاً لا يكفي لسرقة الحساب. تمرّ بحارس المحاولات نفسه.
+   * `interactiveSignIn` يبقى false: ليست دخولاً جديداً فلا تُصفَّر البصمة.
+   */
+  const confirmCurrentPassword = useCallback(
+    async (currentPassword: string) => {
+      const email = session?.user.email;
+      if (!email) {
+        throw new ValidationError([
+          { field: 'email', code: 'required', message: 'لا بريد مرتبط بهذا الحساب.' },
+        ]);
+      }
+      await guarded('signIn', email, async () => {
+        const { error } = await requireSupabase().auth.signInWithPassword({
+          email,
+          password: currentPassword,
+          options: { captchaToken: await captchaToken() },
+        });
+        if (error) failAuth(error);
+      });
+    },
+    [failAuth, guarded, session],
+  );
+
+  const changePassword = useCallback(
+    async (currentPassword: string, newPassword: string) => {
+      validatePasswordChange(currentPassword, newPassword, session?.user.email ?? '');
+      await confirmCurrentPassword(currentPassword);
+      const { error } = await requireSupabase().auth.updateUser({
+        password: newPassword,
+      });
+      if (error) failAuth(error);
+    },
+    [confirmCurrentPassword, failAuth, session],
+  );
+
+  const changeEmail = useCallback(
+    async (currentPassword: string, newEmail: string) => {
+      const address = validateEmailChange(
+        currentPassword,
+        newEmail,
+        session?.user.email ?? '',
+      );
+      await confirmCurrentPassword(currentPassword);
+      const { error } = await requireSupabase().auth.updateUser(
+        { email: address },
+        { emailRedirectTo: oauthRedirectTo() },
+      );
+      if (error) failAuth(error);
+      return address;
+    },
+    [confirmCurrentPassword, failAuth, session],
+  );
+
   /** ما يتبع أي خروج من هذا الجهاز، أيّاً كان نطاقه على الخادم. */
   const finishSignOut = useCallback(async () => {
     // بعد الخروج الصريح كلمة المرور لازمة: البصمة لفتح تطبيق مقفل بجلسة
@@ -809,6 +872,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       updatePassword,
       linkEmail,
       confirmEmailLink,
+      changePassword,
+      changeEmail,
     }),
     [
       session,
@@ -817,6 +882,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       updatePassword,
       linkEmail,
       confirmEmailLink,
+      changePassword,
+      changeEmail,
       loading,
       initError,
       continueWithoutSession,
