@@ -117,9 +117,20 @@ describe('شعار الترويسة (T71)', () => {
     assert.ok(!/>\s*ك\s*</.test(home), 'الحرف المؤقت ما زال في التايل');
   });
 
-  test('الرئيسية تستعمل الوجه والاسم المرسوم', () => {
-    assert.match(home, /<BrandFace\b/);
-    assert.match(home, /<BrandWordmark\b/);
+  test('الرئيسية تستعمل الشعار الكامل لوحةً واحدة', () => {
+    assert.match(home, /<BrandLogo\b/);
+    // لا وجه مقصوص ولا اسم منفصل بجانبه: صارا لوحة واحدة.
+    assert.ok(!/<BrandFace\b/.test(home), 'الوجه المقصوص ما زال في الرئيسية');
+    assert.ok(!/<BrandWordmark\b/.test(home), 'الاسم المنفصل ما زال في الرئيسية');
+  });
+
+  test('الترويسة تعرض اسم التطبيق وصفاً بديلاً', () => {
+    // الشعار صورة: بلا وصف يصير عنصراً بلا اسم عند قارئ الشاشة.
+    assert.match(home, /import \{ APP_NAME \} from '@\/lib\/brand'/);
+    assert.match(
+      home,
+      /<View accessible accessibilityRole="image" accessibilityLabel=\{APP_NAME\}>\s*<BrandLogo\b/,
+    );
   });
 
   test('الاسم المرسوم يحمل الوصف البديل من APP_NAME', () => {

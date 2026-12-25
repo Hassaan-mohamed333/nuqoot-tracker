@@ -20,7 +20,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BrandFace, BrandWordmark } from '@/components/brand/BrandLogo';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 import { Avatar, Button, Card } from '@/components/ui';
 import { Icon } from '@/components/ui/Icon';
 import { Paper } from '@/components/ui/Paper';
@@ -37,6 +37,7 @@ import type { RootStackParamList } from '@/navigation/types';
 import { useAuth } from '@/store/AuthProvider';
 import { useLedger } from '@/store/LedgerProvider';
 import { palette } from '@/lib/palette';
+import { APP_NAME } from '@/lib/brand';
 import { useTabBarInset } from '@/lib/tabBar';
 import type { Transaction } from '@/types';
 import { formatAmount, isUpcoming } from '@/utils/ledger';
@@ -153,16 +154,12 @@ export function HomeScreen() {
           <RefreshControl refreshing={loading} onRefresh={() => void refresh()} />
         }>
         <View className="gap-3 flex-row items-center px-4 py-3">
-          {/* الوجه في التايل، والاسم المرسوم بجانبه: لا عنوان نصّي، لأن
-              الاسم المرسوم لا يطابقه أي خط. */}
-          <View
-            accessible={false}
-            className="h-10 w-10 items-center justify-center rounded-[8px] border border-rule-strong bg-card">
-            <BrandFace height={36} />
-          </View>
-
+          {/* لوحة واحدة: الشعار الكامل (الوجه والاسم المرسوم معاً)، ولا عنوان
+              نصّي بجانبه. الوصف البديل على الغلاف لأن الصورة وحدها لا تُقرأ. */}
           <View className="min-w-0 flex-1 gap-1">
-            <BrandWordmark width={112} />
+            <View accessible accessibilityRole="image" accessibilityLabel={APP_NAME}>
+              <BrandLogo width={132} />
+            </View>
             <Text numberOfLines={2} className="text-right text-caption text-ink-soft">
               {/* النشط في العدّادين معاً: `transactions` صار يستبعد
                   المؤرشف، فعدّ جهات الاتصال كلَّها بجانبه كان يعطي
@@ -214,7 +211,7 @@ export function HomeScreen() {
 
         <View className="px-4">
         {/* التحية بالاسم لا بالبريد: البريد معرّف حساب لا اسم. */}
-        <Text numberOfLines={1} className="mt-2 text-right text-caption text-ink-soft">
+        <Text numberOfLines={1} className="mt-2 text-right text-subtitle font-sans-medium text-ink">
           {greeting({
             profileName: profile?.full_name,
             metadataName: user?.user_metadata?.full_name,
