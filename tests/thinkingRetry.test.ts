@@ -105,13 +105,59 @@ describe('رفض حقل التفكير لا يكسر النداء', () => {
     assert.equal('thinkingConfig' in genConfig(calls[1]), false);
   });
 
-  test('400 لسبب آخر لا يُعاد', async () => {
+  test('أي 400 (حتى بلا ذكر للحقل): إعادة واحدة بلا thinkingConfig', async () => {
+    stubFetch();
+    // الرسالة الفعلية من Gemini: لا تسمّي الحقل.
+    replies = [
+      {
+        status: 400,
+        text: '{"error":{"code":400,"message":"Request contains an invalid argument.","status":"INVALID_ARGUMENT"}}',
+      },
+    ];
+    const out = await generateJson<{ amount: number }>(PARTS, SCHEMA, 'sys', {
+      thinkingBudget: 0,
+    });
+    assert.equal(out.amount, 5);
+    assert.equal(calls.length, 2);
+    assert.deepEqual(genConfig(calls[0]).thinkingConfig, { thinkingBudget: 0 });
+    assert.equal('thinkingConfig' in genConfig(calls[1]), false);
+  });
+
+  test('الفشل النهائي: سطر عربي قصير بلا JSON، والجسم كاملاً في السجل', async () => {
+    stubFetch();
+    const body =
+      '{"error":{"code":400,"message":"Request contains an invalid argument.","status":"INVALID_ARGUMENT","details":[{"fieldViolations":[{"field":"generation_config.response_schema"}]}]}}';
+    replies = [
+      { status: 400, text: body },
+      { status: 400, text: body },
+    ];
+    const logged: string[] = [];
+    const realError = console.error;
+    console.error = (...args: unknown[]) => void logged.push(args.join(' '));
+    let caught: { message: string; code: string; detail?: string } | null = null;
+    try {
+      await generateJson(PARTS, SCHEMA, 'sys', { thinkingBudget: 0 });
+    } catch (error) {
+      caught = error as typeof caught;
+    } finally {
+      console.error = realError;
+    }
+    assert.ok(caught);
+    assert.equal(caught.code, 'GEMINI_HTTP_ERROR');
+    assert.equal(caught.message, 'تعذّر تحليل الطلب، حاول مرة أخرى.');
+    assert.ok(!/[{}]|INVALID_ARGUMENT/.test(caught.message));
+    assert.equal(caught.detail, undefined);
+    // الجسم بتفاصيله (اسم الحقل المرفوض) في السجل، للطلبين.
+    assert.equal(logged.length, 2);
+    assert.ok(logged.every((line) => line.includes('generation_config.response_schema')));
+    // ولا الـprompt.
+    assert.ok(logged.every((line) => !line.includes('دفعت 5')));
+  });
+
+  test('400 لمن لا يمرّر الخيار: بلا إعادة (لا حقل يُحذف)', async () => {
     stubFetch();
     replies = [{ status: 400, text: 'responseSchema is invalid' }];
-    await assert.rejects(
-      generateJson(PARTS, SCHEMA, 'sys', { thinkingBudget: 0 }),
-      /400/,
-    );
+    await assert.rejects(generateJson(PARTS, SCHEMA, 'sys'), /تعذّر تحليل الطلب/);
     assert.equal(calls.length, 1);
   });
 
@@ -119,14 +165,17 @@ describe('رفض حقل التفكير لا يكسر النداء', () => {
     stubFetch();
     const reject = { status: 400, text: 'thinkingBudget not allowed' };
     replies = [reject, reject];
-    await assert.rejects(generateJson(PARTS, SCHEMA, 'sys', { thinkingBudget: 0 }), /400/);
+    await assert.rejects(
+      generateJson(PARTS, SCHEMA, 'sys', { thinkingBudget: 0 }),
+      /تعذّر تحليل الطلب/,
+    );
     assert.equal(calls.length, 2);
   });
 
   test('من لا يمرّر الخيار لا يُعاد له أصلاً', async () => {
     stubFetch();
     replies = [{ status: 400, text: 'thinkingBudget' }];
-    await assert.rejects(generateJson(PARTS, SCHEMA, 'sys'), /400/);
+    await assert.rejects(generateJson(PARTS, SCHEMA, 'sys'), /تعذّر تحليل الطلب/);
     assert.equal(calls.length, 1);
     assert.equal('thinkingConfig' in genConfig(calls[0]), false);
   });

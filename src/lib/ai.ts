@@ -1,3 +1,4 @@
+import { logger } from '@/lib/logger';
 import { isSupabaseReady, supabase } from '@/lib/supabase';
 import type { TransactionDirection } from '@/types';
 import { namesMentionedIn } from '@/utils/contactMatch';
@@ -40,7 +41,7 @@ export interface ReceiptScan {
  * موجود في error.context كاستجابة. بلا قراءتها لا يرى المستخدم إلا الرسالة
  * العامة مهما كان السبب.
  */
-async function describeFunctionError(error: unknown): Promise<string> {
+async function describeFunctionErrorRaw(error: unknown): Promise<string> {
   const context = (error as { context?: unknown } | null)?.context as
     | { status?: number; json?: () => Promise<unknown>; text?: () => Promise<string> }
     | undefined;
@@ -79,6 +80,22 @@ async function describeFunctionError(error: unknown): Promise<string> {
   }
 
   return error instanceof Error ? error.message : 'خطأ غير متوقع.';
+}
+
+/** السطر الوحيد الذي يراه المستخدم حين يفشل التحليل لسبب تقني. */
+export const AI_FAILURE_LINE = 'تعذّر تحليل الطلب، حاول مرة أخرى.';
+
+/**
+ * رسالة صالحة للعرض. JSON خام من المزوّد (أو أي نصّ طويل أو فيه أقواس
+ * كائن) لا يصل إلى المستخدم أبداً: يُستبدل بسطر عربي واحد، والأصل في السجل.
+ */
+async function describeFunctionError(error: unknown): Promise<string> {
+  const raw = await describeFunctionErrorRaw(error);
+  if (/[{}]|INVALID_ARGUMENT/.test(raw) || raw.length > 200) {
+    logger.warn('ai', 'خطأ تقني من الخدمة (لا يُعرض)', raw.slice(0, 500));
+    return AI_FAILURE_LINE;
+  }
+  return raw;
 }
 
 /** CREDIT في واجهة النموذج = المستخدم دفع = OUT في نموذج البيانات. */

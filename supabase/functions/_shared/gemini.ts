@@ -521,8 +521,6 @@ interface RequestSpec<T> {
   hasThinkingField?: boolean;
 }
 
-/** رفض الطراز لحقل التفكير: 400 يسمّي thinkingBudget أو thinkingLevel. */
-const THINKING_FIELD_REJECTED = /thinking[_ ]?(budget|level)/i;
 
 interface GeminiCandidate {
   content?: { parts?: GeminiResponsePart[] };
@@ -599,24 +597,25 @@ async function requestOnce<T>(
       );
     }
 
-    // طراز لا يعرف حقل التفكير (أو يريده بصيغة أخرى): مرة واحدة بلا الحقل
-    // وكل ما عداه كما هو، فلا يتعطّل المسار بسبب خيار تحسيني.
-    if (
-      response.status === 400 &&
-      spec.hasThinkingField &&
-      !omitThinking &&
-      THINKING_FIELD_REJECTED.test(detail)
-    ) {
+    // جسم الخطأ كاملاً في سجل الدالّة وحده (مصفوفة details فيه تسمّي عادةً
+    // الحقل المرفوض). لا نسجّل الـprompt، ولا نُخرج هذا الجسم إلى العميل.
+    console.error(
+      `[gemini] HTTP ${response.status} model=${model} omitThinking=${omitThinking} body=${detail.slice(0, 4000)}`,
+    );
+
+    // أي 400 والطلب فيه حقل تفكير: مرة واحدة بلا thinkingConfig وكل ما
+    // عداه كما هو. رسالة Gemini قد لا تسمّي الحقل ("Request contains an
+    // invalid argument")، فمطابقة اسمه ضيّقة. الثاني يفشل كما هو.
+    if (response.status === 400 && spec.hasThinkingField && !omitThinking) {
       return requestOnce(model, spec, timeoutMs, true);
     }
 
     // 401/403 مفتاح خاطئ، و400 طلب غير صالح: الإعادة بلا فائدة.
     const status = response.status === 401 || response.status === 403 ? 503 : 502;
+    // رسالة قصيرة للمستخدم؛ التفصيل التقني في السجل أعلاه فقط.
     throw new ApiError(
       'GEMINI_HTTP_ERROR',
-      `Gemini ردّ بالحالة ${response.status}: ${
-        detail.slice(0, 400) || 'بلا تفاصيل'
-      }`,
+      'تعذّر تحليل الطلب، حاول مرة أخرى.',
       status,
     );
   }
