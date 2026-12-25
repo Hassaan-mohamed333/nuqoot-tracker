@@ -6,6 +6,7 @@ import {
   FileText,
   Fingerprint,
   KeyRound,
+  LifeBuoy,
   LogIn,
   LogOut,
   Mail,
@@ -51,6 +52,8 @@ import {
 import { formatPhone } from '@/lib/phoneAuth';
 import { useLock } from '@/store/LockProvider';
 import { useToast } from '@/store/ToastProvider';
+import appConfig from '../../app.json';
+import { buildProblemMailto } from '@/lib/problemReport';
 import { DEFAULT_CURRENCY } from '@/utils/ledger';
 import { confirmAction, notify, reportError } from '@/lib/alerts';
 import { Card, fromDateInputValue, toDateInputValue } from '@/components/ui';
@@ -955,6 +958,22 @@ export function ProfileScreen() {
             void Linking.openURL(PRIVACY_POLICY_URL).catch((error) =>
               reportError('تعذّر فتح سياسة الخصوصية', error),
             );
+          }}
+        />
+        <SettingRow
+          key="report-problem"
+          icon={LifeBuoy}
+          label="بلّغ عن مشكلة"
+          accessibilityRole="link"
+          accessibilityLabel="بلّغ عن مشكلة"
+          onPress={() => {
+            void Linking.openURL(
+              buildProblemMailto({
+                appVersion: appConfig.expo.version,
+                platform: Platform.OS,
+                osVersion: Platform.Version,
+              }),
+            ).catch((error) => reportError('تعذّر فتح البريد', error));
           }}
         />
         <SettingRow key="export" icon={Download} label="تصدير بياناتي">
