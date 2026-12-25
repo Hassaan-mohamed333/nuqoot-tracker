@@ -20,6 +20,7 @@ import { useTabBarInset } from '@/lib/tabBar';
 import { useLedger } from '@/store/LedgerProvider';
 import type { ContactWithSummary } from '@/types';
 import { shouldShowAlphabetIndex } from '@/utils/alphabetIndex';
+import { searchContacts } from '@/utils/contactSearch';
 import { buildContactSections, INDEX_ALPHABET } from '@/utils/ledger';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
@@ -33,18 +34,6 @@ type Navigation = NativeStackNavigationProp<RootStackParamList>;
 type ContactFilter = 'all' | 'credit' | 'debit' | 'archived';
 
 const ARCHIVED_NOT_COUNTED = 'المؤرشفة لا تدخل في أي مجموع.';
-
-/** بحث بالاسم أو الهاتف أو الصلة؛ الاستعلام الفارغ يُرجع القائمة كما هي. */
-function searchContacts(rows: ContactWithSummary[], query: string) {
-  const term = query.trim();
-  if (!term) return rows;
-  return rows.filter(
-    (contact) =>
-      contact.full_name.includes(term) ||
-      (contact.phone ?? '').includes(term) ||
-      (contact.relation ?? '').includes(term),
-  );
-}
 
 /** قائمة جهات الاتصال: بحث، مرشّحات رصيد، وفهرس أبجدي. */
 export function ContactsListScreen() {
