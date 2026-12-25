@@ -20,6 +20,7 @@ import { confirmAction, reportError } from '@/lib/alerts';
 import { getEventLinks } from '@/lib/repository';
 import type { RootStackParamList } from '@/navigation/types';
 import { useLedger } from '@/store/LedgerProvider';
+import { useToast } from '@/store/ToastProvider';
 import type { EventType } from '@/types';
 import { toLocalNoon } from '@/utils/ledger';
 
@@ -42,7 +43,8 @@ const ARCHIVED_MESSAGE = 'الحساب مؤرشف، استعيده الأول ع
  * كلاهما يعيد true إذا خرجت المناسبة من القوائم.
  */
 export function useEventRemoval() {
-  const { removeEvent, archiveEvent } = useLedger();
+  const { removeEvent, archiveEvent, restoreEvent } = useLedger();
+  const toast = useToast();
   const [removing, setRemoving] = useState(false);
 
   async function run(failureTitle: string, task: () => Promise<boolean>) {
@@ -80,7 +82,16 @@ export function useEventRemoval() {
       );
       if (!approved) return false;
 
-      await (blocked ? archiveEvent(eventId) : removeEvent(eventId));
+      if (blocked) {
+        await archiveEvent(eventId);
+        toast.show({
+          message: 'نُقلت المناسبة إلى الأرشيف',
+          undo: () => restoreEvent(eventId),
+        });
+      } else {
+        await removeEvent(eventId);
+        toast.show({ message: 'حُذفت المناسبة' });
+      }
       return true;
     });
   }
@@ -95,6 +106,10 @@ export function useEventRemoval() {
       if (!approved) return false;
 
       await archiveEvent(eventId);
+      toast.show({
+        message: 'نُقلت المناسبة إلى الأرشيف',
+        undo: () => restoreEvent(eventId),
+      });
       return true;
     });
   }
@@ -107,6 +122,7 @@ export function AddEventScreen() {
   const navigation = useNavigation<Navigation>();
   const { params } = useRoute<AddEventRoute>();
   const { contactsWithSummary, archivedContacts, addEvent, editEvent, getEventById } = useLedger();
+  const toast = useToast();
 
   /** وضع التعديل: المناسبة القائمة، أو undefined للإنشاء. */
   const editingId = params?.eventId;
@@ -164,6 +180,7 @@ export function AddEventScreen() {
           location,
           notes,
         });
+        toast.show({ message: 'حُفظ تعديل المناسبة' });
         navigation.goBack();
         return;
       }
@@ -177,6 +194,7 @@ export function AddEventScreen() {
         notes,
       });
 
+      toast.show({ message: 'أُضيفت المناسبة' });
       if (params?.returnTo === 'AddTransaction') {
         navigation.navigate('AddTransaction', { eventId: created.id });
       } else {

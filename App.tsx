@@ -23,6 +23,7 @@ import { PolicyGate } from '@/components/PolicyConsent';
 import { startInviteCapture } from '@/lib/pendingInvite';
 import { AppGate } from '@/navigation/AppGate';
 import { AuthProvider } from '@/store/AuthProvider';
+import { ToastProvider } from '@/store/ToastProvider';
 
 export default function App() {
   // رابط الدعوة يُلتقط عند الإقلاع قبل شاشة الدخول: إعادة التحميل بعد Google تمحو الذاكرة.
@@ -54,9 +55,11 @@ export default function App() {
               ? { width: '100%', maxWidth: 560, alignSelf: 'center' }
               : undefined
           }>
-          <PolicyGate>
-            <AppGate />
-          </PolicyGate>
+          <ToastProvider>
+            <PolicyGate>
+              <AppGate />
+            </PolicyGate>
+          </ToastProvider>
         </View>
       </AuthProvider>
     </SafeAreaProvider>

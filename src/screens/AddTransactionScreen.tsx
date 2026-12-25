@@ -21,6 +21,7 @@ import { uploadReceipt } from '@/lib/repository';
 import { isSupabaseReady } from '@/lib/supabase';
 import type { RootStackParamList } from '@/navigation/types';
 import { useLedger } from '@/store/LedgerProvider';
+import { useToast } from '@/store/ToastProvider';
 import type { TransactionDirection } from '@/types';
 import { formatDate, getNetTheme, toLocalNoon } from '@/utils/ledger';
 
@@ -49,6 +50,7 @@ export function AddTransactionScreen() {
     addTransaction,
     addSplitBill,
   } = useLedger();
+  const toast = useToast();
 
   const [direction, setDirection] = useState<TransactionDirection>('OUT');
   const [contactId, setContactId] = useState<string | null>(
@@ -190,6 +192,7 @@ export function AddTransactionScreen() {
           receipt_url: receiptPath,
         });
       }
+      toast.show({ message: activeSplit ? 'سُجّلت الفاتورة' : 'سُجّلت الحركة' });
       navigation.goBack();
     } catch (error) {
       reportError('تعذّر الحفظ', error);

@@ -50,6 +50,7 @@ import {
 } from '@/lib/imageCompress';
 import { formatPhone } from '@/lib/phoneAuth';
 import { useLock } from '@/store/LockProvider';
+import { useToast } from '@/store/ToastProvider';
 import { DEFAULT_CURRENCY } from '@/utils/ledger';
 import { confirmAction, notify, reportError } from '@/lib/alerts';
 import { Card, fromDateInputValue, toDateInputValue } from '@/components/ui';
@@ -177,6 +178,7 @@ export function ProfileScreen() {
     linkEmail,
     confirmEmailLink,
   } = useAuth();
+  const toast = useToast();
   const lock = useLock();
   // في الوضع المحلي لا جلسة ولا معرّف مستخدم، والتطبيق كلّه يعمل هناك.
   const profileId = resolveProfileId(userId, authDisabled);
@@ -285,6 +287,7 @@ export function ProfileScreen() {
           buildExportCsv(input),
         );
       }
+      toast.show({ message: 'جُهّز ملف بياناتك' });
     } catch (error) {
       reportError('تعذّر تصدير بياناتك', error);
     } finally {
@@ -534,7 +537,7 @@ export function ProfileScreen() {
     setSigningOutOthers(true);
     try {
       await signOutOthers();
-      notify('تم', 'خرجت الأجهزة الأخرى من حسابك.');
+      toast.show({ message: 'خرجت الأجهزة الأخرى من حسابك' });
     } catch (error) {
       reportError('تعذّر الخروج من الأجهزة الأخرى', error);
     } finally {
@@ -598,7 +601,7 @@ export function ProfileScreen() {
           )}`,
         );
       } else {
-        notify('تم الحفظ', 'حُدّثت بيانات ملفك الشخصي.');
+        toast.show({ message: 'حُفظت بيانات ملفك الشخصي' });
       }
     } catch (error) {
       reportError('تعذّر حفظ التغييرات', error);

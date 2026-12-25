@@ -9,6 +9,7 @@ import { reportError } from '@/lib/alerts';
 import { palette } from '@/lib/palette';
 import type { RootStackParamList } from '@/navigation/types';
 import { useLedger } from '@/store/LedgerProvider';
+import { useToast } from '@/store/ToastProvider';
 import type { Contact, Transaction } from '@/types';
 import { formatAmount, formatDate } from '@/utils/ledger';
 
@@ -36,6 +37,7 @@ export function ArchiveScreen() {
     archivedEvents,
     restoreEvent,
   } = useLedger();
+  const toast = useToast();
 
   const [busy, setBusy] = useState<string | null>(null);
   // الحذف النهائي يمرّ بحوار تأكيد: ما يُحذف ونصّ التحذير ودالة التنفيذ.
@@ -58,6 +60,7 @@ export function ArchiveScreen() {
     setBusy(eventId);
     try {
       await restoreEvent(eventId);
+      toast.show({ message: 'استُعيدت المناسبة' });
     } catch (error) {
       reportError('تعذّرت الاستعادة', error);
     } finally {
@@ -69,6 +72,10 @@ export function ArchiveScreen() {
     setBusy(row.id);
     try {
       await setTransactionArchivedState(row.id, false);
+      toast.show({
+        message: 'استُعيدت الحركة',
+        undo: () => setTransactionArchivedState(row.id, true),
+      });
     } catch (error) {
       reportError('تعذّرت الاستعادة', error);
     } finally {
@@ -86,6 +93,7 @@ export function ArchiveScreen() {
         setBusy(row.id);
         try {
           await removeTransaction(row.id);
+          toast.show({ message: 'حُذفت الحركة نهائياً' });
         } catch (error) {
           reportError('تعذّر الحذف', error);
         } finally {
@@ -99,6 +107,10 @@ export function ArchiveScreen() {
     setBusy(contact.id);
     try {
       await setArchived(contact.id, false);
+      toast.show({
+        message: 'استُعيدت جهة الاتصال',
+        undo: () => setArchived(contact.id, true),
+      });
     } catch (error) {
       reportError('تعذّرت الاستعادة', error);
     } finally {
@@ -123,6 +135,7 @@ export function ArchiveScreen() {
         setBusy(contact.id);
         try {
           await removeContact(contact.id);
+          toast.show({ message: 'حُذفت جهة الاتصال نهائياً' });
         } catch (error) {
           reportError('تعذّر الحذف', error);
         } finally {

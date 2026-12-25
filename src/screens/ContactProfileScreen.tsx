@@ -44,6 +44,7 @@ import { palette } from '@/lib/palette';
 import { mergeContacts } from '@/lib/repository';
 import type { RootStackParamList } from '@/navigation/types';
 import { SETTLEMENT_NOTE, useLedger } from '@/store/LedgerProvider';
+import { useToast } from '@/store/ToastProvider';
 import type { Transaction, TransactionDirection } from '@/types';
 import { emptySummary, formatAmount, roundMoney, summarize } from '@/utils/ledger';
 
@@ -97,6 +98,7 @@ export function ContactProfileScreen() {
     archivedTransactions,
     refresh: refreshLedger,
   } = useLedger();
+  const toast = useToast();
   // أهداف الدمج: النشطة وحدها، عدا صاحب هذا الملف.
   const mergeTargets = contactsWithSummary.filter(
     (other) => other.id !== params.contactId,
@@ -156,6 +158,7 @@ export function ContactProfileScreen() {
       reportError('تعذّرت التسوية', error);
       return;
     }
+    toast.show({ message: 'سُجّلت التسوية' });
     await refresh();
   }
 
@@ -171,6 +174,7 @@ export function ContactProfileScreen() {
   ) {
     const saved = await editTransaction(transactionId, updates);
     applyTransaction(saved);
+    toast.show({ message: 'حُفظ تعديل الحركة' });
     // نقل الجهة أو المناسبة يغيّر «المناسبات المرتبطة» وعناوينها أيضاً.
     if (updates.contact_id !== undefined || updates.event_id !== undefined) {
       void refresh();
@@ -195,6 +199,13 @@ export function ContactProfileScreen() {
       // نسخة هذه الشاشة مستقلّة عن مصفوفة المزوّد، فتُحدَّث معها وإلا
       // بقي الرصيد هنا يعدّ حركةً خرجت من كل مكان آخر.
       dropTransaction(transaction.id);
+      toast.show({
+        message: 'نُقلت الحركة إلى الأرشيف',
+        undo: async () => {
+          await setTransactionArchivedState(transaction.id, false);
+          await refreshLedger();
+        },
+      });
     } catch (error) {
       reportError('تعذّرت الأرشفة', error);
     }
@@ -206,6 +217,7 @@ export function ContactProfileScreen() {
   ) {
     const saved = await editContact(contactId, updates);
     applyContact(saved);
+    toast.show({ message: 'حُفظت بيانات جهة الاتصال' });
     return saved;
   }
 
@@ -230,7 +242,12 @@ export function ContactProfileScreen() {
     if (!approved) return;
 
     try {
-      await setArchived(contact.id, true);
+      const archivedId = contact.id;
+      await setArchived(archivedId, true);
+      toast.show({
+        message: 'أُرشفت جهة الاتصال',
+        undo: () => setArchived(archivedId, false),
+      });
       navigation.goBack();
     } catch (error) {
       reportError('تعذّرت الأرشفة', error);
@@ -260,6 +277,7 @@ export function ContactProfileScreen() {
       return;
     }
     await refreshLedger();
+    toast.show({ message: 'تم دمج الجهتين' });
     navigation.replace('ContactProfile', { contactId: targetId });
   }
 
@@ -267,6 +285,7 @@ export function ContactProfileScreen() {
     if (!contact) return;
     try {
       await setArchived(contact.id, false);
+      toast.show({ message: 'استُعيدت جهة الاتصال' });
     } catch (error) {
       reportError('تعذّرت الاستعادة', error);
     }

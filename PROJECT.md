@@ -35,7 +35,7 @@
 | الإطار | Expo SDK `~57.0.34`، React Native `0.86.3`، React `19.2.3`، TypeScript `~6.0.3` |
 | التنقل | `@react-navigation` (native + bottom-tabs + native-stack). تبويبات: Home، Contacts، Add، Events، Assistant |
 | التنسيق | NativeWind `^4.2.6` + Tailwind `^3.4.19`؛ رموز الألوان في `global.css` و`tailwind.config.js` و`src/lib/palette.ts` |
-| الحالة | Context providers: `AuthProvider`, `LedgerProvider`, `LockProvider` في `src/store` (لا Redux ولا Zustand) |
+| الحالة | Context providers: `AuthProvider`, `LedgerProvider`, `LockProvider`, `ToastProvider` (رسائل النجاح مع «تراجع» للعكوس) في `src/store` (لا Redux ولا Zustand) |
 | التخزين | `AsyncStorage` محليًا؛ Supabase للحسابات (Postgres + RLS + Storage للصور والإيصالات) |
 | الخلفية | `@supabase/supabase-js`، ودوال حافة: `assistant`, `parse-transaction`, `scan-receipt`, `list-models` |
 | الذكاء الاصطناعي | Gemini عبر دوال الحافة فقط (المفتاح سر خادم، لا يدخل التطبيق) |

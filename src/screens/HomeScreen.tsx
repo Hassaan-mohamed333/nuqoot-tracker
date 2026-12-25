@@ -36,6 +36,7 @@ import { useUserProfile } from '@/hooks/useUserProfile';
 import type { RootStackParamList } from '@/navigation/types';
 import { useAuth } from '@/store/AuthProvider';
 import { useLedger } from '@/store/LedgerProvider';
+import { useToast } from '@/store/ToastProvider';
 import { palette } from '@/lib/palette';
 import { APP_NAME } from '@/lib/brand';
 import { useTabBarInset } from '@/lib/tabBar';
@@ -73,6 +74,7 @@ export function HomeScreen() {
     archivedTransactions,
     archivedContacts,
   } = useLedger();
+  const toast = useToast();
 
   const tabBarInset = useTabBarInset();
   const [editing, setEditing] = useState<Transaction | null>(null);
@@ -110,6 +112,10 @@ export function HomeScreen() {
 
     try {
       await setTransactionArchivedState(transaction.id, true);
+      toast.show({
+        message: 'نُقلت الحركة إلى الأرشيف',
+        undo: () => setTransactionArchivedState(transaction.id, false),
+      });
     } catch (error) {
       reportError('تعذّرت الأرشفة', error);
     }

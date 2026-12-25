@@ -16,6 +16,7 @@ import {
 import { ValidationError } from '@/lib/validation';
 import type { RootStackParamList } from '@/navigation/types';
 import { useLedger } from '@/store/LedgerProvider';
+import { useToast } from '@/store/ToastProvider';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 type AddContactRoute = RouteProp<RootStackParamList, 'AddContact'>;
@@ -37,6 +38,7 @@ export function AddContactScreen() {
   const navigation = useNavigation<Navigation>();
   const { params } = useRoute<AddContactRoute>();
   const { addContact, contacts } = useLedger();
+  const toast = useToast();
 
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -110,6 +112,7 @@ export function AddContactScreen() {
         allowDuplicate,
       };
       const created = await addContact(input);
+      toast.show({ message: 'أُضيفت جهة الاتصال' });
 
       // عند القدوم من شاشة الحركة نعود إليها ونختار الجهة الجديدة مباشرة.
       if (params?.returnTo === 'AddTransaction') {
