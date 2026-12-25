@@ -1,12 +1,13 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import * as ImagePicker from 'expo-image-picker';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Receipt, Smartphone, Sun, type LucideIcon } from 'lucide-react-native';
-import { ActivityIndicator, Image, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Platform, Text, View } from 'react-native';
 
 import { useAiConsent } from '@/components/AiConsentGate';
 import { ReportAiButton } from '@/components/Assistant/ReportAiButton';
+import { PressableScale } from '@/components/motion';
 import { notify } from '@/lib/alerts';
 import { scanReceipt, type ReceiptScan } from '@/lib/ai';
 import { Amount, Button, Card, Icon, Paper, Screen } from '@/components/ui';
@@ -27,6 +28,19 @@ const RECEIPT_TIPS: { icon: LucideIcon; text: string }[] = [
   { icon: Smartphone, text: 'ثبّت الهاتف قبل الالتقاط' },
 ];
 
+/** نص base64 خام (بلا بادئة data:)، كما يعطيه المنتقي على الويب. */
+function readFileAsBase64(file: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      resolve(result.slice(result.indexOf(',') + 1));
+    };
+    reader.onerror = () => reject(reader.error ?? new Error('تعذّرت القراءة'));
+    reader.readAsDataURL(file);
+  });
+}
+
 export function ScanReceiptScreen() {
   const navigation = useNavigation<Navigation>();
   const { ensureConsent, gate } = useAiConsent();
@@ -34,6 +48,54 @@ export function ScanReceiptScreen() {
   const [scan, setScan] = useState<ReceiptScan | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [dragOver, setDragOver] = useState(false);
+  const dropZoneRef = useRef<View>(null);
+  const dropHandlerRef = useRef<(file: File) => Promise<void>>(async () => {});
+  const showFrame = !imageUri;
+
+  // نُبقي المعالج الأحدث، فالمستمعون الأصليون على الـDOM لا يرون حالة `busy` الجديدة إلا بهذا.
+  useEffect(() => {
+    dropHandlerRef.current = handleDroppedFile;
+  });
+
+  // السحب والإفلات على الويب وحده: الـDOM غير موجود على الهاتف.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !showFrame) return;
+    const node = dropZoneRef.current as unknown as HTMLElement | null;
+    if (!node) return;
+
+    const carriesFiles = (event: DragEvent) =>
+      Array.from(event.dataTransfer?.types ?? []).includes('Files');
+
+    const onDragOver = (event: DragEvent) => {
+      if (!carriesFiles(event)) return;
+      // بدون preventDefault لا يُقبل الإفلات، ويفتح المتصفّح الملف مكانه.
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+      setDragOver(true);
+    };
+    const onDragLeave = (event: DragEvent) => {
+      const next = event.relatedTarget;
+      if (next instanceof Node && node.contains(next)) return;
+      setDragOver(false);
+    };
+    const onDrop = (event: DragEvent) => {
+      if (!carriesFiles(event)) return;
+      event.preventDefault();
+      setDragOver(false);
+      const file = event.dataTransfer?.files?.[0];
+      if (file) void dropHandlerRef.current(file);
+    };
+
+    node.addEventListener('dragover', onDragOver);
+    node.addEventListener('dragleave', onDragLeave);
+    node.addEventListener('drop', onDrop);
+    return () => {
+      node.removeEventListener('dragover', onDragOver);
+      node.removeEventListener('dragleave', onDragLeave);
+      node.removeEventListener('drop', onDrop);
+    };
+  }, [showFrame]);
 
   async function handleImage(uri: string, base64: string | null | undefined) {
     setImageUri(uri);
@@ -100,6 +162,30 @@ export function ScanReceiptScreen() {
     }
   }
 
+  /** إفلات ملف على الإطار (ويب). يمرّ على المسار نفسه: الموافقة ثم handleImage. */
+  async function handleDroppedFile(file: File) {
+    if (busy) return;
+    if (!file.type.startsWith('image/')) {
+      setError('الملف المسحوب ليس صورة.');
+      return;
+    }
+    if (!(await consentOrManual())) return;
+    try {
+      const base64 = await readFileAsBase64(file);
+      // المنتقي على الويب يعطي uri بعنوان blob: و base64 خاماً، فنطابقه.
+      await handleImage(URL.createObjectURL(file), base64);
+    } catch {
+      setError('تعذّرت قراءة الملف المسحوب.');
+    }
+  }
+
+  /** الإطار زرّ: على الهاتف الكاميرا، وعلى الويب المنتقي (الكاميرا لا تفتح على سطح المكتب). */
+  function openFromFrame() {
+    if (busy) return;
+    if (Platform.OS === 'web') void pick();
+    else void capture();
+  }
+
   function continueToForm(split = false) {
     navigation.navigate('AddTransaction', {
       prefill: {
@@ -155,10 +241,23 @@ export function ScanReceiptScreen() {
         // بدل صفحة فاضية: إطار مرشد وثلاث نصائح تُحسّن القراءة.
         <>
           <Card variant="recess" animate={false} className="mt-4 items-center">
-            <View className="h-52 w-44 items-center justify-center rounded-[8px] border-2 border-dashed border-rule-strong">
-              <Text className="text-center text-sm text-ink-soft">
-                ضع الإيصال داخل الإطار
-              </Text>
+            <View ref={dropZoneRef}>
+              <PressableScale
+                onPress={openFromFrame}
+                disabled={busy}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  Platform.OS === 'web'
+                    ? 'اختيار صورة الإيصال من الجهاز أو سحبها إلى هذا الإطار'
+                    : 'تصوير الإيصال بالكاميرا'
+                }
+                className={`h-52 w-44 items-center justify-center rounded-[8px] border-2 border-dashed ${
+                  dragOver && !busy ? 'border-ink bg-card' : 'border-rule-strong'
+                }`}>
+                <Text className="text-center text-sm text-ink-soft">
+                  ضع الإيصال داخل الإطار
+                </Text>
+              </PressableScale>
             </View>
           </Card>
           <Paper ruled className="mt-4">
