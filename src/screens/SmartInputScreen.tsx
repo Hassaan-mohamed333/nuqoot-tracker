@@ -16,7 +16,11 @@ import { readLocalFile } from '@/lib/files';
 import { Amount, Button, Card, Field, Icon, Paper, Screen } from '@/components/ui';
 import type { RootStackParamList } from '@/navigation/types';
 import { useLedger } from '@/store/LedgerProvider';
-import { isUsableParse, type ParsedTransaction } from '@/utils/parseTransactionText';
+import {
+  isUsableParse,
+  parseTransactionText,
+  type ParsedTransaction,
+} from '@/utils/parseTransactionText';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -74,9 +78,17 @@ export function SmartInputScreen() {
   }) {
     setBusy(true);
     setNotice(null);
+    // النص يُحلَّل محلياً فوراً ويُعرض، ثم تحلّ نتيجة النموذج محلّه حين
+    // تصل. الصوت لا تحليل محلياً له، فينتظر النموذج كما كان.
+    const instant = input.text ? parseTransactionText(input.text, knownNames) : null;
+    if (instant && isUsableParse(instant)) {
+      setResult(instant);
+      setNotice('نتيجة أولية من جهازك — جارٍ التأكّد بالذكاء الاصطناعي…');
+    }
     try {
       const outcome = await smartParse(input, knownNames);
       setResult(outcome.parsed);
+      setNotice(null);
 
       if (!isUsableParse(outcome.parsed)) {
         setNotice('لم نتعرّف على مبلغ أو اسم. جرّب صياغة أوضح.');
@@ -152,7 +164,13 @@ export function SmartInputScreen() {
     <Screen
       footer={
         result ? (
-          <Button title="مراجعة في النموذج" onPress={applyToForm} size="lg" />
+          <Button
+            title="مراجعة في النموذج"
+            onPress={applyToForm}
+            disabled={busy}
+            disabledReason="جارٍ التأكّد من النتيجة"
+            size="lg"
+          />
         ) : (
           <Button {...analyzeProps} size="lg" />
         )
