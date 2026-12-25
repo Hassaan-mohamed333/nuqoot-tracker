@@ -72,6 +72,9 @@ export function useBiometricLock(options: BiometricLockOptions = {}): BiometricL
   const skipInitialLock = useRef(options.skipInitialLock === true);
 
   useEffect(() => {
+    // الويب: لا قراءة لعلم القفل ولا فحص عتاد. القفل للهاتف وحده.
+    if (Platform.OS === 'web') return;
+
     let cancelled = false;
 
     void (async () => {

@@ -12,7 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Eye, EyeOff } from 'lucide-react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { BrandFace, BrandLogo } from '@/components/brand/BrandLogo';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 import { PressableScale } from '@/components/motion';
 import { notify, reportError } from '@/lib/alerts';
 import { APP_NAME } from '@/lib/brand';
@@ -326,11 +326,8 @@ export function AuthScreen() {
           className="flex-1"
           contentContainerClassName="flex-grow justify-center p-6">
           <View className="items-center">
-            <BrandFace height={72} />
-            <Text className="mt-3 text-center font-display text-display text-ink">
-              {APP_NAME}
-            </Text>
-            <Text className="mt-1 text-center text-caption text-ink-soft">
+            <BrandLogo width={220} label={APP_NAME} />
+            <Text className="mt-3 text-center text-caption text-ink-soft">
               سجّل الدخول لحفظ نقوطك وواجباتك ومزامنتها بين أجهزتك.
             </Text>
           </View>

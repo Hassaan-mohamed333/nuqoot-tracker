@@ -373,8 +373,45 @@ describe('قفل البصمة على الهاتف: الحجب والمخرج و�
     );
   });
 
-  test('لا تلاشي عند ظهور الحاجب على الهاتف، والويب كما كان', () => {
-    assert.match(GATE, /animationType=\{Platform\.OS === 'web' \? 'fade' : 'none'\}/);
+  test('لا تلاشي عند ظهور الحاجب، ولا حاجب على الويب أصلاً', () => {
+    assert.match(GATE, /animationType="none"/);
+    const gate = GATE.slice(GATE.indexOf('export function BiometricGate'));
+    assert.match(gate, /if \(Platform\.OS === 'web'\) return null;/);
+  });
+
+  test('القفل للهاتف وحده: المنصّة تُفحص قبل علم القفل، ويُمسح العلم القديم على الويب', () => {
+    // المزوّد: الويب لا يبني الخطّاف ولا الحاجب.
+    const provider = PROVIDER.slice(PROVIDER.indexOf('export function LockProvider'));
+    assert.match(provider, /if \(!NATIVE\) return <WebPassThrough>/);
+    // الويب: سياق null (فلا بطاقة إعداد) ومسح العلم والاعتماد عند الإقلاع.
+    const web = PROVIDER.slice(
+      PROVIDER.indexOf('function WebPassThrough'),
+      PROVIDER.indexOf('function NativeLockProvider'),
+    );
+    assert.match(web, /writeSecureFlag\(BIOMETRIC_LOCK_KEY, false\)/);
+    assert.match(web, /forgetBiometrics\(\)/);
+    assert.match(web, /<LockContext\.Provider value=\{null\}>/);
+    assert.ok(!/readSecureFlag/.test(web), 'الويب لا يقرأ علم القفل');
+    // الخطّاف نفسه: لا قراءة للعلم على الويب.
+    const effect = HOOK.slice(HOOK.indexOf('useEffect(() => {'));
+    assert.ok(
+      effect.indexOf("if (Platform.OS === 'web') return;") <
+        effect.indexOf('readSecureFlag(BIOMETRIC_LOCK_KEY)'),
+      'فحص المنصّة يسبق قراءة العلم',
+    );
+    // صفحة الحساب: لا صفّ على الويب.
+    const profile = read('src', 'screens', 'ProfileScreen.tsx');
+    assert.match(profile, /\{Platform\.OS !== 'web' && lock \? \(/);
+  });
+
+  test('الشعار الكامل في شاشتي الدخول والقفل، وبوصف باسم التطبيق', () => {
+    const auth = read('src', 'screens', 'AuthScreen.tsx');
+    assert.ok(!/BrandFace/.test(auth) && !/BrandFace/.test(GATE));
+    assert.match(GATE, /<BrandLogo width=\{220\} label=\{APP_NAME\} \/>/);
+    assert.equal((auth.match(/<BrandLogo width=\{220\} label=\{APP_NAME\} \/>/g) ?? []).length, 2);
+    const logo = read('src', 'components', 'brand', 'BrandLogo.tsx');
+    const fn = logo.slice(logo.indexOf('export function BrandLogo'), logo.indexOf('FACE_ASPECT'));
+    assert.match(fn, /accessible\s+accessibilityRole="image"/);
   });
 
   test('الطلب التلقائي مرّة عند ظهور الحاجب، على الهاتف وحده', () => {
@@ -521,8 +558,8 @@ describe('قفل البصمة على الهاتف: الحجب والمخرج و�
       fn.indexOf('await enrollBiometrics()') <
         fn.indexOf('await writeSecureFlag(BIOMETRIC_LOCK_KEY, true)'),
     );
-    // لا كتابة مباشرة لتفضيل القفل خارج الخطّاف.
-    assert.ok(!PROVIDER.includes('BIOMETRIC_LOCK_KEY'));
+    // لا كتابة مباشرة لتفعيل القفل خارج الخطّاف (المسح على الويب فقط).
+    assert.ok(!PROVIDER.includes('writeSecureFlag(BIOMETRIC_LOCK_KEY, true)'));
   });
 
   test('app.json: إضافة المكتبة ونصّ Face ID بالعربية في الموضعين', () => {

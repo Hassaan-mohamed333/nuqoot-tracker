@@ -2,7 +2,7 @@ import { Fingerprint } from 'lucide-react-native';
 import React from 'react';
 import { ActivityIndicator, Modal, Platform, Text, View } from 'react-native';
 
-import { BrandFace } from '@/components/brand/BrandLogo';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 import type { BiometricLock } from '@/hooks/useBiometricLock';
 import { APP_NAME } from '@/lib/brand';
 import { Button } from '@/components/ui/Button';
@@ -33,7 +33,7 @@ export function LockCover({ lock, onUsePassword }: GateProps) {
 
   return (
     <View className="flex-1 items-center justify-center bg-paper px-8">
-      <BrandFace height={72} />
+      <BrandLogo width={220} label={APP_NAME} />
 
       <Text className="mt-6 font-display text-title text-ink">{APP_NAME} مقفل</Text>
 
@@ -91,10 +91,14 @@ export function LockCover({ lock, onUsePassword }: GateProps) {
  * على الهاتف بلا حركة ظهور: التلاشي يكشف المحتوى أثناءه. والويب كما كان.
  */
 export function BiometricGate({ lock, onUsePassword }: GateProps) {
+  // القفل للهاتف وحده: لا حاجب على الويب أياً كانت الحالة (لا مصادق منصّة
+  // يُعتمد عليه هناك، والحاجب كان يحبس المعاينة خارجها).
+  if (Platform.OS === 'web') return null;
+
   return (
     <Modal
       visible={lock.locked}
-      animationType={Platform.OS === 'web' ? 'fade' : 'none'}
+      animationType="none"
       statusBarTranslucent
       // لا إغلاق بزرّ الرجوع في أندرويد: الحاجب لا يُتجاوَز.
       onRequestClose={() => undefined}>

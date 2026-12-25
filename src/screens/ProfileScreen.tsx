@@ -862,7 +862,7 @@ export function ProfileScreen() {
         </SettingRow>
 
         {/* ---- القفل الحيوي ---- */}
-        {lock ? (
+        {Platform.OS !== 'web' && lock ? (
           <SettingRow
             key="lock"
             icon={Fingerprint}

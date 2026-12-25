@@ -23,9 +23,11 @@ export function BrandLogo({
   return (
     <View
       className={className}
+      accessible
       accessibilityRole="image"
       accessibilityLabel={label}>
       <Image
+        accessible={false}
         source={require('../../../assets/logo.png')}
         style={{ width, height: width / ASPECT }}
         resizeMode="contain"

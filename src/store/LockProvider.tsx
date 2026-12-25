@@ -13,12 +13,18 @@ import { useBiometricLock, type BiometricLock } from '@/hooks/useBiometricLock';
 import { confirmAction, reportError } from '@/lib/alerts';
 import { APP_NAME } from '@/lib/brand';
 import { logger } from '@/lib/logger';
-import { biometricOfferKey, readSecureFlag, writeSecureFlag } from '@/lib/secureFlag';
+import { forgetBiometrics } from '@/lib/biometrics';
+import {
+  BIOMETRIC_LOCK_KEY,
+  biometricOfferKey,
+  readSecureFlag,
+  writeSecureFlag,
+} from '@/lib/secureFlag';
 import { useAuth } from '@/store/AuthProvider';
 
 const LockContext = createContext<BiometricLock | null>(null);
 
-/** كل ما يُضاف هنا للهاتف وحده؛ الويب يبقى على حاجب WebAuthn كما هو. */
+/** القفل الحيوي للهاتف وحده. على الويب لا مزوّد ولا حاجب (انظر LockProvider). */
 const NATIVE = Platform.OS !== 'web';
 
 /**
@@ -35,6 +41,25 @@ const NATIVE = Platform.OS !== 'web';
  * العائد بعد غياب يحجبها بنافذة (`BiometricGate`) فلا تضيع حالتها.
  */
 export function LockProvider({ children }: { children: React.ReactNode }) {
+  // المنصّة قبل أي تفضيل مخزَّن: على الويب لا نقرأ علم القفل ولا نبني الحاجب.
+  if (!NATIVE) return <WebPassThrough>{children}</WebPassThrough>;
+  return <NativeLockProvider>{children}</NativeLockProvider>;
+}
+
+/**
+ * الويب: لا قفل. السياق `null` فتختفي بطاقة الإعداد من صفحة الحساب، ويُمسح
+ * أي علم قفل خزّنته نسخةٌ سابقة (والاعتماد WebAuthn المحفوظ معه) كي لا
+ * يبقى أحد محبوساً بعلمٍ وُضع قبل هذا الإصلاح.
+ */
+function WebPassThrough({ children }: { children: React.ReactNode }) {
+  useEffect(() => {
+    void writeSecureFlag(BIOMETRIC_LOCK_KEY, false);
+    forgetBiometrics();
+  }, []);
+  return <LockContext.Provider value={null}>{children}</LockContext.Provider>;
+}
+
+function NativeLockProvider({ children }: { children: React.ReactNode }) {
   const { session, authDisabled, freshLogin, userId, signOutThisDevice } = useAuth();
   const lock = useBiometricLock({ skipInitialLock: NATIVE && freshLogin });
 
