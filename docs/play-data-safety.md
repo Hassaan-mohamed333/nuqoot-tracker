@@ -23,7 +23,8 @@
    - **رسائل المساعد (آخر ٦ دورات بس) + أسماء جهات الاتصال المذكورة في الرسالة الحالية (حد أقصى ١٠) + المناسبة المفتوحة الآن (المعرّف والعنوان) + العملة:** `src/hooks/useAppAssistant.ts` و`src/utils/assistantContext.ts` و`src/lib/gemini.ts` ← `assistant/index.ts` (`parseOpenEvent`، `MAX_TURNS`، `MAX_CONTEXT_NAMES`). مفيش قائمة جهات كاملة ولا قائمة مناسبات بتتبعت.
 4. **موافقة صريحة قبل الإرسال لـGemini:** نافذة `AiConsentGate` (`src/components/AiConsentGate.tsx`) بنصّ `AI_CONSENT_BODY` (`src/lib/policy.ts:179`)، ومسجّلة في `profiles.policy_versions` بنسخة `ai-consent-v2` (النص بيذكر الصوت وأسماء الجهات المذكورة في النص؛ أي مستخدم وافق على v1 بيتسأل تاني) (`policy.ts:176`). (جاية من T53.)
 5. **مفيش SDK طرف ثالث للتحليلات أو الإعلانات أو الأعطال:** `package.json` مفيهوش Sentry ولا Firebase ولا Amplitude ولا أي مكتبة إعلانات، والبحث في `src` عن `Sentry` رجّع صفر. السجل المحلي `src/lib/logger.ts` بيخفي البريد والهاتف والتوكنات (`logger.ts:30-60`) ومفيهوش أي نداء شبكة.
-6. **التخزين المحلي:** AsyncStorage للدفتر (`src/lib/storage.ts`)، وSecureStore لجلسة الدخول (`src/lib/secureStore.ts`).
+6. **التخزين المحلي:** AsyncStorage للدفتر (`src/lib/storage.ts`)، وSecureStore لجلسة الدخول (`src/lib/secureStore.ts`) ولتفضيل قفل البصمة وعلامة «عُرض القفل» (`src/lib/secureFlag.ts`).
+7. **قفل البصمة/الوجه:** تحقّق محلي على الجهاز عبر النظام (`expo-local-authentication`، `src/lib/biometrics.ts`). التطبيق بيستلم نتيجة نجاح/فشل بس: مفيش بصمة ولا صورة وجه ولا قالب بيومتري بيتقري أو يتخزّن أو يخرج من الجهاز، ومفيش نداء خادم في المسار ده. اللي بيتخزّن محلياً علامتين منطقيتين في SecureStore. الأذونات اللي الإضافة بتضيفها: `USE_BIOMETRIC`/`USE_FINGERPRINT` على Android و`NSFaceIDUsageDescription` على iOS (`app.json`).
 
 ## ٣. جدول Google Play — Data safety
 
@@ -42,7 +43,7 @@
 | **معرّفات الجهاز** (Device or other IDs) | **مفيش دليل في الكود:** `package.json` مفيهوش `expo-application` ولا `expo-device` ولا SDK بيجمّع معرّف جهاز. ملقتش نداء كود بيرسل معرّف جهاز. لو Supabase أو مكتبة تانية بتجمّع معرّف ضمنياً: ماقدرتش أتأكد لأن ده في كود الـSDK مش كودنا | — | — | — | — | — | `package.json`. الفحص الكامل لأي معرّف جهاز ضمني: فجوة ج٧ |
 | **محتوى المستخدم** (App activity ← Other user-generated content) | نعم: ملاحظات الحركات (≤٥٠٠ حرف)، عناوين المناسبات وأماكنها وملاحظاتها، أوصاف المصروفات، ونص رسائل المساعد والإدخال الذكي | نص المساعد والإدخال الذكي **بيتبعت لـGemini عند الطلب** (بعد الموافقة). باقي المحتوى لا | Supabase. Gemini | نعم | App functionality | نعم | `schema.sql:12-13` (`notes`)، `:366-378` (حدود الطول)، `useAppAssistant.ts:696-700`، `ai.ts:122` |
 | **سجلات الأعطال والتشخيص** (App info and performance) | **لا:** مفيش Sentry ولا أي أداة (T47 اتجرّبت وفشلت وما اتنفّذتش: `.claude/plan/failures.md`). السجل المحلي ما بيخرجش من الجهاز | لا | — | — | — | — | `package.json`، `src/lib/logger.ts`. لو T47 اتنفّذت بعدين: الإجابة دي لازم تتغيّر (فجوة ج٣) |
-| **الموقع / الرسائل / الصحة / التقويم / سجل التصفح / الإعلانات** | لا. مفيش إذن ولا مكتبة ولا جدول لأي منهم | — | — | — | — | — | `app.json:plugins` (كاميرا، صور، جهات، ميكروفون فقط)، `package.json` |
+| **الموقع / الرسائل / الصحة / التقويم / سجل التصفح / الإعلانات** | لا. مفيش إذن ولا مكتبة ولا جدول لأي منهم | — | — | — | — | — | `app.json:plugins` (كاميرا، صور، جهات، ميكروفون، وتحقّق بيومتري محلي لا يُجمع منه شيء: بند ٢-٧)، `package.json` |
 
 **أسئلة النموذج العامة:**
 

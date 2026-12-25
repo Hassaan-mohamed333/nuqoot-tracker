@@ -8,7 +8,10 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.hassaanmohamed.karrasa"
+      "bundleIdentifier": "com.hassaanmohamed.karrasa",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "نستخدم Face ID لفتح قفل الكراسة الصفرا على هذا الجهاز."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -55,6 +58,12 @@
         "expo-audio",
         {
           "microphonePermission": "نستخدم الميكروفون لإدخال الحركات بالصوت."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "نستخدم Face ID لفتح قفل الكراسة الصفرا على هذا الجهاز."
         }
       ],
       "expo-web-browser",

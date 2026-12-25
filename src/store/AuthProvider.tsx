@@ -28,6 +28,7 @@ import {
   supabaseConfigIssue,
   type SupabaseConfigIssue,
 } from '@/lib/supabase';
+import { clearBiometricLock } from '@/lib/secureFlag';
 import { logStepFailure, userMessage } from '@/lib/supabaseError';
 import { checkEmail, checkPassword, ValidationError } from '@/lib/validation';
 
@@ -220,6 +221,17 @@ interface AuthContextValue {
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
   /**
+   * خروجٌ من هذا الجهاز وحده (`scope: 'local'`): الجلسات على الأجهزة
+   * الأخرى تبقى. لمخرج كلمة المرور في حاجب القفل، لا لزرّ الخروج العام.
+   */
+  signOutThisDevice: () => Promise<void>;
+  /**
+   * true إن بدأت هذه الجلسة بدخول تفاعلي في هذا التشغيل (كلمة مرور، حساب
+   * Google، أو كلمة مرور جديدة بعد الاسترجاع) لا باستعادة جلسة محفوظة.
+   * يقرأها قفل البصمة: من أثبت هويّته للتوّ لا يُطلب منه القفل فوراً.
+   */
+  freshLogin: boolean;
+  /**
    * يُبطل كل الجلسات الأخرى لهذا الحساب ويُبقي جلسة هذا الجهاز.
    * يرمي عند فشل الخادم: الصمت هنا يوهم المستخدم أن الدخيل طُرد.
    */
@@ -248,6 +260,13 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [recovering, setRecovering] = useState(false);
+  const [freshLogin, setFreshLogin] = useState(false);
+  /**
+   * true أثناء محاولة دخول تفاعلية. يُرفع قبل النداء لا بعده: حدث
+   * SIGNED_IN يصل داخل النداء نفسه، فيُقرأ العلَم هناك وتُضبط `freshLogin`
+   * في الدفعة نفسها مع الجلسة، قبل أن تُركَّب الشجرة ويُفحص القفل.
+   */
+  const interactiveSignIn = useRef(false);
   /** رموز الاسترجاع المعالَجة: الرمز أحادي الاستعمال والرابط قد يصل مرّتين. */
   const handledResetCodes = useRef(new Set<string>());
 
@@ -301,7 +320,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!active) return;
         // علَم متزامن فقط: لا نداء على Supabase داخل هذه الدالة (قفل داخلي).
         if (event === 'PASSWORD_RECOVERY') setRecovering(true);
-        if (event === 'SIGNED_OUT') setRecovering(false);
+        if (event === 'SIGNED_IN' && interactiveSignIn.current) {
+          setFreshLogin(true);
+        }
+        if (event === 'SIGNED_OUT') {
+          setRecovering(false);
+          setFreshLogin(false);
+          // الجلسة انتهت (خروج، أو إبطال من جهاز آخر، أو رمز تجديد مرفوض):
+          // تفضيل القفل لا يُورَّث للحساب التالي. ليس نداءً على Supabase.
+          void clearBiometricLock();
+        }
         setSession(nextSession);
         setInitError(null);
         setLoading(false);
@@ -465,12 +493,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!address.ok) throw new ValidationError(address.issues);
 
       await guarded('signIn', address.value, async () => {
-        const { error } = await requireSupabase().auth.signInWithPassword({
-          email: address.value,
-          password,
-          options: { captchaToken: await captchaToken() },
-        });
-        if (error) failAuth(error);
+        const token = await captchaToken();
+        interactiveSignIn.current = true;
+        try {
+          const { error } = await requireSupabase().auth.signInWithPassword({
+            email: address.value,
+            password,
+            options: { captchaToken: token },
+          });
+          if (error) failAuth(error);
+        } finally {
+          interactiveSignIn.current = false;
+        }
       });
     },
     [failAuth, guarded],
@@ -487,14 +521,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!strength.ok) throw new ValidationError(strength.issues);
 
       return guarded('signUp', address.value, async () => {
-        const { data, error } = await requireSupabase().auth.signUp({
-          email: address.value,
-          password,
-          options: { captchaToken: await captchaToken() },
-        });
-        if (error) failAuth(error);
-        // بلا جلسة يعني أن المشروع يطلب تأكيد البريد أولاً.
-        return data.session === null;
+        const token = await captchaToken();
+        interactiveSignIn.current = true;
+        try {
+          const { data, error } = await requireSupabase().auth.signUp({
+            email: address.value,
+            password,
+            options: { captchaToken: token },
+          });
+          if (error) failAuth(error);
+          // بلا جلسة يعني أن المشروع يطلب تأكيد البريد أولاً.
+          return data.session === null;
+        } finally {
+          interactiveSignIn.current = false;
+        }
       });
     },
     [failAuth, guarded],
@@ -610,9 +650,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       throw new Error('لم يصل رمز المصادقة من Google.');
     }
 
+    interactiveSignIn.current = true;
     const { error: exchangeError } = await step('تبديل الرمز بجلسة', () =>
       supabase!.auth.exchangeCodeForSession(code),
-    );
+    ).finally(() => {
+      interactiveSignIn.current = false;
+    });
     if (exchangeError) {
       logStepFailure('تبديل رمز OAuth بجلسة', exchangeError);
       failAuth(exchangeError);
@@ -661,6 +704,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const { error } = await requireSupabase().auth.updateUser({ password });
       if (error) failAuth(error);
       setRecovering(false);
+      // كلمة مرور جديدة عبر رابط البريد إثباتُ هويّة كالدخول نفسه.
+      setFreshLogin(true);
     },
     [failAuth, session],
   );
@@ -698,6 +743,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [failAuth],
   );
 
+  /** ما يتبع أي خروج من هذا الجهاز، أيّاً كان نطاقه على الخادم. */
+  const finishSignOut = useCallback(async () => {
+    // بعد الخروج الصريح كلمة المرور لازمة: البصمة لفتح تطبيق مقفل بجلسة
+    // قائمة، لا للعودة بعد خروج. والتفضيل لا يُورَّث للحساب التالي.
+    await clearBiometricLock();
+    // النسخة المحلية تخصّ الحساب السابق، فلا يجوز أن يراها الحساب التالي.
+    await clearLocalData();
+    setRecovering(false);
+    setFreshLogin(false);
+    setSession(null);
+  }, []);
+
   const signOut = useCallback(async () => {
     if (!supabase) return;
 
@@ -709,11 +766,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
     }
 
-    // النسخة المحلية تخصّ الحساب السابق، فلا يجوز أن يراها الحساب التالي.
-    await clearLocalData();
-    setRecovering(false);
-    setSession(null);
-  }, []);
+    await finishSignOut();
+  }, [finishSignOut]);
+
+  const signOutThisDevice = useCallback(async () => {
+    if (!supabase) return;
+
+    // `local` لا يمسّ الخادم: يمحو جلسة هذا الجهاز وحدها، وتبقى جلسات
+    // الأجهزة الأخرى. الخروج العام (`signOut`) لا يتغيّر.
+    await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
+    await finishSignOut();
+  }, [finishSignOut]);
 
   const signOutOthers = useCallback(async () => {
     // لا احتياط محلي هنا (بخلاف signOut): الطرد يحدث على الخادم أو لا يحدث.
@@ -740,6 +803,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signUpWithEmail,
       signInWithGoogle,
       signOut,
+      signOutThisDevice,
+      freshLogin,
       signOutOthers,
       recovering,
       requestPasswordReset,
@@ -764,6 +829,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signUpWithEmail,
       signInWithGoogle,
       signOut,
+      signOutThisDevice,
+      freshLogin,
       signOutOthers,
     ],
   );

@@ -56,3 +56,30 @@ export async function writeSecureFlag(
 
 /** مفتاح تفضيل القفل الحيوي. */
 export const BIOMETRIC_LOCK_KEY = 'nuqoot.biometricLock';
+
+/**
+ * مفتاح «عُرض القفل على هذا الحساب ولم يُفعَّل».
+ *
+ * لكل حساب مفتاحه: رفضُ صاحب الحساب الأوّل لا يحرم الثاني من العرض.
+ * ومعرّف الحساب UUID، وحروفه كلها ممّا يقبله SecureStore في المفاتيح.
+ */
+export function biometricOfferKey(userId: string): string {
+  return `nuqoot.biometricOffered.${userId}`;
+}
+
+/**
+ * يطفئ تفضيل القفل عند انتهاء الجلسة على الهاتف.
+ *
+ * التفضيل على مستوى الجهاز لا الحساب، فلو بقي بعد الخروج لورث الحسابُ
+ * التالي قفلاً لم يطلبه. والخروج يعيد صاحبه إلى كلمة المرور على أي حال،
+ * فالقفل بعده لا يحمي شيئاً. الويب لا يتغيّر: تفضيله في `localStorage`
+ * ويبقى كما كان.
+ */
+export async function clearBiometricLock(): Promise<void> {
+  if (Platform.OS === 'web') return;
+  try {
+    await writeSecureFlag(BIOMETRIC_LOCK_KEY, false);
+  } catch (error) {
+    logger.warn('secureFlag', 'تعذّر إطفاء تفضيل القفل', error);
+  }
+}

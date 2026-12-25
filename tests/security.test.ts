@@ -332,6 +332,216 @@ describe('القفل الحيوي', () => {
   });
 });
 
+describe('قفل البصمة على الهاتف: الحجب والمخرج والعرض', () => {
+  const read = (...parts: string[]) =>
+    readFileSync(path.join(ROOT, ...parts), 'utf8');
+  const BIO = read('src', 'lib', 'biometrics.ts');
+  const HOOK = read('src', 'hooks', 'useBiometricLock.ts');
+  const FLAG = read('src', 'lib', 'secureFlag.ts');
+  const GATE = read('src', 'components', 'BiometricGate.tsx');
+  const PROVIDER = read('src', 'store', 'LockProvider.tsx');
+  const AUTH = read('src', 'store', 'AuthProvider.tsx');
+
+  test('الحالة ثلاثية، والهاتف يبدأ محجوباً لا مفتوحاً', () => {
+    // كانت تبدأ `locked = false` فتُرسم الشجرة مكشوفة حتى ينتهي الفحص.
+    assert.match(HOOK, /export type LockStatus = 'unknown' \| 'locked' \| 'unlocked'/);
+    assert.match(
+      HOOK,
+      /useState<LockStatus>\(\s*Platform\.OS === 'web' \? 'unlocked' : 'unknown',?\s*\)/,
+    );
+    assert.match(HOOK, /locked: status === 'locked'/);
+  });
+
+  test('من لا قفل عنده لا ينتظر فحص العتاد', () => {
+    // الفتح يسبق `await inspecting`: الحجب بطول قراءة التفضيل وحدها.
+    const open = HOOK.indexOf("if (!stored) setStatus('unlocked')");
+    const inspect = HOOK.indexOf('const found = await inspecting');
+    assert.ok(open > 0 && inspect > open, 'الفتح ينتظر فحص العتاد');
+  });
+
+  test('الشجرة لا تُركَّب على الهاتف قبل أوّل فتح', () => {
+    assert.match(PROVIDER, /const \[revealed, setRevealed\] = useState\(!NATIVE\)/);
+    assert.match(PROVIDER, /const covering = NATIVE && !revealed/);
+    assert.match(
+      PROVIDER,
+      /\{covering \? \(\s*<LockCover lock=\{lock\} onUsePassword=\{onUsePassword\} \/>\s*\) : \(\s*<>\s*\{children\}/,
+    );
+    // وقبل معرفة الجواب ورقة فارغة، لا عنوان «مقفل» يومض لمن لا قفل عنده.
+    assert.match(
+      GATE,
+      /if \(lock\.status === 'unknown'\) return <View className="flex-1 bg-paper" \/>/,
+    );
+  });
+
+  test('لا تلاشي عند ظهور الحاجب على الهاتف، والويب كما كان', () => {
+    assert.match(GATE, /animationType=\{Platform\.OS === 'web' \? 'fade' : 'none'\}/);
+  });
+
+  test('الطلب التلقائي مرّة عند ظهور الحاجب، على الهاتف وحده', () => {
+    assert.match(
+      HOOK,
+      /if \(Platform\.OS === 'web'\) return;\s*if \(status === 'locked'\) void unlock\(\);\s*\}, \[status, unlock\]\)/,
+    );
+    // فشلٌ أو إلغاء لا يغيّر الحالة، فلا يُعاد الطلب من تلقائه.
+    const unlock = HOOK.slice(
+      HOOK.indexOf('const unlock = useCallback'),
+      HOOK.indexOf('const setEnabled = useCallback'),
+    );
+    assert.equal((unlock.match(/setStatus\(/g) ?? []).length, 1);
+    assert.match(unlock, /if \(result\.ok\) \{[\s\S]*?setStatus\('unlocked'\)/);
+  });
+
+  test('منتقي النظام لا يُحسب غياباً يعيد القفل', () => {
+    assert.match(
+      HOOK,
+      /if \(Platform\.OS !== 'web' && busy\.current\) \{\s*leftAt\.current = null;\s*return;/,
+    );
+  });
+
+  test('لا طلب فور دخول تفاعلي، والقفل يبقى مفعَّلاً', () => {
+    assert.match(
+      HOOK,
+      /setEnabledState\(active\);\s*setStatus\(active && !skipInitialLock\.current \? 'locked' : 'unlocked'\)/,
+    );
+    assert.match(PROVIDER, /useBiometricLock\(\{ skipInitialLock: NATIVE && freshLogin \}\)/);
+    // العلَم يُرفع قبل النداء ويُقرأ داخل حدث SIGNED_IN، فيصل مع الجلسة
+    // في الدفعة نفسها لا بعد تركيب الشجرة.
+    assert.match(
+      AUTH,
+      /if \(event === 'SIGNED_IN' && interactiveSignIn\.current\) \{\s*setFreshLogin\(true\);/,
+    );
+    const signIn = AUTH.slice(
+      AUTH.indexOf('const signInWithEmail = useCallback'),
+      AUTH.indexOf('const signUpWithEmail = useCallback'),
+    );
+    assert.ok(
+      signIn.indexOf('interactiveSignIn.current = true') <
+        signIn.indexOf('signInWithPassword('),
+      'العلَم يُرفع بعد النداء',
+    );
+    assert.match(signIn, /finally \{\s*interactiveSignIn\.current = false;/);
+    // استعادة جلسة محفوظة ليست دخولاً تفاعلياً.
+    const restore = AUTH.slice(
+      AUTH.indexOf('async function restoreSession'),
+      AUTH.indexOf('void restoreSession()'),
+    );
+    assert.ok(!restore.includes('setFreshLogin'));
+  });
+
+  test('الحظر المؤقت له رسالته، لا «لم يُتعرَّف على بصمتك»', () => {
+    const fn = BIO.slice(
+      BIO.indexOf('export function nativeFailure'),
+      BIO.indexOf('async function promptNative'),
+    );
+    assert.match(fn, /case 'lockout':[\s\S]*?أوقف الجهاز البصمة مؤقتاً/);
+    assert.match(fn, /case 'timeout':[\s\S]*?انتهت مهلة التحقّق/);
+    assert.match(fn, /case 'not_enrolled':[\s\S]*?message: UNAVAILABLE/);
+    assert.match(fn, /default:\s*return \{ ok: false, cancelled: false, message: 'لم يُتعرَّف على بصمتك\.' \}/);
+    assert.match(BIO, /return nativeFailure\(result\.error\)/);
+  });
+
+  test('التعليق يطابق السلوك: الرجوع إلى رمز الجهاز مسموح', () => {
+    assert.match(BIO, /disableDeviceFallback: false/);
+    assert.ok(!BIO.includes('لا رجوع إلى رمز الجهاز'), 'التعليق القديم باقٍ');
+  });
+
+  test('مخرج كلمة المرور ثانويّ، وخروجه من هذا الجهاز وحده', () => {
+    assert.match(
+      GATE,
+      /\{onUsePassword \? \([\s\S]*?title="الدخول بكلمة المرور"\s*variant="ghost"/,
+    );
+    const fn = AUTH.slice(
+      AUTH.indexOf('const signOutThisDevice = useCallback'),
+      AUTH.indexOf('const signOutOthers = useCallback'),
+    );
+    assert.match(fn, /auth\.signOut\(\{ scope: 'local' \}\)/);
+    assert.match(fn, /await finishSignOut\(\)/);
+    // لا نداء خروج عامّ (بلا نطاق) في هذا المسار: كان سيطرد كل الأجهزة.
+    assert.ok(!/auth\.signOut\(\)/.test(fn));
+    assert.match(PROVIDER, /await signOutThisDevice\(\)/);
+  });
+
+  test('المخرج للهاتف وبحساب قائم فقط', () => {
+    // في الوضع المحلي الخروج يمسح الدفتر الوحيد، ولا شاشة دخول يُعاد إليها.
+    assert.match(
+      PROVIDER,
+      /NATIVE && session !== null && !authDisabled \? usePassword : undefined/,
+    );
+  });
+
+  test('زرّ الخروج العام لم يتغيّر نطاقه', () => {
+    const fn = AUTH.slice(
+      AUTH.indexOf('const signOut = useCallback'),
+      AUTH.indexOf('const signOutThisDevice = useCallback'),
+    );
+    assert.match(fn, /await supabase\.auth\.signOut\(\);/);
+  });
+
+  test('انتهاء الجلسة يطفئ التفضيل على الهاتف، فلا يرثه حساب آخر', () => {
+    const clear = FLAG.slice(FLAG.indexOf('export async function clearBiometricLock'));
+    assert.match(clear, /if \(Platform\.OS === 'web'\) return;/);
+    assert.match(clear, /writeSecureFlag\(BIOMETRIC_LOCK_KEY, false\)/);
+    const finish = AUTH.slice(
+      AUTH.indexOf('const finishSignOut = useCallback'),
+      AUTH.indexOf('const signOut = useCallback'),
+    );
+    assert.match(finish, /await clearBiometricLock\(\)/);
+    assert.match(
+      AUTH,
+      /if \(event === 'SIGNED_OUT'\) \{[\s\S]*?void clearBiometricLock\(\);/,
+    );
+  });
+
+  test('عرض القفل بعد الدخول: هاتف، متاح، غير مفعَّل، مرّة لكل حساب', () => {
+    const fn = PROVIDER.slice(
+      PROVIDER.indexOf('const offerStarted = useRef(false)'),
+      PROVIDER.indexOf('const covering ='),
+    );
+    assert.match(
+      fn,
+      /if \(!NATIVE \|\| !freshLogin \|\| !userId \|\| offerStarted\.current\) return;/,
+    );
+    assert.match(fn, /if \(status !== 'unlocked' \|\| !available \|\| enabled\) return;/);
+    // العلامة تُقرأ ثم تُكتب قبل الحوار: الرفض يبقى رفضاً.
+    const readAt = fn.indexOf('if (await readSecureFlag(key)) return;');
+    const writeAt = fn.indexOf('await writeSecureFlag(key, true)');
+    const askAt = fn.indexOf('await confirmAction(');
+    assert.ok(readAt > 0 && readAt < writeAt && writeAt < askAt);
+    assert.match(fn, /if \(!approved\) return;/);
+    assert.match(FLAG, /return `nuqoot\.biometricOffered\.\$\{userId\}`/);
+  });
+
+  test('العرض يفعّل بمسار المفتاح نفسه: تحقّق بالبصمة قبل الحفظ', () => {
+    assert.match(PROVIDER, /if \(await setEnabled\(true\)\)/);
+    const fn = HOOK.slice(HOOK.indexOf('const setEnabled = useCallback'));
+    assert.ok(
+      fn.indexOf('await enrollBiometrics()') <
+        fn.indexOf('await writeSecureFlag(BIOMETRIC_LOCK_KEY, true)'),
+    );
+    // لا كتابة مباشرة لتفضيل القفل خارج الخطّاف.
+    assert.ok(!PROVIDER.includes('BIOMETRIC_LOCK_KEY'));
+  });
+
+  test('app.json: إضافة المكتبة ونصّ Face ID بالعربية في الموضعين', () => {
+    const app = JSON.parse(read('app.json')) as {
+      expo: {
+        ios: { infoPlist?: Record<string, string> };
+        plugins: (string | [string, Record<string, string>])[];
+      };
+    };
+    const plugin = app.expo.plugins.find(
+      (entry) => Array.isArray(entry) && entry[0] === 'expo-local-authentication',
+    );
+    assert.ok(Array.isArray(plugin), 'الإضافة غائبة عن plugins');
+    const text = plugin[1].faceIDPermission;
+    assert.match(text, /Face ID/);
+    assert.match(text, /[\u0600-\u06FF]/, 'النص ليس عربياً');
+    assert.match(text, /الكراسة الصفرا/);
+    // بلا هذا المفتاح يسقط Face ID بصمتٍ إلى رمز المرور.
+    assert.equal(app.expo.ios.infoPlist?.NSFaceIDUsageDescription, text);
+  });
+});
+
 describe('حفظ الملف الشخصي', () => {
   const REPO = readFileSync(path.join(ROOT, 'src', 'lib', 'repository.ts'), 'utf8');
   const SCREEN = readFileSync(

@@ -236,29 +236,56 @@ async function inspectNative(): Promise<BiometricCapability> {
   }
 }
 
+/**
+ * يحوّل رمز فشل النظام إلى رسالة تقول ما حدث فعلاً.
+ *
+ * كانت كل الأسباب تُختزل في «لم يُتعرَّف على بصمتك»، فمن حُظر مؤقتاً
+ * بعد محاولات كثيرة ظلّ يعيد المحاولة بلا جدوى ولا يعرف أن عليه الانتظار.
+ */
+export function nativeFailure(code: string): BiometricOutcome {
+  switch (code) {
+    case 'user_cancel':
+    case 'app_cancel':
+    case 'system_cancel':
+    case 'user_fallback':
+      return { ok: false, cancelled: true, message: 'أُلغي التحقّق.' };
+    case 'lockout':
+      return {
+        ok: false,
+        cancelled: false,
+        message:
+          'محاولات فاشلة كثيرة، فأوقف الجهاز البصمة مؤقتاً. انتظر قليلاً ثم أعد المحاولة.',
+      };
+    case 'timeout':
+      return {
+        ok: false,
+        cancelled: false,
+        message: 'انتهت مهلة التحقّق. أعد المحاولة.',
+      };
+    case 'not_enrolled':
+    case 'not_available':
+    case 'passcode_not_set':
+      return { ok: false, cancelled: false, message: UNAVAILABLE };
+    default:
+      return { ok: false, cancelled: false, message: 'لم يُتعرَّف على بصمتك.' };
+  }
+}
+
 async function promptNative(reason: string): Promise<BiometricOutcome> {
   try {
     const LocalAuthentication = await import('expo-local-authentication');
     const result = await LocalAuthentication.authenticateAsync({
       promptMessage: reason,
       cancelLabel: 'إلغاء',
-      // لا رجوع إلى رمز الجهاز: القفل هنا حيويّ بالاسم، والرجوع الصامت
-      // إلى رمز المرور يجعل «فعّلتُ البصمة» وعداً غير دقيق.
+      // الرجوع إلى رمز الجهاز مسموح عمداً (`false` = لا نعطّله): بعد
+      // محاولات فاشلة يعرض النظام رمز المرور أو النقش، فلا يُحبس صاحب
+      // الجهاز خارج دفتره بسبب إصبع مبلول أو مستشعر متّسخ.
       disableDeviceFallback: false,
     });
 
     if (result.success) return { ok: true };
 
-    const cancelled =
-      result.error === 'user_cancel' ||
-      result.error === 'app_cancel' ||
-      result.error === 'system_cancel';
-
-    return {
-      ok: false,
-      cancelled,
-      message: cancelled ? 'أُلغي التحقّق.' : 'لم يُتعرَّف على بصمتك.',
-    };
+    return nativeFailure(result.error);
   } catch (error) {
     logger.error('biometrics', 'فشل طلب التحقّق', error);
     return { ok: false, cancelled: false, message: UNAVAILABLE };

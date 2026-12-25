@@ -22,7 +22,7 @@
 - مساعد ذكي (نافذة عائمة) عبر دالة حافة — `src/components/Assistant`, `src/lib/gemini.ts`, `ai.ts`.
 - أرشيف جهات ومناسبات — `ArchiveScreen`.
 - الدخول: بريد وكلمة مرور، حساب Google، أو ضيف (Anonymous) — `AuthScreen`, `src/store/AuthProvider.tsx`. ربط رقم هاتف برمز SMS — `src/lib/phoneAuth.ts`، `PhoneLinkSheet`.
-- قفل بيومتري للتطبيق — `BiometricGate`, `useBiometricLock`, `LockProvider`.
+- قفل بيومتري للتطبيق — `BiometricGate`, `useBiometricLock`, `LockProvider`. قفل جهاز لا مصادقة خادم. على الهاتف (U5): الحالة ثلاثية (`unknown`/`locked`/`unlocked`) والشجرة لا تُركَّب قبل أول فتح، والبصمة تُطلب تلقائياً عند ظهور الحاجب، وزرّ «الدخول بكلمة المرور» يخرج من هذا الجهاز وحده (`signOutThisDevice`، `scope: 'local'`). أي خروج أو انتهاء جلسة يطفئ التفضيل، فبعد الخروج كلمة المرور لازمة. ويُعرض القفل مرة لكل حساب بعد الدخول التفاعلي. الويب على حاجب WebAuthn كما هو.
 - موافقة على السياسة في أول تشغيل — `PolicyConsent`.
 - يعمل بلا Supabase بتخزين محلي (AsyncStorage) — `src/lib/repository.ts` يختار بين المحلي والخادم (`usesServerData()`).
 
@@ -90,7 +90,7 @@ npm run export:web       # تصدير الويب إلى dist
 | اسم الحزمة | `com.hassaanmohamed.karrasa` على Android (`android.package`) وiOS (`ios.bundleIdentifier`) |
 | الأيقونة والسبلاش | الكريمي، لون الغلاف `#FAF4E6`؛ مجموعة `com.hassaanmohamed.karrasa-icon-splash` هي النهائية ولا تُستبدل |
 | `userInterfaceStyle` | `"light"` — وضع فاتح فقط، ولا `darkMode` في Tailwind |
-| plugins في `app.json` | `expo-splash-screen`, `expo-image-picker`, `expo-contacts`, `expo-audio`, `expo-web-browser`, `expo-font`, `expo-secure-store` |
+| plugins في `app.json` | `expo-splash-screen`, `expo-image-picker`, `expo-contacts`, `expo-audio`, `expo-local-authentication` (نص Face ID بالعربية، ومعه `ios.infoPlist.NSFaceIDUsageDescription` بالنص نفسه), `expo-web-browser`, `expo-font`, `expo-secure-store` |
 | الجهات | منتقي النظام (`contactPicker.ts`) دون إذن جهات الاتصال؛ `expo-contacts` يبقى في الاعتماديات |
 | الإعداد | `app.config.js` يقرأ `app.json` ويضيف `baseUrl` من `EXPO_BASE_URL`؛ أي plugin يُضاف في `app.json` |
 | اللوحة (T07، وحُدِّثت في T68) | غلاف `#FDDB01`، ورق `#FAF4E6` (الأرضية الكريمية)، بطاقة `#FFFDF7`، حبر `#1C1A17`؛ المصدر `global.css` و`src/lib/palette.ts`، وشارة الشعار تقرأ منها. الأصفر علامة في أربعة مواضع فقط (`DESIGN.md` القاعدة ٢) |
