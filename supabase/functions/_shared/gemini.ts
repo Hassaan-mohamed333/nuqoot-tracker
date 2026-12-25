@@ -514,9 +514,15 @@ function parseRetryAfter(response: Response): number | undefined {
  * والقراءة من الخارج ويبقى منطق الصمود واحداً لا نسختين تتباعدان.
  */
 interface RequestSpec<T> {
-  buildBody: () => Record<string, unknown>;
+  /** `omitThinking` يحذف حقل التفكير وحده ويُبقي كل ما عداه كما هو. */
+  buildBody: (omitThinking?: boolean) => Record<string, unknown>;
   parse: (candidate: GeminiCandidate) => T;
+  /** هل في الجسم حقل thinkingBudget/thinkingLevel يمكن حذفه عند رفضه؟ */
+  hasThinkingField?: boolean;
 }
+
+/** رفض الطراز لحقل التفكير: 400 يسمّي thinkingBudget أو thinkingLevel. */
+const THINKING_FIELD_REJECTED = /thinking[_ ]?(budget|level)/i;
 
 interface GeminiCandidate {
   content?: { parts?: GeminiResponsePart[] };
@@ -539,6 +545,7 @@ async function requestOnce<T>(
   model: string,
   spec: RequestSpec<T>,
   timeoutMs: number,
+  omitThinking = false,
 ): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -549,7 +556,7 @@ async function requestOnce<T>(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       signal: controller.signal,
-      body: JSON.stringify(spec.buildBody()),
+      body: JSON.stringify(spec.buildBody(omitThinking)),
     });
   } catch (caught) {
     const aborted = caught instanceof DOMException && caught.name === 'AbortError';
@@ -590,6 +597,17 @@ async function requestOnce<T>(
         `الطراز "${model}" غير متاح لهذا المفتاح.`,
         503,
       );
+    }
+
+    // طراز لا يعرف حقل التفكير (أو يريده بصيغة أخرى): مرة واحدة بلا الحقل
+    // وكل ما عداه كما هو، فلا يتعطّل المسار بسبب خيار تحسيني.
+    if (
+      response.status === 400 &&
+      spec.hasThinkingField &&
+      !omitThinking &&
+      THINKING_FIELD_REJECTED.test(detail)
+    ) {
+      return requestOnce(model, spec, timeoutMs, true);
     }
 
     // 401/403 مفتاح خاطئ، و400 طلب غير صالح: الإعادة بلا فائدة.
@@ -679,7 +697,8 @@ export async function generateJson<T>(
   options: GenerateJsonOptions = {},
 ): Promise<T> {
   return runWithFallback<T>({
-    buildBody: () => ({
+    hasThinkingField: options.thinkingBudget !== undefined,
+    buildBody: (omitThinking = false) => ({
       contents: [{ role: 'user', parts }],
       systemInstruction: { parts: [{ text: systemInstruction }] },
       generationConfig: {
@@ -688,7 +707,7 @@ export async function generateJson<T>(
         temperature: 0,
         // يُضاف فقط عند الطلب: غيابه يُبقي سلوك المنادين الآخرين
         // (scan-receipt) كما كان، أي ما يختاره الطراز افتراضياً.
-        ...(options.thinkingBudget === undefined
+        ...(options.thinkingBudget === undefined || omitThinking
           ? {}
           : { thinkingConfig: { thinkingBudget: options.thinkingBudget } }),
       },

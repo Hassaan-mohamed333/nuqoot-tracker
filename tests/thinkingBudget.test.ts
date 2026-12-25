@@ -14,7 +14,7 @@ describe('ميزانية التفكير لكل نداء', () => {
 
   test('الافتراضي في generateJson لا يضيف thinkingConfig', () => {
     // الإضافة مشروطة بوجود الخيار، فمن لا يمرّره يبقى على افتراض الطراز.
-    assert.match(shared, /options\.thinkingBudget === undefined\s*\?\s*\{\}/);
+    assert.match(shared, /options\.thinkingBudget === undefined \|\| omitThinking\s*\?\s*\{\}/);
     assert.match(shared, /thinkingConfig: \{ thinkingBudget: options\.thinkingBudget \}/);
   });
 
