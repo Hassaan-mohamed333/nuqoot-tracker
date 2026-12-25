@@ -1,5 +1,6 @@
 import { isSupabaseReady, supabase } from '@/lib/supabase';
 import type { TransactionDirection } from '@/types';
+import { namesMentionedIn } from '@/utils/contactMatch';
 import {
   parseTransactionText,
   type ParsedTransaction,
@@ -118,10 +119,16 @@ export async function smartParse(
     return localFallback('الخدمة غير مضبوطة — استُخدم التحليل المحلي.');
   }
 
+  // لا تغادر الجهاز قائمة الجهات: فقط الأسماء التي ذكرها النص. التسجيل
+  // الصوتي لا نصّ مكتوباً له نطابقه، فيذهب بلا أسماء، والمطابقة بجهات
+  // المستخدم تتمّ على الجهاز بعد عودة الرد. القائمة الكاملة تبقى للمحلّل
+  // المحلي أعلاه فقط.
+  const sentContacts = input.text ? namesMentionedIn(input.text, knownContacts) : [];
+
   try {
     const { data, error } = await supabase.functions.invoke<ParseResponse>(
       'parse-transaction',
-      { body: { ...input, knownContacts } },
+      { body: { ...input, knownContacts: sentContacts } },
     );
 
     if (error) throw new Error(await describeFunctionError(error));
